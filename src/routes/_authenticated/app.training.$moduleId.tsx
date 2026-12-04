@@ -1,231 +1,243 @@
-// src/app/training.$moduleId.tsx  (route: /_authenticated/app/training/$moduleId)
-// $moduleId = the module code from trainingAcademy.ts: M1, M2, … M12
+// src/app/training.$moduleId.tsx (route: /_authenticated/app/training/$moduleId)
+// Murivest Training Academy · module detail
+//
+// Renders the revised module structure: learning objectives, the numbered
+// process flow (with image-generation prompts for the design team), lessons,
+// key terms, the in-module assessment (auto-scored multiple choice), module
+// resources, completion badge and prev/next navigation.
+//
+// Persistence: DB rows (training_progress + training_assessments via newTables)
+// when the module exists in Supabase; localStorage fallback otherwise, so the
+// admin "Manage training" flow keeps working unchanged.
+
+import { useEffect, useMemo, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { createFileRoute, Link, useParams } from "@tanstack/react-router";
-import { useState } from "react";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { toast } from "sonner";
 import {
-  BookOpen,
+  ArrowLeft,
+  ArrowRight,
+  Award,
   CheckCircle2,
-  ChevronLeft,
-  ChevronRight,
-  ClipboardCopy,
+  ChevronDown,
+  Circle,
   Clock,
-  Download,
+  FileDown,
   FileText,
-  FolderOpen,
+  Folder,
+  Image as ImageIcon,
   Link2,
-  PlayCircle,
-  Sheet,
-  Video,
+  ListChecks,
+  Sparkles,
+  Table2,
+  Target,
 } from "lucide-react";
 
-import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/lib/auth";
 import { listTrainingModules, listTrainingProgress, newTables } from "@/lib/queries";
 import { friendlyError } from "@/lib/format";
-import { getModule, MODULES } from "@/lib/trainingAcademy";
 import {
-  EmptyState,
-  LoadingState,
-  PageHeader,
-  Panel,
-  StatusBadge,
-} from "@/components/app/ui-kit";
+  DOCS,
+  LEADERBOARD_CONFIG,
+  MODULES,
+  getModule,
+  type AcademyModule,
+  type AcademyResource,
+  type AssessmentQuestion,
+} from "@/lib/trainingAcademy";
+import { PageHeader, Panel } from "@/components/app/ui-kit";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { Progress } from "@/components/ui/progress";
 
 export const Route = createFileRoute("/_authenticated/app/training/$moduleId")({
-  component: TrainingModulePage,
-  errorComponent: ({ error }) => (
-    <div className="space-y-6">
-      <PageHeader title="Training module" description="Something went wrong loading this module." />
-      <Panel title="Error">
-        <p className="text-sm text-destructive">{(error as { message?: string })?.message ?? String(error)}</p>
-      </Panel>
-      <Button asChild size="sm" variant="outline">
-        <Link to="/app/training">Back to academy</Link>
-      </Button>
-    </div>
-  ),
+  component: ModulePage,
+  errorComponent: ModuleError,
 });
-
-/* ------------------------------------------------------------------ */
-/* Helpers                                                             */
-/* ------------------------------------------------------------------ */
 
 const lessonKey = (mod: string, lesson: string) => `mv-lesson-${mod}-${lesson}`;
 
-function isRemoteVideo(url: string) {
-  return /^(https?:)?\/\//.test(url);
+interface LocalAssessment {
+  status: string;
+  score: number;
+  attempts: number;
 }
 
-function VideoEmbed({ url, title }: { url: string; title: string }) {
-  if (isRemoteVideo(url)) {
-    // YouTube / Drive / Vimeo embed — paste a full share URL in the data file
-    const yt = url.match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([\w-]{6,})/);
-    const src = yt
-      ? `https://www.youtube.com/embed/${yt[1]}`
-      : url.replace("/view?usp=sharing", "/preview").replace("/view", "/preview");
-    return (
-      <div className="aspect-video w-full rounded-md overflow-hidden border bg-black">
-        <iframe
-          src={src}
-          title={title}
-          className="h-full w-full"
-          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-          allowFullScreen
-        />
-      </div>
-    );
+const readLocalAssessment = (moduleNumber: number): LocalAssessment | null => {
+  if (typeof window === "undefined") return null;
+  try {
+    const raw = localStorage.getItem(`mv-assessment-${moduleNumber}`);
+    return raw ? (JSON.parse(raw) as LocalAssessment) : null;
+  } catch {
+    return null;
   }
+};
+
+const writeLocalAssessment = (moduleNumber: number, value: LocalAssessment) => {
+  if (typeof window === "undefined") return;
+  localStorage.setItem(`mv-assessment-${moduleNumber}`, JSON.stringify(value));
+};
+
+// ── Error boundary ───────────────────────────────────────────────
+function ModuleError() {
   return (
-    <video controls preload="metadata" className="w-full rounded-md border bg-black aspect-video">
-      <source src={url} />
-      Your browser does not support the video tag.
-    </video>
+    <div className="space-y-4">
+      <PageHeader title="Module unavailable" description="Something went wrong loading this module." />
+      <Button asChild size="sm" variant="outline">
+        <Link to="/app/training">
+          <ArrowLeft className="mr-1 h-4 w-4" /> Back to Training Academy
+        </Link>
+      </Button>
+    </div>
   );
 }
 
-function ResourceRow({ r }: { r: { type: string; title: string; url: string; description?: string } }) {
-  const icon =
-    r.type === "pdf" ? <FileText className="h-4 w-4" /> :
-    r.type === "sheet" ? <Sheet className="h-4 w-4" /> :
-    r.type === "video" ? <Video className="h-4 w-4" /> :
-    r.type === "folder" ? <FolderOpen className="h-4 w-4" /> :
-    r.type === "link" ? <Link2 className="h-4 w-4" /> :
-    <FileText className="h-4 w-4" />;
+// ── Small render helpers ─────────────────────────────────────────
+function RichText({ content }: { content: string }) {
+  const paragraphs = useMemo(() => content.split(/\n{2,}/).filter((p) => p.trim()), [content]);
+  return (
+    <div className="space-y-3">
+      {paragraphs.map((para, i) => {
+        const parts = para.split(/\*\*(.+?)\*\*/g);
+        return (
+          <p key={i} className="text-sm leading-relaxed text-foreground/90">
+            {parts.map((s, j) =>
+              j % 2 === 1 ? (
+                <strong key={j} className="font-semibold">
+                  {s}
+                </strong>
+              ) : (
+                <span key={j}>{s}</span>
+              ),
+            )}
+          </p>
+        );
+      })}
+    </div>
+  );
+}
+
+const resourceIcon = (type: AcademyResource["type"]) => {
+  switch (type) {
+    case "pdf":
+    case "doc":
+      return <FileText className="h-4 w-4" />;
+    case "sheet":
+      return <Table2 className="h-4 w-4" />;
+    case "folder":
+      return <Folder className="h-4 w-4" />;
+    default:
+      return <Link2 className="h-4 w-4" />;
+  }
+};
+
+function ResourceRow({ resource }: { resource: AcademyResource }) {
+  const known = resource.url.startsWith("/training/documents/");
   return (
     <a
-      href={r.url}
-      download={!isRemoteVideo(r.url)}
-      target={isRemoteVideo(r.url) ? "_blank" : undefined}
+      href={resource.url}
+      target={known ? undefined : "_blank"}
       rel="noreferrer"
-      className="flex items-start gap-3 rounded-md border p-3 hover:bg-accent transition-colors"
+      className="flex items-center gap-3 rounded-lg border border-border px-3 py-2 text-sm transition-colors hover:bg-muted/50"
     >
-      <span className="mt-0.5 text-muted-foreground">{icon}</span>
-      <span className="flex-1">
-        <span className="block text-sm font-medium">{r.title}</span>
-        {r.description && (
-          <span className="block text-xs text-muted-foreground mt-0.5">{r.description}</span>
+      <span className="text-muted-foreground">{resourceIcon(resource.type)}</span>
+      <span className="min-w-0 flex-1">
+        <span className="block truncate font-medium">{resource.title}</span>
+        {resource.description && (
+          <span className="block truncate text-xs text-muted-foreground">{resource.description}</span>
         )}
       </span>
-      <Download className="h-4 w-4 text-muted-foreground mt-0.5" />
+      <FileDown className="h-4 w-4 text-muted-foreground" />
     </a>
   );
 }
 
-function CopyBlock({ text, label }: { text: string; label: string }) {
-  const [copied, setCopied] = useState(false);
+function ProcessStepCard({ step }: { step: AcademyModule["processFlow"][number] }) {
   return (
-    <div className="relative">
-      <pre className="whitespace-pre-wrap rounded-md bg-muted p-4 text-xs leading-relaxed max-h-72 overflow-y-auto">
-        {text}
-      </pre>
-      <Button
-        size="sm"
-        variant="outline"
-        className="absolute top-2 right-2"
-        onClick={async () => {
-          await navigator.clipboard.writeText(text);
-          setCopied(true);
-          setTimeout(() => setCopied(false), 1500);
-        }}
-      >
-        <ClipboardCopy className="h-3.5 w-3.5 mr-1" />
-        {copied ? "Copied" : label}
-      </Button>
+    <div className="flex gap-4">
+      <div className="flex flex-col items-center">
+        <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary/10 text-sm font-semibold">
+          {step.stepNumber}
+        </span>
+        <span className="mt-1 w-px flex-1 bg-border" />
+      </div>
+      <div className="flex-1 pb-6">
+        <h4 className="text-sm font-semibold">{step.title}</h4>
+        <p className="mt-1 text-sm leading-relaxed text-muted-foreground">{step.description}</p>
+        <div className="mt-3 rounded-lg border border-dashed border-border bg-muted/30 p-3">
+          <p className="flex items-center gap-1.5 text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
+            <ImageIcon className="h-3.5 w-3.5" /> Image placeholder
+          </p>
+          <p className="mt-1 text-xs italic text-muted-foreground">{step.imageAltText}</p>
+          <p className="mt-2 font-mono text-[10px] leading-relaxed text-muted-foreground/80">
+            {step.imagePrompt}
+          </p>
+        </div>
+      </div>
     </div>
   );
 }
 
-/* ------------------------------------------------------------------ */
-/* Page                                                                */
-/* ------------------------------------------------------------------ */
+// ── ASSESSMENT ───────────────────────────────────────────────────
+interface AssessmentResult {
+  score: number;
+  passed: boolean;
+  attempts: number;
+  answers: number[];
+}
 
-function TrainingModulePage() {
-  let moduleId: string | undefined;
-  try {
-    moduleId = useParams({ from: "/_authenticated/app/training/$moduleId" }).moduleId;
-  } catch {
-    moduleId = undefined;
-  }
-  if (!moduleId && typeof window !== "undefined") {
-    const segs = window.location.pathname.split("/").filter(Boolean);
-    moduleId = segs[segs.length - 1];
-  }
-  const { role } = useAuth();
-  const queryClient = useQueryClient();
-  const mod = getModule(moduleId ?? "");
-  const [assessmentScore, setAssessmentScore] = useState("");
-  const [, forceRender] = useState(0);
+function Assessment({
+  mod,
+  userId,
+  dbRow,
+  progressAttempts,
+  initiallyPassed,
+  initiallyScore,
+  onCompleted,
+}: {
+  mod: AcademyModule;
+  userId: string | undefined;
+  dbRow: { id: string; module_number: number } | null;
+  progressAttempts: number;
+  initiallyPassed: boolean;
+  initiallyScore: number | null;
+  onCompleted: () => void;
+}) {
+  const questions = mod.assessmentQuestions;
+  const [answers, setAnswers] = useState<(number | null)[]>(() => questions.map(() => null));
+  const [result, setResult] = useState<AssessmentResult | null>(null);
+  const [retaking, setRetaking] = useState(false);
 
-  const idx = MODULES.findIndex((m) => m.code === mod?.code);
-  const prev = idx > 0 ? MODULES[idx - 1] : null;
-  const next = idx >= 0 && idx < MODULES.length - 1 ? MODULES[idx + 1] : null;
+  const prevAttempts = result?.attempts ?? progressAttempts;
+  const prevPassed = result?.passed ?? initiallyPassed;
+  const exhausted = prevAttempts >= mod.maxAttempts && !retaking && !result;
 
-  const { data: dbModules } = useQuery({
-    queryKey: ["training-modules"],
-    queryFn: listTrainingModules,
-  });
-  const dbRow = (dbModules ?? []).find((m) => m.module_number === mod?.moduleNumber);
+  const submit = useMutation({
+    mutationFn: async (finalAnswers: number[]): Promise<AssessmentResult> => {
+      const correct = questions.reduce(
+        (n, q, i) => n + (finalAnswers[i] === q.correctIndex ? 1 : 0),
+        0,
+      );
+      const score = Math.round((correct / questions.length) * 100);
+      const passed = score >= mod.passMark;
+      const attempts = prevAttempts + 1;
 
-  const { data: dbProgress, isLoading } = useQuery({
-    queryKey: ["training-progress", mod?.code],
-    queryFn: async () => {
-      if (!dbRow) return null;
-      const { data, error } = await newTables
-        .from("training_progress")
-        .select("*")
-        .eq("module_id", dbRow.id)
-        .eq("user_id", (await supabase.auth.getUser()).data.user?.id)
-        .maybeSingle();
-      if (error) throw error;
-      return data;
-    },
-    enabled: !!dbRow,
-  });
-
-  const localAssessment = (() => {
-    if (typeof window === "undefined" || !mod) return null;
-    const raw = localStorage.getItem(`mv-assessment-${mod.moduleNumber}`);
-    return raw ? (JSON.parse(raw) as { status: string; score: number | null; attempts: number }) : null;
-  })();
-
-  const progress = dbRow
-    ? dbProgress
-    : localAssessment
-      ? { status: localAssessment.status, score: localAssessment.score, attempts: localAssessment.attempts }
-      : null;
-
-  const markLesson = (lessonId: string, val: boolean) => {
-    if (!mod) return;
-    localStorage.setItem(lessonKey(mod.code, lessonId), val ? "1" : "0");
-    forceRender((n) => n + 1);
-  };
-
-  const submitAssessment = useMutation({
-    mutationFn: async (score: number) => {
-      const passed = score >= mod!.passMark;
-      const attempts = (progress?.attempts ?? 0) + 1;
-      if (dbRow) {
-        const { data: auth } = await supabase.auth.getUser();
-        if (!auth.user) throw new Error("Not signed in.");
-        const { error } = await newTables.from("training_progress").upsert(
-          {
-            user_id: auth.user.id,
-            module_id: dbRow.id,
-            status: passed ? "completed" : "in_progress",
-            score,
-            attempts,
-            completed_at: passed ? new Date().toISOString() : null,
-          },
-          { onConflict: "user_id, module_id" },
-        );
+      if (dbRow && userId) {
+        const { error } = await newTables
+          .from("training_progress")
+          .upsert(
+            {
+              user_id: userId,
+              module_id: dbRow.id,
+              status: passed ? "completed" : "in_progress",
+              score,
+              attempts,
+              completed_at: passed ? new Date().toISOString() : null,
+            },
+            { onConflict: "user_id,module_id" },
+          );
         if (error) throw error;
         const { error: aErr } = await newTables.from("training_assessments").insert({
-          user_id: auth.user.id,
+          user_id: userId,
           module_id: dbRow.id,
           score,
           passed,
@@ -233,228 +245,472 @@ function TrainingModulePage() {
         });
         if (aErr) throw aErr;
       } else {
-        localStorage.setItem(
-          `mv-assessment-${mod!.moduleNumber}`,
-          JSON.stringify({ status: passed ? "completed" : "in_progress", score, attempts }),
-        );
+        writeLocalAssessment(mod.moduleNumber, {
+          status: passed ? "completed" : "in_progress",
+          score,
+          attempts,
+        });
       }
+      return { score, passed, attempts, answers: finalAnswers };
     },
-    onSuccess: () => {
-      toast.success("Assessment submitted.");
-      queryClient.invalidateQueries({ queryKey: ["training-progress"] });
-      forceRender((n) => n + 1);
+    onSuccess: (r) => {
+      setResult(r);
+      setRetaking(false);
+      toast.success(
+        r.passed
+          ? `Passed at ${r.score}% — ${mod.completionBadge}`
+          : `Scored ${r.score}% — below the ${mod.passMark}% pass mark.`,
+      );
+      onCompleted();
     },
-    onError: (e) => toast.error(friendlyError(e, "Unable to submit assessment.")),
+    onError: (e) => toast.error(friendlyError(e, "Unable to save the assessment.")),
   });
+
+  if (exhausted) {
+    return (
+      <div className="rounded-lg border border-destructive/40 bg-destructive/5 p-4 text-sm">
+        <p className="font-medium">Attempts exhausted</p>
+        <p className="mt-1 text-muted-foreground">
+          You have used all {mod.maxAttempts} attempts for this module. An administrator can reset
+          it for a retake from the Training Academy page.
+        </p>
+      </div>
+    );
+  }
+
+  const allAnswered = answers.every((a) => a !== null);
+  const showResult = result !== null;
+
+  return (
+    <div className="space-y-4">
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted-foreground">
+        <span className="inline-flex items-center gap-1">
+          <Target className="h-3.5 w-3.5" /> Pass mark {mod.passMark}%
+        </span>
+        <span>
+          Attempts: {prevAttempts} / {mod.maxAttempts}
+        </span>
+        <span>
+          {mod.pointsBase} pts · first-attempt pass +{mod.pointsFirstAttemptBonus} · 95%+ +{mod.pointsPerfectBonus}
+        </span>
+      </div>
+
+      {prevPassed && !showResult && !retaking && !exhausted && (
+        <div className="flex items-center justify-between rounded-lg border border-success/40 bg-success/5 px-3 py-2 text-sm">
+          <span className="inline-flex items-center gap-2 text-success">
+            <CheckCircle2 className="h-4 w-4" /> Previously passed
+            {initiallyScore != null && ` at ${initiallyScore}%`}
+          </span>
+          {prevAttempts < mod.maxAttempts && (
+            <Button size="sm" variant="outline" onClick={() => setRetaking(true)}>
+              Retake
+            </Button>
+          )}
+        </div>
+      )}
+
+      {!showResult || retaking ? (
+        <>
+          <div className="space-y-4">
+            {questions.map((q: AssessmentQuestion, qi) => (
+              <div key={q.id} className="rounded-lg border border-border p-3">
+                <p className="text-sm font-medium">
+                  {qi + 1}. {q.question}
+                </p>
+                <div className="mt-2 space-y-1.5">
+                  {q.options.map((opt, oi) => {
+                    const selected = answers[qi] === oi;
+                    return (
+                      <label
+                        key={oi}
+                        className={`flex cursor-pointer items-center gap-2 rounded-md border px-3 py-2 text-sm transition-colors ${
+                          selected
+                            ? "border-primary bg-primary/5"
+                            : "border-border hover:bg-muted/50"
+                        }`}
+                      >
+                        <input
+                          type="radio"
+                          name={q.id}
+                          className="accent-primary"
+                          checked={selected}
+                          onChange={() =>
+                            setAnswers((prev) => prev.map((a, i) => (i === qi ? oi : a)))
+                          }
+                        />
+                        {opt}
+                      </label>
+                    );
+                  })}
+                </div>
+              </div>
+            ))}
+          </div>
+          <Button
+            disabled={!allAnswered || submit.isPending}
+            onClick={() => submit.mutate(answers.map((a) => a ?? -1))}
+          >
+            {submit.isPending ? "Submitting…" : `Submit assessment (${questions.length} questions)`}
+          </Button>
+          {!allAnswered && (
+            <p className="text-xs text-muted-foreground">Answer every question to submit.</p>
+          )}
+        </>
+      ) : (
+        <div className="space-y-3">
+          <div className="flex flex-wrap items-center gap-3">
+            <span
+              className={`inline-flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium ${
+                result!.passed
+                  ? "border border-success/40 bg-success/10 text-success"
+                  : "border border-destructive/40 bg-destructive/10 text-destructive"
+              }`}
+            >
+              {result!.passed ? <Award className="h-4 w-4" /> : <ListChecks className="h-4 w-4" />}
+              {result!.score}% — {result!.passed ? "Passed" : `Below the ${mod.passMark}% pass mark`}
+            </span>
+            {result!.passed && (
+              <span className="text-sm" title={mod.completionBadge}>
+                {mod.completionBadge}
+              </span>
+            )}
+            {result!.attempts < mod.maxAttempts && (
+              <Button
+                size="sm"
+                variant="outline"
+                onClick={() => {
+                  setAnswers(questions.map(() => null));
+                  setResult(null);
+                  setRetaking(true);
+                }}
+              >
+                Retake ({mod.maxAttempts - result!.attempts} left)
+              </Button>
+            )}
+          </div>
+
+          <Progress
+            value={result!.score}
+            className="h-2"
+          />
+
+          <div className="space-y-2">
+            {questions.map((q, qi) => {
+              const chosen = result!.answers[qi];
+              const ok = chosen === q.correctIndex;
+              return (
+                <div key={q.id} className="rounded-lg border border-border p-3 text-sm">
+                  <p className="font-medium">
+                    {ok ? (
+                      <CheckCircle2 className="mr-1.5 inline h-4 w-4 text-success" />
+                    ) : (
+                      <Circle className="mr-1.5 inline h-4 w-4 text-destructive" />
+                    )}
+                    {q.question}
+                  </p>
+                  <p className="mt-1 text-muted-foreground">
+                    Your answer:
+                    {chosen !== undefined && chosen >= 0 ? q.options[chosen] : "—"}
+                    {!ok && ` · Correct: ${q.options[q.correctIndex]}`}
+                  </p>
+                  <p className="mt-1 text-xs italic text-muted-foreground">{q.explanation}</p>
+                </div>
+              );
+            })}
+          </div>
+
+          {result!.passed && (
+            <p className="text-xs leading-relaxed text-muted-foreground">
+              Points are recorded from the assessment result: {mod.pointsBase} for completion,
+              +{mod.pointsFirstAttemptBonus} if this was a first-attempt pass, +{mod.pointsPerfectBonus}{" "}
+              at 95%+. Verified revenue you generate adds further leaderboard points (KSh{" "}
+              {LEADERBOARD_CONFIG.revenuePerPoint.toLocaleString()} = 1 point) and is required to
+              move up the ranks.
+            </p>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}
+
+// ── KEY TERMS ────────────────────────────────────────────────────
+function KeyTerms({ terms }: { terms: AcademyModule["keyTerms"] }) {
+  const [open, setOpen] = useState<number | null>(null);
+  return (
+    <div className="divide-y divide-border rounded-lg border border-border">
+      {terms.map((t, i) => (
+        <div key={t.term}>
+          <button
+            type="button"
+            className="flex w-full items-center justify-between px-3 py-2.5 text-left text-sm font-medium hover:bg-muted/50"
+            onClick={() => setOpen((o) => (o === i ? null : i))}
+          >
+            {t.term}
+            <ChevronDown
+              className={`h-4 w-4 shrink-0 text-muted-foreground transition-transform ${open === i ? "rotate-180" : ""}`}
+            />
+          </button>
+          {open === i && (
+            <p className="px-3 pb-3 text-sm leading-relaxed text-muted-foreground">{t.definition}</p>
+          )}
+        </div>
+      ))}
+    </div>
+  );
+}
+
+// ── MAIN ─────────────────────────────────────────────────────────
+function ModulePage() {
+  const params = Route.useParams();
+  const mod = getModule(params.moduleId ?? "") ?? MODULES.find((m) => m.moduleNumber === Number(params.moduleId));
+
+  const { session } = useAuth();
+  const user = session?.user;
+  const queryClient = useQueryClient();
+  const [, setTick] = useState(0);
+  const forceRender = () => setTick((t) => t + 1);
+
+  const { data: dbModules } = useQuery({
+    queryKey: ["training-modules"],
+    queryFn: listTrainingModules,
+  });
+  const { data: dbProgress } = useQuery({
+    queryKey: ["training-progress"],
+    queryFn: async () => listTrainingProgress(user!.id),
+    enabled: !!user,
+  });
+
+  const dbRow = useMemo(
+    () => (dbModules ?? []).find((m: { module_number: number }) => m.module_number === mod?.moduleNumber) ?? null,
+    [dbModules, mod],
+  );
+  const progress = dbRow ? (dbProgress ?? []).find((x: { module_id: string }) => x.module_id === dbRow.id) : null;
+  const localAssessment = mod ? readLocalAssessment(mod.moduleNumber) : null;
+
+  // Opening a module the first time marks it in_progress (10 leaderboard points
+  // are derived from that status in the training_leaderboard view).
+  useEffect(() => {
+    if (!mod || !dbRow || !user || progress) return;
+    const flag = `mv-opened-${mod.code}`;
+    if (typeof window !== "undefined" && !localStorage.getItem(flag)) {
+      localStorage.setItem(flag, "1");
+      void newTables
+        .from("training_progress")
+        .upsert({ user_id: user.id, module_id: dbRow.id, status: "in_progress" }, { onConflict: "user_id, module_id" })
+        .then(() => queryClient.invalidateQueries({ queryKey: ["training-progress"] }));
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [mod?.code, dbRow?.id, user?.id, progress]);
 
   if (!mod) {
     return (
-      <EmptyState
-        message={`Training module not found${moduleId ? ` (${moduleId})` : ""}.`}
-        hint="Open the Training academy and click 'Start module' on a module."
-      />
+      <div className="space-y-4">
+        <PageHeader title="Module not found" description="That module does not exist in the academy." />
+        <Button asChild size="sm" variant="outline">
+          <Link to="/app/training">
+            <ArrowLeft className="mr-1 h-4 w-4" /> Back to Training Academy
+          </Link>
+        </Button>
+      </div>
     );
   }
-  if (dbRow && isLoading) return <LoadingState label="Loading training module…" />;
 
-  const done = progress?.status === "completed";
-  const attemptsUsed = progress?.attempts ?? 0;
-  const canAttempt = attemptsUsed < mod.maxAttempts || done;
-  const lessonsDoneCount = typeof window === "undefined"
-    ? 0
-    : mod.lessons.filter((l) => localStorage.getItem(lessonKey(mod.code, l.id)) === "1").length;
-  const lessonPct = Math.round((lessonsDoneCount / mod.lessons.length) * 100);
+  const lessonIds = mod.lessons.map((l) => l.id);
+  const lessonsDoneCount = lessonsDone(mod.code, lessonIds);
+  const lessonPct = lessonIds.length ? Math.round((lessonsDoneCount / lessonIds.length) * 100) : 0;
+
+  const toggleLesson = (lessonId: string) => {
+    const key = lessonKey(mod.code, lessonId);
+    if (typeof window === "undefined") return;
+    if (localStorage.getItem(key) === "1") localStorage.removeItem(key);
+    else localStorage.setItem(key, "1");
+    forceRender();
+  };
+
+  const idx = MODULES.findIndex((m) => m.code === mod.code);
+  const prev = idx > 0 ? MODULES[idx - 1] : null;
+  const next = idx < MODULES.length - 1 ? MODULES[idx + 1] : null;
+  const passed =
+    (progress?.status === "completed") || localAssessment?.status === "completed";
 
   return (
     <div className="space-y-6">
       <PageHeader
-        title={`Module ${mod.moduleNumber} — ${mod.title}`}
-        description={mod.description}
+        title={mod.title}
+        description={mod.subtitle}
         actions={
-          <div className="flex flex-wrap items-center gap-2">
-            {prev && (
-              <Button asChild size="sm" variant="outline">
-                <Link to="/app/training/$moduleId" params={{ moduleId: prev.code }}>
-                  <ChevronLeft className="h-4 w-4 mr-1" /> {prev.code}
-                </Link>
-              </Button>
-            )}
-            {next && (
-              <Button asChild size="sm" variant="outline">
-                <Link to="/app/training/$moduleId" params={{ moduleId: next.code }}>
-                  {next.code} <ChevronRight className="h-4 w-4 ml-1" />
-                </Link>
-              </Button>
-            )}
-            <Button asChild size="sm" variant="outline">
-              <Link to="/app/training">Back to academy</Link>
-            </Button>
-          </div>
+          <Button asChild size="sm" variant="outline">
+            <Link to="/app/training">
+              <ArrowLeft className="mr-1 h-4 w-4" /> Academy
+            </Link>
+          </Button>
         }
       />
 
-      {/* Overview */}
-      <Panel title="Module overview">
-        <div className="flex flex-wrap items-center gap-3 text-xs text-muted-foreground mb-3">
-          <StatusBadge tone={done ? "success" : progress?.status === "in_progress" ? "info" : "neutral"}>
-            {done ? "Completed" : progress?.status === "in_progress" ? "In progress" : "Not started"}
-          </StatusBadge>
-          {mod.mandatory && <StatusBadge tone="warning">Mandatory</StatusBadge>}
-          <span className="flex items-center gap-1"><Clock className="h-3.5 w-3.5" /> {mod.duration}</span>
-          <span className="flex items-center gap-1"><BookOpen className="h-3.5 w-3.5" /> {mod.lessons.length} lessons</span>
-          <span>Pass mark {mod.passMark}%</span>
-          <span>{mod.maxAttempts} attempts</span>
-          {progress?.score != null && <span className="font-mono">Score: {progress.score}%</span>}
+      {/* Meta strip */}
+      <div className="flex flex-wrap gap-2 text-xs text-muted-foreground">
+        <span className="rounded-full bg-muted px-3 py-1 font-medium">Module {mod.moduleNumber}</span>
+        {mod.mandatory && <span className="rounded-full bg-muted px-3 py-1">Mandatory</span>}
+        <span className="inline-flex items-center gap-1 rounded-full bg-muted px-3 py-1">
+          <Clock className="h-3.5 w-3.5" /> {mod.duration}
+        </span>
+        <span className="rounded-full bg-muted px-3 py-1">Pass mark {mod.passMark}%</span>
+        <span className="rounded-full bg-muted px-3 py-1">{mod.maxAttempts} attempts max</span>
+        {passed && <span className="rounded-full bg-success/10 px-3 py-1 text-success">{mod.completionBadge}</span>}
+      </div>
+
+      {/* Objectives */}
+      <Panel title="What you will learn">
+        <ul className="space-y-2">
+          {mod.learningObjectives.map((o, i) => (
+            <li key={i} className="flex gap-2 text-sm text-foreground/90">
+              <span className="mt-0.5 font-mono text-xs text-muted-foreground">{String(i + 1).padStart(2, "0")}</span>
+              {o}
+            </li>
+          ))}
+        </ul>
+        <div className="mt-4">
+          <div className="mb-1 flex justify-between text-[11px] text-muted-foreground">
+            <span>Lesson progress</span>
+            <span>
+              {lessonsDoneCount}/{lessonIds.length}
+            </span>
+          </div>
+          <Progress value={lessonPct} className="h-1.5" />
         </div>
-        <div className="flex justify-between text-[11px] text-muted-foreground mb-1">
-          <span>Lesson progress</span>
-          <span>{lessonsDoneCount}/{mod.lessons.length} · {lessonPct}%</span>
-        </div>
-        <Progress value={lessonPct} className="h-1.5" />
       </Panel>
 
-      {/* Zoom recording */}
-      {mod.zoomRecordingUrl && (
-        <Panel title="Zoom session recording">
-          <VideoEmbed url={mod.zoomRecordingUrl} title={`${mod.code} Zoom recording`} />
-          <p className="text-xs text-muted-foreground mt-2">
-            Watch the full facilitated session for this module, then work through the lessons below.
-          </p>
-        </Panel>
-      )}
-
-      {/* Facilitator script */}
-      <Panel title="Facilitator script (Zoom session)">
-        <CopyBlock text={mod.zoomScript} label="Copy script" />
-      </Panel>
-
-      {/* Slide deck prompt */}
-      <Panel title="Presentation prompt — generate the deck with Claude">
-        <p className="text-xs text-muted-foreground mb-3">
-          Paste this into Claude to generate the slide deck and speaker notes for this module&apos;s
-          Zoom session. Review output against the brand standard before presenting.
-        </p>
-        <CopyBlock text={mod.slideDeckPrompt} label="Copy prompt" />
+      {/* Process flow */}
+      <Panel title="Process flow" description="The module's core teaching sequence — each step has a placeholder image prompt for the design team">
+        <div className="space-y-0">
+          {mod.processFlow.map((step) => (
+            <ProcessStepCard key={step.stepNumber} step={step} />
+          ))}
+        </div>
       </Panel>
 
       {/* Lessons */}
       <Panel title="Lessons">
-        <div className="space-y-4">
-          {mod.lessons.map((l, i) => {
-            const lDone = typeof window === "undefined" ? false : localStorage.getItem(lessonKey(mod.code, l.id)) === "1";
+        <div className="space-y-5">
+          {mod.lessons.map((lesson) => {
+            const done = typeof window !== "undefined" && localStorage.getItem(lessonKey(mod.code, lesson.id)) === "1";
             return (
-              <div key={l.id} className="rounded-md border">
-                <div className="flex items-center justify-between gap-3 p-3 border-b bg-muted/40">
-                  <div className="flex items-center gap-2 min-w-0">
-                    <span className="text-xs font-mono text-muted-foreground w-8 shrink-0">
-                      {String(i + 1).padStart(2, "0")}
-                    </span>
-                    <span className="text-sm font-medium truncate">{l.title}</span>
-                    <span className="text-xs text-muted-foreground shrink-0">· {l.duration}</span>
-                  </div>
-                  <Button
-                    size="sm"
-                    variant={lDone ? "outline" : "default"}
-                    onClick={() => markLesson(l.id, !lDone)}
-                  >
-                    <CheckCircle2 className="h-4 w-4 mr-1" />
-                    {lDone ? "Completed" : "Mark complete"}
-                  </Button>
+              <div key={lesson.id} className="rounded-lg border border-border p-4">
+                <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+                  <h3 className="text-sm font-semibold">{lesson.title}</h3>
+                  <span className="inline-flex items-center gap-1 text-xs text-muted-foreground">
+                    <Clock className="h-3.5 w-3.5" /> {lesson.duration}
+                  </span>
                 </div>
-                <div className="p-3 space-y-3">
-                  {l.videoUrl && <VideoEmbed url={l.videoUrl} title={l.title} />}
-                  <div className="prose-sm text-sm text-muted-foreground leading-relaxed whitespace-pre-wrap">
-                    {l.content}
+                <RichText content={lesson.content} />
+                {lesson.resources && lesson.resources.length > 0 && (
+                  <div className="mt-3 flex flex-wrap gap-2">
+                    {lesson.resources.map((r) => (
+                      <span key={r.id} className="inline-flex items-center gap-1 rounded-full bg-muted px-2.5 py-1 text-xs text-muted-foreground">
+                        <FileText className="h-3 w-3" /> {r.title}
+                      </span>
+                    ))}
                   </div>
-                  {l.resources && l.resources.length > 0 && (
-                    <div className="space-y-2">
-                      <p className="text-xs font-medium text-foreground">Downloads</p>
-                      {l.resources.map((r) => (
-                        <ResourceRow key={r.id} r={r} />
-                      ))}
-                    </div>
+                )}
+                <Button
+                  size="sm"
+                  variant={done ? "outline" : "default"}
+                  className="mt-3"
+                  onClick={() => toggleLesson(lesson.id)}
+                >
+                  {done ? (
+                    <>
+                      <CheckCircle2 className="mr-1 h-4 w-4 text-success" /> Completed — undo
+                    </>
+                  ) : (
+                    <>
+                      <Circle className="mr-1 h-4 w-4" /> Mark lesson complete
+                    </>
                   )}
-                </div>
+                </Button>
               </div>
             );
           })}
         </div>
       </Panel>
 
-      {/* Module-level resources */}
-      {mod.resources.length > 0 && (
-        <Panel title="Module documents & downloads">
-          <div className="space-y-2">
-            {mod.resources.map((r) => (
-              <ResourceRow key={r.id} r={r} />
-            ))}
-          </div>
-        </Panel>
-      )}
-
       {/* Assessment */}
-      {!done && canAttempt && (
-        <Panel title="Assessment">
-          <p className="text-sm text-muted-foreground mb-4">
-            Pass mark: {mod.passMark}% · Attempts remaining: {mod.maxAttempts - attemptsUsed} of{" "}
-            {mod.maxAttempts}
-          </p>
-          <div className="space-y-3 max-w-md">
-            <label className="block space-y-1.5">
-              <span className="label-caps block">Your score (%)</span>
-              <Input
-                type="number"
-                min={0}
-                max={100}
-                value={assessmentScore}
-                onChange={(e) => setAssessmentScore(e.target.value)}
-                placeholder="e.g. 85"
-              />
-            </label>
-            <Button
-              onClick={() => {
-                const s = Number(assessmentScore);
-                if (!s || s < 0 || s > 100) {
-                  toast.error("Enter a valid score between 0 and 100.");
-                  return;
-                }
-                submitAssessment.mutate(s);
-              }}
-              disabled={submitAssessment.isPending || !assessmentScore}
-            >
-              <PlayCircle className="h-4 w-4 mr-1" />
-              {submitAssessment.isPending ? "Submitting…" : "Submit assessment"}
-            </Button>
-          </div>
-        </Panel>
-      )}
+      <Panel title="Assessment" description={`Auto-scored · pass mark ${mod.passMark}% · ${mod.maxAttempts} attempts`}>
+        <Assessment
+          mod={mod}
+          userId={user?.id}
+          dbRow={dbRow ? { id: dbRow.id, module_number: dbRow.module_number } : null}
+          progressAttempts={progress?.attempts ?? localAssessment?.attempts ?? 0}
+          initiallyPassed={passed}
+          initiallyScore={progress?.score ?? localAssessment?.score ?? null}
+          onCompleted={() => {
+            queryClient.invalidateQueries({ queryKey: ["training-progress"] });
+            queryClient.invalidateQueries({ queryKey: ["training-leaderboard"] });
+            forceRender();
+          }}
+        />
+      </Panel>
 
-      {done && (
-        <Panel title="Module completed" className="border-success">
-          <p className="text-sm text-success">
-            You scored {progress?.score}% and completed Module {mod.moduleNumber}.{" "}
-            {next ? "Proceed to the next module when ready." : "You have completed the academy."}
-          </p>
-        </Panel>
-      )}
+      {/* Key terms */}
+      <Panel title="Key terms">
+        <KeyTerms terms={mod.keyTerms} />
+      </Panel>
 
-      {!canAttempt && !done && (
-        <Panel title="Attempts exhausted" className="border-destructive">
-          <p className="text-sm text-muted-foreground">
-            You have used all {mod.maxAttempts} attempts for this module. Contact an administrator
-            to request reassignment.
-          </p>
-        </Panel>
-      )}
+      {/* Resources */}
+      <Panel title="Module documents">
+        <div className="space-y-2">
+          {mod.resources.map((r) => (
+            <ResourceRow key={r.id} resource={r} />
+          ))}
+          {mod.resources.length === 0 && (
+            <p className="text-sm text-muted-foreground">No module documents.</p>
+          )}
+        </div>
+        <p className="mt-3 text-[11px] text-muted-foreground">
+          Documents load from <code className="font-mono">public{DOCS.nda.url}</code>{" "}
+          style paths — replace with Drive links where preferred.
+        </p>
+      </Panel>
 
-      {done && role === "junior_capital_advisor" && mod.code === "M12" && (
+      {/* Academy complete (M12) */}
+      {mod.moduleNumber === 12 && passed && (
         <Panel title="Academy complete" className="border-success">
-          <p className="text-sm text-success">
-            All 12 modules complete. Your operational access — content publishing and property
-            publishing — will be confirmed by an administrator.
+          <p className="flex items-center gap-2 text-sm text-success">
+            <Sparkles className="h-4 w-4" />
+            All twelve modules are available to you and this one is complete. Operational access is
+            activated by an administrator; keep generating verified activity and revenue to advance
+            on the leaderboard.
           </p>
         </Panel>
       )}
+
+      {/* Prev / next */}
+      <div className="flex items-center justify-between">
+        {prev ? (
+          <Button asChild size="sm" variant="outline">
+            <Link to="/app/training/$moduleId" params={{ moduleId: prev.code }}>
+              <ArrowLeft className="mr-1 h-4 w-4" /> {prev.code} · {prev.title}
+            </Link>
+          </Button>
+        ) : (
+          <span />
+        )}
+        {next ? (
+          <Button asChild size="sm" variant="outline">
+            <Link to="/app/training/$moduleId" params={{ moduleId: next.code }}>
+              {next.code} · {next.title} <ArrowRight className="ml-1 h-4 w-4" />
+            </Link>
+          </Button>
+        ) : (
+          <span />
+        )}
+      </div>
     </div>
   );
+}
+
+function lessonsDone(modCode: string, lessonIds: string[]): number {
+  if (typeof window === "undefined") return 0;
+  return lessonIds.filter((id) => localStorage.getItem(lessonKey(modCode, id)) === "1").length;
 }

@@ -111,7 +111,7 @@ function AdminOnboardingPage() {
     <div className="space-y-6">
       <PageHeader
         title="Onboarding management"
-        description="Review Junior Capital Advisor applications, approve engagements, and assign countries and supervisors."
+        description="Review Junior Capital advisor applications, approve engagements, and assign countries and supervisors."
         actions={
           can("onboarding.manage") ? (
             <Button onClick={() => setOpen(true)}>+ Approve application</Button>

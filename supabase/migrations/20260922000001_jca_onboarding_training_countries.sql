@@ -1,5 +1,5 @@
 -- ============================================================================
--- MURIVEST — JUNIOR CAPITAL ADVISOR ONBOARDING, TRAINING & COUNTRY OPERATIONS
+-- MURIVEST — JUNIOR CAPITAL advisor ONBOARDING, TRAINING & COUNTRY OPERATIONS
 -- Extends the existing operations system with role-based onboarding, mandatory
 -- training, country workspaces, company email requests and commission records.
 -- Non-destructive: only adds tables/columns/permissions and enum values.
@@ -86,7 +86,7 @@ CREATE INDEX IF NOT EXISTS idx_inquiries_country ON public.inquiries(country_id)
 CREATE INDEX IF NOT EXISTS idx_tasks_country ON public.tasks(country_id);
 
 -- ---------------------------------------------------------------------------
--- 5. ROLE AGREEMENTS (versioned terms for Junior Capital Advisor engagement)
+-- 5. ROLE AGREEMENTS (versioned terms for Junior Capital advisor engagement)
 -- ---------------------------------------------------------------------------
 CREATE TABLE IF NOT EXISTS public.role_agreements (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -107,7 +107,7 @@ CREATE POLICY "role_agreements manage" ON public.role_agreements FOR ALL TO auth
   USING (public.can('onboarding.manage')) WITH CHECK (public.can('onboarding.manage'));
 
 -- ---------------------------------------------------------------------------
--- 6. ONBOARDING STATUS (tracks each Junior Capital Advisor through the workflow)
+-- 6. ONBOARDING STATUS (tracks each Junior Capital advisor through the workflow)
 -- ---------------------------------------------------------------------------
 CREATE TABLE IF NOT EXISTS public.onboarding_status (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -233,7 +233,7 @@ CREATE INDEX IF NOT EXISTS idx_training_progress_module ON public.training_progr
 CREATE INDEX IF NOT EXISTS idx_training_assessments_user ON public.training_assessments(user_id);
 
 -- ---------------------------------------------------------------------------
--- 9. TASK EVIDENCE (review/revision history for Junior Capital Advisor tasks)
+-- 9. TASK EVIDENCE (review/revision history for Junior Capital advisor tasks)
 -- ---------------------------------------------------------------------------
 CREATE TABLE IF NOT EXISTS public.task_evidence (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -332,7 +332,7 @@ CREATE INDEX IF NOT EXISTS idx_commission_records_status ON public.commission_re
 -- 12. PERMISSIONS for new roles (reuse existing names where they apply)
 -- ---------------------------------------------------------------------------
 INSERT INTO public.role_permissions (role, permission) VALUES
--- Junior Capital Advisor / Applicant core
+-- Junior Capital advisor / Applicant core
 ('junior_capital_advisor','dashboard.view'),
 ('junior_capital_advisor','tasks.view'),('junior_capital_advisor','tasks.create'),('junior_capital_advisor','tasks.edit'),
 ('junior_capital_advisor','tasks.review.own'),
@@ -349,7 +349,7 @@ INSERT INTO public.role_permissions (role, permission) VALUES
 ('applicant','training.view'),
 ('applicant','onboarding.view.own') ON CONFLICT DO NOTHING;
 
--- Senior Advisor (can review Junior Capital Advisor work)
+-- Senior advisor (can review Junior Capital advisor work)
 ('senior_advisor','dashboard.view'),
 ('senior_advisor','tasks.view'),('senior_advisor','tasks.view_all'),('senior_advisor','tasks.review'),
 ('senior_advisor','properties.view'),('senior_advisor','properties.review'),('senior_advisor','properties.approve'),
@@ -465,7 +465,7 @@ ON CONFLICT (code) DO UPDATE SET
 -- 15. SEED TRAINING MODULES (12 mandatory modules; lessons can be authored later)
 -- ---------------------------------------------------------------------------
 INSERT INTO public.training_modules (module_number, title, description, pass_mark, max_attempts, is_mandatory) VALUES
-  (1, 'Murivest and the Junior Capital Advisor role', 'Company structure, reporting lines, professional standards, confidentiality and scope of authority.', 80, 3, true),
+  (1, 'Murivest and the Junior Capital advisor role', 'Company structure, reporting lines, professional standards, confidentiality and scope of authority.', 80, 3, true),
   (2, 'Navigating operations.murivest.com', 'Signing in, dashboard, tasks, properties, inquiries, Knowledge module, notifications, submitting work and evidence, reading feedback, requesting assistance, signing out.', 80, 3, true),
   (3, 'Task management', 'Priorities, deadlines, acceptance criteria, status updates, evidence submission, review and revision, escalating blockers.', 80, 3, true),
   (4, 'Commercial property sourcing', 'Identifying assets, source URLs, price/rent/occupancy/tenure/floor area, reported vs verified, missing documents, escalation, authorization before marketing.', 80, 3, true),
@@ -491,8 +491,8 @@ ON CONFLICT (module_number) DO UPDATE SET
 INSERT INTO public.role_agreements (version, title, content, summary, effective_from, is_current)
 VALUES (
   '1.0',
-  'Junior Capital Advisor — Commission-Only Engagement Agreement',
-  'This agreement governs the initial commission-only engagement of a Junior Capital Advisor at Murivest Group Ltd. The opportunity is commission-only with no guaranteed base salary during the initial phase, subject to applicable law and the signed agreement. Commissions are calculated per the written agreement, payable on qualifying closed transactions, with contributions attributed to the Junior Capital Advisor of record. Payment timing, failed-transaction treatment, reimbursable expenses, confidentiality, data protection, system use, intellectual property, termination and handover, and applicable legal terms are set out in the full agreement. Future paid employment is a potential opportunity, not a guarantee, and requires management approval, a written offer, and legal compliance.',
+  'Junior Capital advisor — Commission-Only Engagement Agreement',
+  'This agreement governs the initial commission-only engagement of a Junior Capital advisor at Murivest Group Ltd. The opportunity is commission-only with no guaranteed base salary during the initial phase, subject to applicable law and the signed agreement. Commissions are calculated per the written agreement, payable on qualifying closed transactions, with contributions attributed to the Junior Capital advisor of record. Payment timing, failed-transaction treatment, reimbursable expenses, confidentiality, data protection, system use, intellectual property, termination and handover, and applicable legal terms are set out in the full agreement. Future paid employment is a potential opportunity, not a guarantee, and requires management approval, a written offer, and legal compliance.',
   'Commission-only initial arrangement; future paid employment possible after a qualifying transaction, subject to management approval and a written offer.',
   CURRENT_DATE,
   true

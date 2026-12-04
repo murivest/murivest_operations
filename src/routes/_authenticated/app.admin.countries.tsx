@@ -110,7 +110,7 @@ function AdminCountriesPage() {
     <div className="space-y-6">
       <PageHeader
         title="Country workspaces"
-        description="Configure the countries in which Junior Capital Advisors operate. Additional countries can be added here without code changes."
+        description="Configure the countries in which Junior Capital advisors operate. Additional countries can be added here without code changes."
         actions={
           can("countries.manage") ? (
             <Button onClick={() => { setEditingId(null); setOpen(true); }}>
@@ -185,7 +185,7 @@ function AdminCountriesPage() {
                 {editingId ? "Edit country" : "Add country"}
               </DialogTitle>
               <DialogDescription>
-                Configure a country workspace for Junior Capital Advisor operations.
+                Configure a country workspace for Junior Capital advisor operations.
               </DialogDescription>
             </DialogHeader>
             <form id="country-form" onSubmit={(e) => { e.preventDefault(); upsertCountry.mutate(); }} className="space-y-4 p-4">

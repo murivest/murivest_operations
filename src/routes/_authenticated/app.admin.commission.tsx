@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { toast } from "sonner";
 
@@ -7,6 +7,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/lib/auth";
 import { newTables, listStaff, staffName } from "@/lib/queries";
 import { formatDateTime, formatMoney, friendlyError, text } from "@/lib/format";
+import { dealRoleLabel, formatKsh, REVENUE_SOURCES } from "@/lib/commission";
 import {
   DataTable,
   EmptyState,
@@ -53,6 +54,23 @@ type CommissionRecord = {
   updated_at: string;
 };
 
+type DealAttributionRecord = {
+  id: string;
+  deal_id: string;
+  user_id: string;
+  role: string;
+  share: number;
+  attributed_revenue: number;
+  status: string;
+  created_at: string;
+  deals: {
+    deal_ref: string;
+    title: string;
+    revenue_source: string;
+    company_revenue: number;
+  } | null;
+};
+
 const STATUS_TONE = {
   approved: "success",
   rejected: "danger",
@@ -80,6 +98,21 @@ function AdminCommissionPage() {
   });
 
   const { data: staff } = useQuery({ queryKey: ["staff"], queryFn: listStaff });
+  const dealAttributions = useQuery({
+    queryKey: ["admin-deal-attributions"],
+    enabled: can("training.manage"),
+    queryFn: async () => {
+      const { data, error } = await newTables
+        .from("deal_attributions")
+        .select(
+          "id, deal_id, user_id, role, share, attributed_revenue, status, created_at, deals(deal_ref, title, revenue_source, company_revenue)",
+        )
+        .order("created_at", { ascending: false })
+        .limit(100);
+      if (error) throw error;
+      return (data ?? []) as unknown as DealAttributionRecord[];
+    },
+  });
 
   const review = useMutation({
     mutationFn: async ({ id, decision }: { id: string; decision: "approved" | "rejected" }) => {
@@ -155,6 +188,78 @@ function AdminCommissionPage() {
         </div>
       </Panel>
 
+      {can("training.manage") && (
+        <Panel
+          title="Deal commission records"
+          description="Employee attributions across all submitted revenue sources."
+          actions={
+            <Button asChild size="sm" variant="outline">
+              <Link to="/app/admin/training">Review pending deals</Link>
+            </Button>
+          }
+        >
+          {dealAttributions.isLoading ? (
+            <LoadingState label="Loading deal commission records…" />
+          ) : dealAttributions.isError ? (
+            <EmptyState
+              message="Unable to load deal commission records."
+              hint={friendlyError(dealAttributions.error, "Please refresh the page.")}
+            />
+          ) : dealAttributions.data?.length ? (
+            <DataTable
+              columns={[
+                "Analyst",
+                "Transaction",
+                "Revenue source",
+                "Contribution",
+                "Share",
+                "Amount",
+                "Status",
+                "Submitted",
+              ]}
+              empty={false}
+            >
+              {dealAttributions.data.map((record) => {
+                const source =
+                  REVENUE_SOURCES.find((item) => item.key === record.deals?.revenue_source)?.label ??
+                  record.deals?.revenue_source ??
+                  "—";
+                const amount =
+                  Number(record.attributed_revenue) ||
+                  Number(record.deals?.company_revenue ?? 0) * Number(record.share);
+                const statusTone =
+                  record.status === "verified"
+                    ? "success"
+                    : record.status === "reversed"
+                      ? "danger"
+                      : "warning";
+                return (
+                  <Row key={record.id}>
+                    <Cell muted>{staffName(staff, record.user_id)}</Cell>
+                    <Cell muted>
+                      <p>{record.deals?.deal_ref ?? record.deal_id.slice(0, 8)}</p>
+                      <p className="text-xs">{record.deals?.title ?? "Deal details unavailable"}</p>
+                    </Cell>
+                    <Cell muted>{source}</Cell>
+                    <Cell muted>{dealRoleLabel(record.role)}</Cell>
+                    <Cell muted>{Math.round(Number(record.share) * 100)}%</Cell>
+                    <Cell muted>{formatKsh(amount)}</Cell>
+                    <Cell muted>
+                      <StatusBadge tone={statusTone}>
+                        {record.status.replace(/_/g, " ").replace(/\b\w/g, (letter) => letter.toUpperCase())}
+                      </StatusBadge>
+                    </Cell>
+                    <Cell muted>{formatDateTime(record.created_at)}</Cell>
+                  </Row>
+                );
+              })}
+            </DataTable>
+          ) : (
+            <EmptyState message="No deal commission attributions have been submitted." />
+          )}
+        </Panel>
+      )}
+
       {rows.length === 0 ? (
         <EmptyState
           message="No commission records."
@@ -162,7 +267,7 @@ function AdminCommissionPage() {
         />
       ) : (
         <DataTable
-          columns={["Advisor", "Transaction", "Agreement", "Amount", "Status", "Submitted", ""]}
+          columns={["advisor", "Transaction", "Agreement", "Amount", "Status", "Submitted", ""]}
           empty={false}
         >
           {rows.map((r) => (

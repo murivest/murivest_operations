@@ -32,8 +32,8 @@
 INSERT INTO public.role_agreements (version, title, content, summary, effective_from, is_current)
 VALUES (
   '1.0',
-  'Junior Capital Advisor — Commission-Only Engagement Agreement',
-  'This agreement governs the initial commission-only engagement of a Junior Capital Advisor at Murivest Group Ltd. The opportunity is commission-only with no guaranteed base salary during the initial phase, subject to applicable law and the signed agreement. Commissions are calculated per the written agreement, payable on qualifying closed transactions, with contributions attributed to the Junior Capital Advisor of record. Payment timing, failed-transaction treatment, reimbursable expenses, confidentiality, data protection, system use, intellectual property, termination and handover, and applicable legal terms are set out in the full agreement. Future paid employment is a potential opportunity, not a guarantee, and requires management approval, a written offer, and legal compliance.',
+  'Junior Capital advisor — Commission-Only Engagement Agreement',
+  'This agreement governs the initial commission-only engagement of a Junior Capital advisor at Murivest Group Ltd. The opportunity is commission-only with no guaranteed base salary during the initial phase, subject to applicable law and the signed agreement. Commissions are calculated per the written agreement, payable on qualifying closed transactions, with contributions attributed to the Junior Capital advisor of record. Payment timing, failed-transaction treatment, reimbursable expenses, confidentiality, data protection, system use, intellectual property, termination and handover, and applicable legal terms are set out in the full agreement. Future paid employment is a potential opportunity, not a guarantee, and requires management approval, a written offer, and legal compliance.',
   'Commission-only initial arrangement; future paid employment possible after a qualifying transaction, subject to management approval and a written offer.',
   CURRENT_DATE,
   true
@@ -131,7 +131,7 @@ BEGIN
 
   v_name := COALESCE(NULLIF(v_name, ''), v_email, 'An applicant');
   v_body := v_name || ' (' || COALESCE(v_email, 'no email address') ||
-            ') declined the Junior Capital Advisor terms and conditions. ' ||
+            ') declined the Junior Capital advisor terms and conditions. ' ||
             'Their application, training enrolments and account have been deleted.';
 
   -- Remove the application and everything that belongs to it.

@@ -1,4 +1,3 @@
-import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { createFileRoute, Link } from "@tanstack/react-router";
 
@@ -13,6 +12,9 @@ import {
   startOfTodayISO,
   todayISO,
 } from "@/lib/format";
+import { listTrainingProgress, newTables } from "@/lib/queries";
+import { MODULES } from "@/lib/trainingAcademy";
+import { formatKsh } from "@/lib/commission";
 import {
   EmptyState,
   LoadingState,
@@ -23,6 +25,16 @@ import {
   statusTone,
 } from "@/components/app/ui-kit";
 import { Button } from "@/components/ui/button";
+import { Progress } from "@/components/ui/progress";
+import {
+  Bar,
+  BarChart,
+  CartesianGrid,
+  ResponsiveContainer,
+  Tooltip,
+  XAxis,
+  YAxis,
+} from "recharts";
 
 export const Route = createFileRoute("/_authenticated/app/dashboard")({
   component: DashboardPage,
@@ -38,9 +50,9 @@ async function count(
   return n ?? 0;
 }
 
-function useDashboardData() {
+function useDashboardData(isManagingDirector: boolean) {
   return useQuery({
-    queryKey: ["dashboard"],
+    queryKey: ["dashboard", isManagingDirector],
     queryFn: async () => {
       const today = todayISO();
       const start = startOfTodayISO();
@@ -48,17 +60,13 @@ function useDashboardData() {
       const user = (await supabase.auth.getUser()).data.user;
 
       const [
-        newInquiries,
-        websiteInquiries,
-        jijiInquiries,
+        activeInquiries,
         callsToday,
         missedCallsToday,
         appointmentsToday,
         upcomingAppointments,
         followupsDue,
         followupsOverdue,
-        escalated,
-        propertiesActive,
         propertiesPublished,
         propertiesReview,
         propertiesNeedsCorrection,
@@ -66,12 +74,9 @@ function useDashboardData() {
         propertiesVerified,
         myTasksTotal,
         myTasksOverdue,
-        myTasksDueToday,
-        myTasksInProgress,
+        teamTasksOverdue,
       ] = await Promise.all([
-        count("inquiries", (q) => q.eq("status", "new").is("deleted_at", null)),
-        count("inquiries", (q) => q.eq("source", "website").is("deleted_at", null)),
-        count("inquiries", (q) => q.eq("source", "jiji").is("deleted_at", null)),
+        count("inquiries", (q) => q.not("status", "in", "(converted,closed)").is("deleted_at", null)),
         count("calls", (q) => q.gte("occurred_at", start).lte("occurred_at", end)),
         count("calls", (q) =>
           q.eq("status", "missed").gte("occurred_at", start).lte("occurred_at", end),
@@ -84,8 +89,6 @@ function useDashboardData() {
         ),
         count("followups", (q) => q.eq("status", "pending").eq("due_date", today)),
         count("followups", (q) => q.eq("status", "pending").lt("due_date", today)),
-        count("inquiries", (q) => q.neq("escalation", "none").is("deleted_at", null)),
-        count("properties", (q) => q.is("deleted_at", null).neq("status", "archived")),
         count("properties", (q) => q.eq("status", "published")),
         count("properties", (q) => q.eq("status", "internal_review")),
         count("properties", (q) => q.eq("review_status", "needs_correction")),
@@ -107,22 +110,13 @@ function useDashboardData() {
                 .lt("due_date", today)
             )
           : Promise.resolve(0),
-        user
+        isManagingDirector
           ? count("tasks", (q) =>
               q
-                .eq("assigned_to", user.id)
                 .is("deleted_at", null)
                 .neq("status", "completed")
                 .neq("status", "cancelled")
-                .eq("due_date", today)
-            )
-          : Promise.resolve(0),
-        user
-          ? count("tasks", (q) =>
-              q
-                .eq("assigned_to", user.id)
-                .is("deleted_at", null)
-                .eq("status", "in_progress")
+                .lt("due_date", today)
             )
           : Promise.resolve(0),
       ]);
@@ -176,17 +170,13 @@ function useDashboardData() {
 
       return {
         counts: {
-          newInquiries,
-          websiteInquiries,
-          jijiInquiries,
+          activeInquiries,
           callsToday,
           missedCallsToday,
           appointmentsToday,
           upcomingAppointments,
           followupsDue,
           followupsOverdue,
-          escalated,
-          propertiesActive,
           propertiesPublished,
           propertiesReview,
           propertiesNeedsCorrection,
@@ -194,8 +184,7 @@ function useDashboardData() {
           propertiesVerified,
           myTasksTotal,
           myTasksOverdue,
-          myTasksDueToday,
-          myTasksInProgress,
+          teamTasksOverdue,
         },
         recentInquiries: recentInquiries.data ?? [],
         todaysAppointments: todaysAppointments.data ?? [],
@@ -229,18 +218,341 @@ function QuickActions() {
   );
 }
 
+function EmployeeProgressSection() {
+  const { profile, role, can } = useAuth();
+  const trainingAvailable = can("training.view") || can("training.manage");
+  const progressQuery = useQuery({
+    queryKey: ["dashboard-training-progress", profile?.id],
+    enabled: !!profile?.id && trainingAvailable,
+    queryFn: () => {
+      if (!profile) throw new Error("Your employee profile is unavailable.");
+      return listTrainingProgress(profile.id);
+    },
+  });
+
+  if (!trainingAvailable || !profile) return null;
+
+  const totalModules = MODULES.filter((module) => module.mandatory).length;
+  const progress = progressQuery.data ?? [];
+  const moduleProgress = MODULES.filter((module) => module.mandatory).map((module) => ({
+    module,
+    progress: progress.find((row) => row.training_modules?.module_number === module.moduleNumber),
+  }));
+  const completedModules = moduleProgress.filter((row) => row.progress?.status === "completed");
+  const completed = completedModules.length;
+  const inProgress = moduleProgress.filter((row) => row.progress?.status === "in_progress").length;
+  const trainingPoints = completedModules.reduce((total, row) => {
+    const assessment = row.progress!;
+    return (
+      total +
+      row.module.pointsBase +
+      (assessment.attempts === 1 ? row.module.pointsFirstAttemptBonus : 0) +
+      ((assessment.score ?? 0) >= 95 ? row.module.pointsPerfectBonus : 0)
+    );
+  }, 0);
+  const completedWithScores = completedModules.filter((row) => row.progress?.score != null);
+  const completionPercent = totalModules
+    ? Math.round((Math.min(completed, totalModules) / totalModules) * 100)
+    : 0;
+  const averageScore = completedWithScores.length
+    ? Math.round(
+        completedWithScores.reduce((total, row) => total + (row.progress?.score ?? 0), 0) /
+          completedWithScores.length,
+      )
+    : null;
+
+  return (
+    <Panel
+      title="My development progress"
+      description="Career designation, training points and academy completion"
+      actions={
+        <Button asChild size="sm" variant="outline">
+          <Link to="/app/training">Open Training Academy</Link>
+        </Button>
+      }
+    >
+      {progressQuery.isLoading ? (
+        <p className="text-sm text-muted-foreground">Loading your training progress…</p>
+      ) : progressQuery.isError ? (
+        <p className="text-sm text-destructive">Unable to load your training progress.</p>
+      ) : (
+        <div className="space-y-4">
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+            <StatCard
+              label="Current designation"
+              value={role ? ROLE_LABEL[role] : "—"}
+              tone="info"
+            />
+            <StatCard label="Training points" value={trainingPoints.toLocaleString()} tone="info" />
+            <StatCard
+              label="Modules completed"
+              value={`${completed} / ${totalModules}`}
+              tone={completed >= totalModules ? "success" : "info"}
+            />
+            <StatCard
+              label="Average assessment"
+              value={averageScore === null ? "—" : `${averageScore}%`}
+              tone={averageScore !== null && averageScore >= 80 ? "success" : "default"}
+            />
+            <StatCard label="In progress" value={inProgress} tone="warning" />
+          </div>
+          <div className="space-y-2">
+            <div className="flex justify-between text-xs text-muted-foreground">
+              <span>Academy completion</span>
+              <span>{completionPercent}%</span>
+            </div>
+            <Progress value={completionPercent} aria-label="Academy completion" />
+          </div>
+          <p className="text-xs text-muted-foreground">
+            Progress supports development and review; completing modules does not automatically
+            change your designation.
+          </p>
+        </div>
+      )}
+    </Panel>
+  );
+}
+
+function ExecutiveOverview({
+  activeInquiries,
+  teamTasksOverdue,
+}: {
+  activeInquiries: number;
+  teamTasksOverdue: number;
+}) {
+  const overviewQuery = useQuery({
+    queryKey: ["dashboard-executive-overview"],
+    queryFn: async () => {
+      const [employees, deals, approvals] = await Promise.all([
+        supabase.from("profiles").select("id", { count: "exact", head: true }).eq("active", true),
+        newTables
+          .from("deals")
+          .select("stage, company_revenue")
+          .order("created_at", { ascending: false }),
+        newTables
+          .from("deal_attributions")
+          .select("id", { count: "exact", head: true })
+          .eq("status", "pending"),
+      ]);
+
+      const stageCounts = (deals.data ?? []).reduce(
+        (stages: Record<string, number>, deal: { stage: string }) => {
+          stages[deal.stage] = (stages[deal.stage] ?? 0) + 1;
+          return stages;
+        },
+        {},
+      );
+      const feeTotals = (deals.data ?? []).reduce(
+        (totals: Record<string, number>, deal: { stage: string; company_revenue: number }) => {
+          totals[deal.stage] = (totals[deal.stage] ?? 0) + Number(deal.company_revenue);
+          return totals;
+        },
+        {},
+      );
+      const pipeline = deals.error
+        ? null
+        : Object.keys(stageCounts).map((stage) => ({ stage, count: stageCounts[stage] ?? 0 }));
+      const feeByStage = deals.error
+        ? null
+        : Object.keys(feeTotals).map((stage) => ({ stage, amount: feeTotals[stage] ?? 0 }));
+
+      return {
+        activeEmployees: employees.error ? null : employees.count ?? 0,
+        pipeline,
+        feeByStage,
+        pendingAttributions: approvals.error ? null : approvals.count ?? 0,
+      };
+    },
+  });
+  const overview = overviewQuery.data;
+  const activeDeals = overview?.pipeline
+    ?.filter((row) => row.stage !== "completed")
+    .reduce((total, row) => total + row.count, 0);
+
+  return (
+    <div className="space-y-4">
+      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-6">
+        <StatCard label="Active inquiries" value={activeInquiries} tone="gold" />
+        <StatCard
+          label="Active deals"
+          value={overviewQuery.isLoading ? "—" : activeDeals ?? "Unavailable"}
+          hint={overview?.pipeline === null ? "Deal pipeline data is unavailable." : "Submitted, not yet completed"}
+          tone={activeDeals ? "info" : "default"}
+        />
+        <StatCard
+          label="Active employees"
+          value={overviewQuery.isLoading ? "—" : overview?.activeEmployees ?? "Unavailable"}
+          tone="info"
+        />
+        <StatCard
+          label="Pending deal approvals"
+          value={overviewQuery.isLoading ? "—" : overview?.pendingAttributions ?? "Unavailable"}
+          hint="Deal attributions awaiting review"
+          tone={overview?.pendingAttributions ? "warning" : "default"}
+        />
+        <StatCard
+          label="Revenue collected"
+          value="Not tracked"
+          hint="No company collection ledger exists"
+        />
+        <StatCard
+          label="Overdue tasks"
+          value={teamTasksOverdue}
+          hint="Open tasks past their due date"
+          tone={teamTasksOverdue > 0 ? "destructive" : "success"}
+        />
+      </div>
+
+      {overview?.pipeline ? (
+        <Panel title="Deal pipeline" description="Submitted deal count by current stage">
+          {overview.pipeline.length === 0 ? (
+            <EmptyState message="No deals have been submitted." />
+          ) : (
+            <ul className="flex flex-wrap gap-2">
+              {overview.pipeline.map(({ stage, count }) => (
+                <li
+                  key={stage}
+                  className="flex min-w-32 items-center justify-between gap-4 border-l-2 border-primary/40 bg-muted/40 px-3 py-2"
+                >
+                  <span className="text-xs capitalize text-muted-foreground">{stage.replace(/_/g, " ")}</span>
+                  <span className="font-mono text-sm font-semibold">{count}</span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </Panel>
+      ) : overviewQuery.isError || overview ? (
+        <Panel title="Deal pipeline">
+          <p className="text-sm text-muted-foreground">
+            Pipeline data is unavailable. The deal data source may not be configured.
+          </p>
+        </Panel>
+      ) : null}
+      <Panel
+        title="Recorded Murivest fees by deal stage"
+        description="Agreed company fees from submitted deals; these are not confirmed collections."
+      >
+        {overview?.feeByStage?.length ? (
+          <div
+            className="h-64 w-full"
+            role="img"
+            aria-label="Recorded Murivest company fees grouped by deal stage"
+          >
+            <ResponsiveContainer width="100%" height="100%">
+              <BarChart data={overview.feeByStage} margin={{ top: 8, right: 12, bottom: 4, left: 8 }}>
+                <CartesianGrid strokeDasharray="3 3" vertical={false} />
+                <XAxis dataKey="stage" tickFormatter={(stage: string) => stage.replace(/_/g, " ")} />
+                <YAxis
+                  tickFormatter={(amount: number) =>
+                    `KSh ${new Intl.NumberFormat("en", {
+                      notation: "compact",
+                      maximumFractionDigits: 1,
+                    }).format(amount)}`
+                  }
+                  width={72}
+                />
+                <Tooltip formatter={(amount) => [formatKsh(Number(amount)), "Recorded fee"]} />
+                <Bar dataKey="amount" fill="var(--chart-1)" radius={[3, 3, 0, 0]} />
+              </BarChart>
+            </ResponsiveContainer>
+          </div>
+        ) : overview?.feeByStage ? (
+          <EmptyState message="No deal fees have been recorded." />
+        ) : (
+          <EmptyState
+            message="Recorded deal fees are unavailable."
+            hint="The deal data source may not be configured."
+          />
+        )}
+        <p className="mt-3 text-xs text-muted-foreground">
+          Cash collections are not tracked in the current data model; deal fees and employee payouts
+          are not presented as collected company revenue.
+        </p>
+      </Panel>
+    </div>
+  );
+}
+
+function TeamPerformanceSection({ canOpenAcademy }: { canOpenAcademy: boolean }) {
+  const performanceQuery = useQuery({
+    queryKey: ["dashboard-team-performance"],
+    queryFn: async () => {
+    const { data, error } = await newTables
+        .from("training_leaderboard")
+      .select("user_id, role, full_name, total_points, modules_complete")
+      .order("full_name", { ascending: true });
+      if (error) throw error;
+      return data as Array<{
+        user_id: string;
+      role: string;
+        full_name: string;
+        total_points: number;
+        modules_complete: number;
+      }>;
+    },
+  });
+  const performance = (performanceQuery.data ?? [])
+    .filter(
+    (employee) =>
+      !["", "managing_director", "secretariat", "operations_administrator", "applicant"].includes(
+        employee.role,
+      ),
+    )
+    .slice(0, 5);
+
+  return (
+    <Panel
+    title="Employee performance overview"
+    description="Analyst training progress; executive appointments are reported separately."
+      actions={canOpenAcademy ? (
+        <Button asChild size="sm" variant="ghost">
+          <Link to="/app/training">Open academy</Link>
+        </Button>
+      ) : undefined}
+    >
+      {performanceQuery.isLoading ? (
+        <p className="text-sm text-muted-foreground">Loading team performance…</p>
+      ) : performanceQuery.isError ? (
+        <p className="text-sm text-muted-foreground">
+          Team performance is unavailable until leaderboard data is configured.
+        </p>
+      ) : performance.length === 0 ? (
+        <EmptyState message="No training performance has been recorded yet." />
+      ) : (
+        <ul className="divide-y divide-border">
+          {performance.map((employee, index) => (
+            <li key={employee.user_id} className="flex items-center justify-between gap-3 py-2">
+              <span className="w-5 shrink-0 text-center font-mono text-xs text-muted-foreground">
+                {index + 1}
+              </span>
+              <div className="min-w-0">
+                <p className="truncate text-sm font-medium">{employee.full_name || "Employee"}</p>
+                <p className="text-xs text-muted-foreground">
+                  {employee.modules_complete} modules completed
+                </p>
+              </div>
+              <span className="shrink-0 text-xs text-muted-foreground">
+                {employee.total_points.toLocaleString()} training points
+              </span>
+            </li>
+          ))}
+        </ul>
+      )}
+    </Panel>
+  );
+}
+
 function DashboardPage() {
-  const [period, setPeriod] = useState<"7d" | "30d" | "90d" | "all">("30d");
-  const { data, isLoading, error } = useDashboardData();
   const { role, profile, can } = useAuth();
+  const isMD = role === "managing_director";
+  const { data, isLoading, error } = useDashboardData(isMD);
 
   if (isLoading) return <LoadingState label="Loading dashboard…" />;
   if (error || !data)
     return <EmptyState message="Unable to load the dashboard." hint="Please refresh the page." />;
 
   const c = data.counts;
-  const isMD = role === "managing_director";
-  const isAdvisor = role === "capital_advisor";
+  const isadvisor = role === "capital_advisor";
 
   return (
     <div className="space-y-6">
@@ -248,30 +560,25 @@ function DashboardPage() {
         title={`Good day, ${profile?.full_name?.split(" ")[0] || "colleague"}`}
         description={`${role ? ROLE_LABEL[role] : ""} — ${
           isMD
-            ? "Executive overview of firm-wide operations."
-            : isAdvisor
+            ? "Executive overview of active operations and team progress."
+            : isadvisor
               ? "Property quality control and capital advisory workload."
-              : "Today's secretariat workload and priorities."
+              : "Your current workload and priorities."
         }`}
         actions={<QuickActions />}
       />
-      <div className="flex flex-wrap items-center gap-2 rounded border border-border bg-card p-3">
-        <span className="text-xs font-medium text-muted-foreground">Reporting period:</span>
-        {(["7d", "30d", "90d", "all"] as const).map((p) => (
-          <button
-            key={p}
-            onClick={() => setPeriod(p)}
-            className={`rounded px-3 py-1 text-xs font-medium ${period === p ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground hover:bg-accent"}`}
-          >
-            {p === "7d" ? "7 days" : p === "30d" ? "30 days" : p === "90d" ? "90 days" : "All time"}
-          </button>
-        ))}
-        <span className="ml-auto text-xs text-muted-foreground">
-          Showing metrics for {period === "all" ? "all time" : `last ${period.replace("d", "")} days`}
-        </span>
-      </div>
 
-      {isAdvisor ? (
+      {isMD ? (
+        <>
+          <ExecutiveOverview
+            activeInquiries={c.activeInquiries}
+            teamTasksOverdue={c.teamTasksOverdue}
+          />
+          {(can("training.view") || can("training.manage")) ? (
+            <TeamPerformanceSection canOpenAcademy={can("training.view")} />
+          ) : null}
+        </>
+      ) : isadvisor ? (
         <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-5">
           <StatCard label="Requiring review" value={c.propertiesReview} tone="gold" />
           <StatCard label="Needs correction" value={c.propertiesNeedsCorrection} tone="warning" />
@@ -280,58 +587,28 @@ function DashboardPage() {
           <StatCard label="Published" value={c.propertiesPublished} tone="success" />
         </div>
       ) : (
-        <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-          <StatCard label="New inquiries" value={c.newInquiries} tone="gold" />
+        <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-5">
+          <StatCard label="My open tasks" value={c.myTasksTotal} tone="info" />
           <StatCard
-            label="Calls today"
-            value={c.callsToday}
-            hint={`${c.missedCallsToday} missed`}
+            label="Overdue tasks"
+            value={c.myTasksOverdue}
+            tone={c.myTasksOverdue > 0 ? "destructive" : "success"}
           />
-          <StatCard
-            label="Appointments today"
-            value={c.appointmentsToday}
-            hint={`${c.upcomingAppointments} upcoming`}
-          />
+          <StatCard label="Calls today" value={c.callsToday} hint={`${c.missedCallsToday} missed`} />
+          <StatCard label="Appointments today" value={c.appointmentsToday} hint={`${c.upcomingAppointments} upcoming`} />
           <StatCard
             label="Overdue follow-ups"
             value={c.followupsOverdue}
             tone={c.followupsOverdue > 0 ? "destructive" : "success"}
             hint={`${c.followupsDue} due today`}
           />
-          <StatCard label="Inquiries" value={c.websiteInquiries} />
-          <StatCard label="Jiji inquiries" value={c.jijiInquiries} />
-          <StatCard label="Escalated matters" value={c.escalated} tone="warning" />
-          {isMD ? (
-            <StatCard
-              label="Properties requiring review"
-              value={c.propertiesReview}
-              hint={`${c.propertiesActive} active · ${c.propertiesPublished} published`}
-            />
-          ) : (
-            <StatCard
-              label="Published properties"
-              value={c.propertiesPublished}
-              hint="Approved information you may share"
-            />
-          )}
         </div>
       )}
 
-      {/* My Tasks section for all roles */}
-      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-        <StatCard
-          label="My Tasks"
-          value={c.myTasksTotal}
-          tone={c.myTasksOverdue > 0 ? "destructive" : c.myTasksDueToday > 0 ? "warning" : "success"}
-          hint={`${c.myTasksOverdue} overdue · ${c.myTasksDueToday} due today · ${c.myTasksInProgress} in progress`}
-        />
-        <StatCard label="Overdue" value={c.myTasksOverdue} tone={c.myTasksOverdue > 0 ? "destructive" : "success"} />
-        <StatCard label="Due Today" value={c.myTasksDueToday} tone={c.myTasksDueToday > 0 ? "warning" : "success"} />
-        <StatCard label="In Progress" value={c.myTasksInProgress} tone="info" />
-      </div>
+      <EmployeeProgressSection />
 
-      <div className="grid gap-4 lg:grid-cols-2">
-        <Panel title="Today's appointments" description="Scheduled for today">
+      <div className="grid gap-4 xl:grid-cols-2">
+        {can("appointments.view") ? <Panel title="Today's appointments" description="Scheduled for today">
           {data.todaysAppointments.length === 0 ? (
             <EmptyState message="No appointments scheduled for today." />
           ) : (
@@ -351,9 +628,9 @@ function DashboardPage() {
               ))}
             </ul>
           )}
-        </Panel>
+        </Panel> : null}
 
-        <Panel title="Follow-ups requiring attention" description="Due today or overdue">
+        {can("followups.view") ? <Panel title="Follow-ups requiring attention" description="Due today or overdue">
           {data.overdue.length === 0 ? (
             <EmptyState message="No overdue follow-ups." />
           ) : (
@@ -371,9 +648,9 @@ function DashboardPage() {
               ))}
             </ul>
           )}
-        </Panel>
+        </Panel> : null}
 
-        <Panel
+        {can("tasks.view") ? <Panel
           title="My Tasks"
           description="Tasks assigned to you"
           actions={
@@ -420,7 +697,7 @@ function DashboardPage() {
               })}
             </ul>
           )}
-        </Panel>
+        </Panel> : null}
 
         {can("properties.review") || isMD ? (
           <Panel
@@ -458,7 +735,7 @@ function DashboardPage() {
           </Panel>
         ) : null}
 
-        <Panel title="Recent inquiries">
+        {can("inquiries.view") ? <Panel title="Recent inquiries">
           {data.recentInquiries.length === 0 ? (
             <EmptyState message="No new inquiries." />
           ) : (
@@ -484,7 +761,7 @@ function DashboardPage() {
               ))}
             </ul>
           )}
-        </Panel>
+        </Panel> : null}
 
         {can("audit.view") ? (
           <Panel title="Recent activity" className="lg:col-span-2">

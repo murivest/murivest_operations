@@ -139,7 +139,7 @@ function OnboardingPage() {
   const approved = !!onboarding?.approved_at;
   const operational = !!onboarding?.operational_access_granted_at;
 
-  // Only the Junior Capital Advisor and Applicant roles go through this
+  // Only the Junior Capital advisor and Applicant roles go through this
   // programme. Everyone else must never be offered the accept/decline
   // actions, because declining deletes the signed-in account.
   const isOnboardingRole = role === "junior_capital_advisor" || role === "applicant";
@@ -153,14 +153,14 @@ function OnboardingPage() {
     <div className="space-y-6">
       <PageHeader
         title="Onboarding"
-        description="Your journey from application to active Junior Capital Advisor."
+        description="Your journey from application to active Junior Capital advisor."
       />
 
       {!isOnboardingRole && (
         <Panel title="Not applicable to your role">
           <p className="text-sm text-muted-foreground">
-            The Junior Capital Advisor onboarding programme applies to applicants and Junior
-            Capital Advisors. Your account is provisioned directly by an administrator.
+            The Junior Capital advisor onboarding programme applies to applicants and Junior
+            Capital advisors. Your account is provisioned directly by an administrator.
           </p>
         </Panel>
       )}
@@ -219,11 +219,11 @@ function OnboardingPage() {
         <Panel title="Role terms & conditions">
           <p className="text-sm text-muted-foreground mb-4">
             Before you can access operational tools, you must read and accept the
-            Junior Capital Advisor engagement agreement (version 1.0). This is a
+            Junior Capital advisor engagement agreement (version 1.0). This is a
             commission-only initial arrangement. Please review it carefully.
           </p>
           <div className="surface rounded-md border border-border p-4 max-w-2xl text-sm text-muted-foreground leading-relaxed">
-            <p><strong>Position:</strong> Junior Capital Advisor — Commercial Real Estate</p>
+            <p><strong>Position:</strong> Junior Capital advisor — Commercial Real Estate</p>
             <p><strong>Company:</strong> {COMPANY.name}</p>
             <p>
               <strong>Initial arrangement:</strong> Commission-only, with no guaranteed base salary
@@ -231,7 +231,7 @@ function OnboardingPage() {
             </p>
             <p>
               Commissions are calculated per the written agreement, payable on qualifying closed
-              transactions, with contributions attributed to the Junior Capital Advisor of record.
+              transactions, with contributions attributed to the Junior Capital advisor of record.
             </p>
             <p>
               Future paid employment is a potential opportunity, not a guarantee, and requires
@@ -279,7 +279,7 @@ function OnboardingPage() {
       {showComplete && (
         <Panel title="Onboarding complete">
           <p className="text-sm text-success">
-            You are now an active Junior Capital Advisor. You can access tasks, properties,
+            You are now an active Junior Capital advisor. You can access tasks, properties,
             inquiries, and training.
           </p>
           <div className="flex flex-wrap gap-2 mt-3">
@@ -298,7 +298,7 @@ function OnboardingPage() {
           <DialogHeader>
             <DialogTitle>Withdraw your application?</DialogTitle>
             <DialogDescription>
-              Declining the Junior Capital Advisor terms and conditions permanently withdraws
+              Declining the Junior Capital advisor terms and conditions permanently withdraws
               your application. This cannot be undone.
             </DialogDescription>
           </DialogHeader>

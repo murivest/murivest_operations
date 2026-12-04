@@ -32,10 +32,10 @@ export const COMPANY = {
 export const ROLE_LABEL: Record<AppRole, string> = {
   managing_director: "Managing Director",
   secretariat: "Secretariat & Client Relations Officer",
-  capital_advisor: "Associate Capital Advisor",
-  junior_capital_advisor: "Junior Capital Advisor",
-  senior_advisor: "Senior Advisor",
-  country_office_manager: "Country Office Manager",
+  capital_advisor: "Associate Capital Analyst",
+  junior_capital_advisor: "Capital Analyst",
+  senior_advisor: "Senior Capital Analyst",
+  country_office_manager: "Capital Manager",
   operations_administrator: "Operations Administrator",
   applicant: "Applicant / Trainee",
 };
@@ -145,7 +145,7 @@ export const CONTACT_CATEGORY: Record<ContactCategory, string> = {
   bank: "Bank",
   supplier: "Supplier",
   partner: "Partner",
-  advisor: "Advisor",
+  advisor: "advisor",
   corporate: "Corporate",
   other: "Other",
 };
@@ -160,7 +160,7 @@ export const PRIORITY: Record<PriorityLevel, string> = {
 export const ESCALATION: Record<EscalationLevel, string> = {
   none: "None",
   requires_md: "Requires MD Attention",
-  requires_capital_advisor: "Requires Capital Advisor",
+  requires_capital_advisor: "Requires Capital advisor",
   requires_property_review: "Requires Property Review",
   requires_management_decision: "Requires Management Decision",
   urgent: "Urgent",

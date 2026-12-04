@@ -1,13 +1,13 @@
 -- ============================================================================
--- MURIVEST — JUNIOR CAPITAL ADVISOR PERMISSION COMPLETION
+-- MURIVEST — JUNIOR CAPITAL advisor PERMISSION COMPLETION
 -- Follow-up to 20260922000001_jca_onboarding_training_countries.sql.
 --
 -- Why this file exists
 -- --------------------
 -- The first JCA migration shipped the operational pages, but the Junior Capital
--- Advisor role was only granted a narrow permission set (dashboard, tasks,
+-- advisor role was only granted a narrow permission set (dashboard, tasks,
 -- properties, inquiries, work log, wallet, knowledge, training, email requests
--- and commission). As a result the Junior Capital Advisor portal showed no
+-- and commission). As a result the Junior Capital advisor portal showed no
 -- Calls module, no Appointments, no Follow-ups, no Contacts, no Call Scripts,
 -- no Correspondence, no Escalations, no Daily Reports and no Onboarding entry,
 -- and the user could not create or log calls.
@@ -17,7 +17,7 @@
 -- ============================================================================
 
 -- ---------------------------------------------------------------------------
--- 1. JUNIOR CAPITAL ADVISOR — full operational permission set
+-- 1. JUNIOR CAPITAL advisor — full operational permission set
 -- ---------------------------------------------------------------------------
 INSERT INTO public.role_permissions (role, permission) VALUES
   -- Core portal (re-asserted so this migration is self-sufficient)
@@ -86,8 +86,8 @@ INSERT INTO public.role_permissions (role, permission) VALUES
 ON CONFLICT DO NOTHING;
 
 -- ---------------------------------------------------------------------------
--- 3. ASSOCIATE CAPITAL ADVISOR — training visibility + call logging
--- The Associate Capital Advisor could create appointments, follow-ups, tasks
+-- 3. ASSOCIATE CAPITAL advisor — training visibility + call logging
+-- The Associate Capital advisor could create appointments, follow-ups, tasks
 -- and properties but could not log a call, and had no access to the training
 -- academy. Both gaps are closed here without changing any other access.
 -- ---------------------------------------------------------------------------
@@ -105,7 +105,7 @@ ON CONFLICT DO NOTHING;
 
 -- ---------------------------------------------------------------------------
 -- 4. BROAD-ACCESS ROLES — preserve existing visibility of operational records
--- The remaining operational roles (Senior Advisor, Country Office Manager,
+-- The remaining operational roles (Senior advisor, Country Office Manager,
 -- Operations Administrator) need the same read access the Managing Director
 -- and Secretariat already have, otherwise scoping the call log below would
 -- silently remove their visibility.
@@ -186,7 +186,7 @@ CREATE POLICY "calls read" ON public.calls FOR SELECT TO authenticated
 -- ---------------------------------------------------------------------------
 -- 6. FULL MATRIX RE-ASSERTION
 -- The first JCA migration introduced permissions for the Managing Director,
--- Senior Advisor, Country Office Manager and Operations Administrator. They
+-- Senior advisor, Country Office Manager and Operations Administrator. They
 -- are re-asserted here so this migration alone is sufficient to bring the
 -- permission matrix to its intended state, regardless of the version of the
 -- first migration that was applied. Every statement is idempotent.
@@ -216,7 +216,7 @@ INSERT INTO public.role_permissions (role, permission) VALUES
   -- Secretariat
   ('secretariat','countries.view'),
   ('secretariat','training.view'),
-  -- Senior Advisor
+  -- Senior advisor
   ('senior_advisor','dashboard.view'),
   ('senior_advisor','tasks.view'),
   ('senior_advisor','tasks.view_all'),
@@ -265,7 +265,7 @@ ON CONFLICT DO NOTHING;
 
 -- ---------------------------------------------------------------------------
 -- 7. SANITY CHECK
--- Lists the Junior Capital Advisor permissions that are now active.
+-- Lists the Junior Capital advisor permissions that are now active.
 -- ---------------------------------------------------------------------------
 SELECT role, count(*) AS permission_count
 FROM public.role_permissions

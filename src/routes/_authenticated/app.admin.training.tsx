@@ -19,6 +19,7 @@ import {
   StatusBadge,
 } from "@/components/app/ui-kit";
 import { Button } from "@/components/ui/button";
+import { DealVerificationQueue } from "@/components/training/RevenueAdmin";
 
 export const Route = createFileRoute("/_authenticated/app/admin/training")({
   component: AdminTrainingPage,
@@ -44,7 +45,7 @@ function AdminTrainingPage() {
   const { can } = useAuth();
   const queryClient = useQueryClient();
 
-  const { data, isLoading } = useQuery({
+  const { data, isLoading, isError, error } = useQuery({
     queryKey: ["admin-training-progress"],
     queryFn: async () => {
       const { data, error } = await newTables
@@ -74,68 +75,78 @@ function AdminTrainingPage() {
     onError: (e) => toast.error(friendlyError(e, "Unable to reassign training.")),
   });
 
-  if (isLoading) return <LoadingState label="Loading training progress…" />;
-
   const rows = data ?? [];
   const incomplete = rows.filter((r) => r.status !== "completed");
 
   return (
     <div className="space-y-6">
       <PageHeader
-        title="Training management"
-        description="Monitor Junior Capital Advisor training completion and reassign modules when policies change."
+        title="Deal verification & training management"
+        description="Review submitted deal attributions and monitor employee training completion."
       />
 
-      <Panel title="Overview">
-        <div className="grid gap-4 sm:grid-cols-4">
-          <StatCard label="Total enrollments" value={rows.length} />
-          <StatCard label="Completed" value={rows.filter((r) => r.status === "completed").length} tone="success" />
-          <StatCard label="In progress" value={rows.filter((r) => r.status === "in_progress").length} />
-          <StatCard label="Not started" value={rows.filter((r) => r.status === "not_started").length} tone="warning" />
-        </div>
-        <p className="mt-3 text-sm text-muted-foreground">
-          {incomplete.length} enrollment(s) are not yet complete. Use Reassign to reset a module
-          for a user when critical policies change.
-        </p>
-      </Panel>
+      {can("training.manage") && <DealVerificationQueue />}
 
-      {rows.length === 0 ? (
-        <EmptyState message="No training progress records." />
+      {isLoading ? (
+        <LoadingState label="Loading training progress…" />
+      ) : isError ? (
+        <EmptyState
+          message="Unable to load training progress."
+          hint={friendlyError(error, "Please refresh the page.")}
+        />
       ) : (
-        <DataTable
-          columns={["User", "Module", "Status", "Score", "Attempts", "Completed"]}
-          empty={false}
-        >
-          {rows.map((r) => (
-            <Row key={r.id}>
-              <Cell muted>{staffName(staff, r.user_id)}</Cell>
-              <Cell muted>
-                {r.training_modules ? `Module ${r.training_modules.module_number} — ${r.training_modules.title}` : r.module_id}
-              </Cell>
-              <Cell muted>
-                <StatusBadge
-                  tone={r.status === "completed" ? "success" : r.status === "in_progress" ? "info" : "neutral"}
-                >
-                  {r.status.replace(/_/g, " ").replace(/\b\w/g, (l) => l.toUpperCase())}
-                </StatusBadge>
-              </Cell>
-              <Cell muted>{r.score != null ? `${r.score}%` : "—"}</Cell>
-              <Cell muted>{r.attempts}</Cell>
-              <Cell muted>{r.completed_at ? formatDateTime(r.completed_at) : "—"}</Cell>
-              <Cell>
-                {can("training.manage") && r.status !== "completed" && (
-                  <Button
-                    size="sm"
-                    variant="outline"
-                    onClick={() => reassign.mutate({ moduleId: r.module_id, userId: r.user_id })}
-                  >
-                    Reassign
-                  </Button>
-                )}
-              </Cell>
-            </Row>
-          ))}
-        </DataTable>
+        <>
+          <Panel title="Overview">
+            <div className="grid gap-4 sm:grid-cols-4">
+              <StatCard label="Total enrollments" value={rows.length} />
+              <StatCard label="Completed" value={rows.filter((r) => r.status === "completed").length} tone="success" />
+              <StatCard label="In progress" value={rows.filter((r) => r.status === "in_progress").length} />
+              <StatCard label="Not started" value={rows.filter((r) => r.status === "not_started").length} tone="warning" />
+            </div>
+            <p className="mt-3 text-sm text-muted-foreground">
+              {incomplete.length} enrollment(s) are not yet complete. Use Reassign to reset a module
+              for a user when critical policies change.
+            </p>
+          </Panel>
+          {rows.length === 0 ? (
+            <EmptyState message="No training progress records." />
+          ) : (
+            <DataTable
+              columns={["User", "Module", "Status", "Score", "Attempts", "Completed"]}
+              empty={false}
+            >
+              {rows.map((r) => (
+                <Row key={r.id}>
+                  <Cell muted>{staffName(staff, r.user_id)}</Cell>
+                  <Cell muted>
+                    {r.training_modules ? `Module ${r.training_modules.module_number} — ${r.training_modules.title}` : r.module_id}
+                  </Cell>
+                  <Cell muted>
+                    <StatusBadge
+                      tone={r.status === "completed" ? "success" : r.status === "in_progress" ? "info" : "neutral"}
+                    >
+                      {r.status.replace(/_/g, " ").replace(/\b\w/g, (l) => l.toUpperCase())}
+                    </StatusBadge>
+                  </Cell>
+                  <Cell muted>{r.score != null ? `${r.score}%` : "—"}</Cell>
+                  <Cell muted>{r.attempts}</Cell>
+                  <Cell muted>{r.completed_at ? formatDateTime(r.completed_at) : "—"}</Cell>
+                  <Cell>
+                    {can("training.manage") && r.status !== "completed" && (
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        onClick={() => reassign.mutate({ moduleId: r.module_id, userId: r.user_id })}
+                      >
+                        Reassign
+                      </Button>
+                    )}
+                  </Cell>
+                </Row>
+              ))}
+            </DataTable>
+          )}
+        </>
       )}
     </div>
   );

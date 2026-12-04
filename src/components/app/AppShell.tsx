@@ -1,41 +1,40 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
 import {
+  BadgeCheck,
   Bell,
+  BookOpen,
   Building2,
   CalendarDays,
+  ChartNoAxesCombined,
+  ChevronDown,
   ClipboardList,
   Contact,
-  FileText,
   Flag,
   Gauge,
   LogOut,
+  Mail,
+  MailOpen,
   Menu,
   MessageSquareQuote,
   PhoneCall,
+  PanelLeftClose,
+  PanelLeftOpen,
+  Percent,
   ScrollText,
   Settings,
   ShieldCheck,
   Timer,
-  Users,
   X,
-  Mail,
   AlertTriangle,
-  BookOpen,
   ClipboardCheck,
   Wallet,
   GraduationCap,
   UserCheck,
-  MailOpen,
-  Percent,
   Globe,
-  ChartNoAxesCombined,
   UserRound,
-  Megaphone,
-  FolderOpen,
-  Activity,
 } from "lucide-react";
-import { useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/lib/auth";
@@ -60,265 +59,82 @@ type NavItem = {
   label: string;
   icon: typeof Gauge;
   permission?: string;
-  planned?: boolean;
 };
-type NavGroup = { heading: string; items: NavItem[] };
+type NavGroup = { heading: string; items: NavItem[]; direct?: boolean };
 
 const NAV: NavGroup[] = [
   {
-    heading: "OPERATIONS",
+    heading: "Dashboard",
+    direct: true,
     items: [
       { to: "/app/dashboard", label: "Dashboard", icon: Gauge, permission: "dashboard.view" },
     ],
   },
   {
-    heading: "Website CRM",
+    heading: "CRM & Clients",
     items: [
+      { to: "/app/inquiries", label: "Internal inquiries", icon: ClipboardList, permission: "inquiries.view" },
       {
-        to: "/app/website/inquiries",
-        label: "All inquiries",
+        to: "/app/website-inquiries",
+        label: "Website inquiries",
         icon: ClipboardList,
         permission: "website_inquiries.view",
       },
-      {
-        to: "/app/website/investors",
-        label: "Investor leads",
-        icon: Contact,
-        permission: "website_inquiries.view",
-        planned: true,
-      },
-      {
-        to: "/app/website/subscriptions",
-        label: "Subscriptions",
-        icon: Mail,
-        permission: "website_inquiries.view",
-        planned: true,
-      },
-      {
-        to: "/app/website/analytics",
-        label: "Lead analytics",
-        icon: ChartNoAxesCombined,
-        permission: "website_inquiries.view",
-        planned: true,
-      },
+      { to: "/app/calls", label: "Calls", icon: PhoneCall, permission: "calls.view" },
+      { to: "/app/appointments", label: "Appointments", icon: CalendarDays, permission: "appointments.view" },
+      { to: "/app/followups", label: "Follow-ups", icon: Timer, permission: "followups.view" },
+      { to: "/app/contacts", label: "Contacts", icon: Contact, permission: "contacts.view" },
+      { to: "/app/correspondence", label: "Correspondence", icon: Mail, permission: "correspondence.view" },
     ],
   },
   {
-    heading: "Investor Portal Administration",
+    heading: "Properties & Deals",
     items: [
-      {
-        to: "/app/admin/investors",
-        label: "Investor accounts",
-        icon: Users,
-        permission: "users.manage",
-        planned: true,
-      },
-      {
-        to: "/app/admin/portal/documents",
-        label: "Portal documents",
-        icon: FileText,
-        permission: "users.manage",
-        planned: true,
-      },
-      {
-        to: "/app/admin/portal/announcements",
-        label: "Announcements",
-        icon: Megaphone,
-        permission: "users.manage",
-        planned: true,
-      },
-      {
-        to: "/app/admin/portal/properties",
-        label: "Featured properties",
-        icon: Building2,
-        permission: "users.manage",
-        planned: true,
-      },
-      {
-        to: "/app/admin/portal/resources",
-        label: "Resource management",
-        icon: FolderOpen,
-        permission: "users.manage",
-        planned: true,
-      },
-      {
-        to: "/app/admin/portal/activity",
-        label: "Portal activity",
-        icon: Activity,
-        permission: "users.manage",
-        planned: true,
-      },
+      { to: "/app/properties", label: "Properties", icon: Building2, permission: "properties.view" },
+      { to: "/app/lettings", label: "Lettings", icon: Building2, permission: "lettings.view" },
+      { to: "/app/auctions", label: "Auction back office", icon: ClipboardList, permission: "auctions.view" },
+      { to: "/app/auctions/properties", label: "Auction properties", icon: Building2, permission: "auctions.view" },
+      { to: "/app/work-log", label: "Work log", icon: ClipboardCheck, permission: "worklog.view" },
+      { to: "/app/admin/training", label: "Deal verification", icon: BadgeCheck, permission: "training.manage" },
+    ],
+  },
+  {
+    heading: "Finance & Commissions",
+    items: [
+      { to: "/app/commission", label: "Employee commission records", icon: Percent, permission: "commission.view.own" },
+      { to: "/app/admin/commission", label: "Management commission records", icon: Percent, permission: "commission.manage" },
+      { to: "/app/wallet", label: "Employee wallet", icon: Wallet, permission: "wallet.view" },
+    ],
+  },
+  {
+    heading: "Team & Performance",
+    items: [
+      { to: "/app/users", label: "Staff & roles", icon: UserRound, permission: "users.view" },
+      { to: "/app/tasks", label: "Tasks", icon: Flag, permission: "tasks.view" },
+      { to: "/app/escalations", label: "Escalations", icon: AlertTriangle, permission: "escalations.view" },
+      { to: "/app/training", label: "Training academy", icon: GraduationCap, permission: "training.view" },
+      { to: "/app/onboarding", label: "Employee onboarding", icon: UserCheck, permission: "onboarding.view.own" },
+      { to: "/app/admin/onboarding", label: "Onboarding management", icon: UserCheck, permission: "onboarding.manage" },
+      { to: "/app/reports", label: "Daily reports", icon: ChartNoAxesCombined, permission: "reports.view" },
+    ],
+  },
+  {
+    heading: "Knowledge & Resources",
+    items: [
+      { to: "/app/knowledge", label: "Knowledge guide", icon: BookOpen, permission: "knowledge.view" },
+      { to: "/app/scripts", label: "Call scripts", icon: MessageSquareQuote, permission: "scripts.view" },
     ],
   },
   {
     heading: "Administration",
     items: [
-      {
-        to: "/app/admin/countries",
-        label: "Countries and markets",
-        icon: Globe,
-        permission: "countries.manage",
-      },
-      { to: "/app/users", label: "Staff & roles", icon: UserRound, permission: "users.view" },
-      { to: "/app/audit-log", label: "Audit logs", icon: ScrollText, permission: "audit.view" },
-      { to: "/app/notifications", label: "Notification centre", icon: Bell },
-    ],
-  },
-  {
-    heading: "Client Relations",
-    items: [
-      {
-        to: "/app/inquiries",
-        label: "Inquiries",
-        icon: ClipboardList,
-        permission: "inquiries.view",
-      },
-      { to: "/app/calls", label: "Calls", icon: PhoneCall, permission: "calls.view" },
-      {
-        to: "/app/appointments",
-        label: "Appointments",
-        icon: CalendarDays,
-        permission: "appointments.view",
-      },
-      { to: "/app/followups", label: "Follow-ups", icon: Timer, permission: "followups.view" },
-      { to: "/app/contacts", label: "Contacts", icon: Contact, permission: "contacts.view" },
-      {
-        to: "/app/scripts",
-        label: "Call Scripts",
-        icon: MessageSquareQuote,
-        permission: "scripts.view",
-      },
-      {
-        to: "/app/correspondence",
-        label: "Correspondence",
-        icon: Mail,
-        permission: "correspondence.view",
-      },
-    ],
-  },
-  {
-    heading: "Tasks & Workflow",
-    items: [
-      { to: "/app/tasks", label: "Tasks", icon: Flag, permission: "tasks.view" },
-      {
-        to: "/app/escalations",
-        label: "Escalations",
-        icon: AlertTriangle,
-        permission: "escalations.view",
-      },
-    ],
-  },
-  {
-    heading: "Properties",
-    items: [
-      {
-        to: "/app/properties",
-        label: "All Properties",
-        icon: Building2,
-        permission: "properties.view",
-      },
-      { to: "/app/work-log", label: "Work Log", icon: ClipboardCheck, permission: "worklog.view" },
-    ],
-  },
-  {
-    heading: "Earnings",
-    items: [{ to: "/app/wallet", label: "My Wallet", icon: Wallet, permission: "wallet.view" }],
-  },
-  {
-    heading: "Knowledge",
-    items: [
-      {
-        to: "/app/knowledge",
-        label: "Knowledge Guide",
-        icon: BookOpen,
-        permission: "knowledge.view",
-      },
-    ],
-  },
-  {
-    heading: "Murivest Website",
-    items: [
-      { to: "/app/website-inquiries", label: "Website Inquiries", icon: ClipboardList, permission: "website_inquiries.view" },
-    ],
-
-  },
-  {
-    heading: "Murivest Auctions",
-    items: [
-      { to: "/app/auctions", label: "Auctions back-office", icon: ClipboardList, permission: "auctions.view" },
-      { to: "/app/auctions/properties", label: "Auction properties", icon: Building2, permission: "auctions.view" },
-    ],
-  },
-  {
-    heading: "Lettings",
-    items: [
-      { to: "/app/lettings", label: "Lettings", icon: Building2, permission: "lettings.view" },
-    ],
-  },
-  {
-    heading: "Investor Portal",
-    items: [
-      { to: "/app/admin/investors-portal", label: "Portal admin", icon: Users, permission: "users.view" },
-      { to: "/app/admin/investors-studio", label: "Studio", icon: FileText, permission: "users.view" },
-    ],
-  },
-  {
-    heading: "Junior Capital Advisor",
-    items: [
-      {
-        to: "/app/onboarding",
-        label: "Onboarding",
-        icon: UserCheck,
-        permission: "onboarding.view.own",
-      },
-      {
-        to: "/app/training",
-        label: "Training academy",
-        icon: GraduationCap,
-        permission: "training.view",
-      },
-      {
-        to: "/app/email-requests",
-        label: "Company email request",
-        icon: MailOpen,
-        permission: "email_requests.create",
-      },
-      {
-        to: "/app/commission",
-        label: "Commission records",
-        icon: Percent,
-        permission: "commission.view.own",
-      },
-    ],
-  },
-  {
-    heading: "System",
-    items: [
+      { to: "/app/admin/countries", label: "Countries & markets", icon: Globe, permission: "countries.manage" },
+      { to: "/app/email-requests", label: "Company email request", icon: MailOpen, permission: "email_requests.create" },
+      { to: "/app/admin/email-requests", label: "Email requests", icon: MailOpen, permission: "email_requests.manage" },
+      { to: "/app/notifications", label: "Notifications", icon: Bell },
       { to: "/app/settings", label: "Settings", icon: Settings },
-      {
-        to: "/app/admin/onboarding",
-        label: "Onboarding management",
-        icon: UserCheck,
-        permission: "onboarding.manage",
-      },
-      {
-        to: "/app/admin/email-requests",
-        label: "Email requests",
-        icon: MailOpen,
-        permission: "email_requests.manage",
-      },
-      {
-        to: "/app/admin/commission",
-        label: "Commission records",
-        icon: Percent,
-        permission: "commission.manage",
-      },
-      {
-        to: "/app/admin/training",
-        label: "Training management",
-        icon: GraduationCap,
-        permission: "training.manage",
-      },
+      { to: "/app/audit-log", label: "Audit logs", icon: ScrollText, permission: "audit.view" },
+      { to: "/app/website/subscriptions", label: "Website subscriptions", icon: Mail, permission: "website_inquiries.view" },
     ],
   },
 ];
@@ -408,6 +224,15 @@ export function AppShell({
   const queryClient = useQueryClient();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const [open, setOpen] = useState(false);
+  const [collapsed, setCollapsed] = useState(false);
+  const activeSection = NAV.find(
+    (section) => !section.direct && section.items.some((item) => pathname === item.to || pathname.startsWith(`${item.to}/`)),
+  )?.heading;
+  const [expandedSection, setExpandedSection] = useState(activeSection ?? null);
+
+  useEffect(() => {
+    setExpandedSection(activeSection ?? null);
+  }, [activeSection]);
 
   // Enable desktop notifications for relevant events
   useNotificationListener();
@@ -431,71 +256,141 @@ export function AppShell({
     <div className="flex min-h-screen bg-background">
       <aside
         className={cn(
-          "fixed inset-y-0 left-0 z-40 flex w-64 flex-col bg-sidebar text-sidebar-foreground transition-transform lg:static lg:translate-x-0",
+          "fixed inset-y-0 left-0 z-40 flex w-64 shrink-0 flex-col bg-sidebar text-sidebar-foreground transition-[width,transform] duration-200 lg:static lg:translate-x-0",
           open ? "translate-x-0" : "-translate-x-full",
+          collapsed && "lg:w-16",
         )}
       >
-        <div className="flex items-center justify-between border-b border-sidebar-border px-5 py-4">
-          <div className="flex items-center gap-2.5">
+        <div
+          className={cn(
+            "flex items-center justify-between border-b border-sidebar-border px-5 py-4",
+            collapsed && "lg:flex-col lg:gap-2 lg:px-1 lg:py-3",
+          )}
+        >
+          <div className={cn("flex items-center gap-2.5", collapsed && "lg:mx-auto")}>
             <img
               src={COMPANY.logo}
               alt=""
               aria-hidden="true"
               className="size-8 shrink-0 rounded-sm object-contain"
             />
-            <div>
+            <div className={cn(collapsed && "lg:hidden")}>
               <p className="wordmark text-base text-sidebar-primary">MURIVEST</p>
               <p className="mt-0.5 text-[10px] uppercase tracking-[0.18em] text-sidebar-foreground/60">
                 Internal System
               </p>
             </div>
           </div>
-          <button
-            className="lg:hidden"
-            onClick={() => setOpen(false)}
-            aria-label="Close navigation"
-          >
-            <X className="size-4" />
-          </button>
+          <div className="flex items-center gap-2">
+            <button
+              className="hidden rounded-sm p-1.5 hover:bg-sidebar-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sidebar-ring lg:inline-flex"
+              onClick={() => setCollapsed((value) => !value)}
+              aria-label={collapsed ? "Expand navigation" : "Collapse navigation"}
+              aria-expanded={!collapsed}
+              title={collapsed ? "Expand navigation" : "Collapse navigation"}
+            >
+              {collapsed ? <PanelLeftOpen className="size-4" /> : <PanelLeftClose className="size-4" />}
+            </button>
+            <button
+              className="rounded-sm p-1.5 hover:bg-sidebar-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sidebar-ring lg:hidden"
+              onClick={() => setOpen(false)}
+              aria-label="Close navigation"
+            >
+              <X className="size-4" />
+            </button>
+          </div>
         </div>
-        <nav className="flex-1 overflow-y-auto px-3 py-4">
-          {groups.map((group) => (
-            <div key={group.heading} className="mb-5">
-              <p className="px-2 pb-2 text-[10px] font-semibold uppercase tracking-[0.14em] text-sidebar-foreground/45">
-                {group.heading}
-              </p>
-              <ul className="space-y-0.5">
+        <nav id="app-navigation" aria-label="Main navigation" className="flex-1 overflow-y-auto px-3 py-4">
+          {groups.map((group) => {
+            if (group.direct) {
+              return (
+              <div key={group.heading} className="mb-3">
                 {group.items.map((item) => {
                   const active = pathname === item.to || pathname.startsWith(`${item.to}/`);
                   const Icon = item.icon;
                   return (
-                    <li key={item.to}>
-                      <Link
-                        to={item.to}
-                        onClick={() => setOpen(false)}
-                        className={cn(
-                          "flex items-center gap-2.5 rounded-sm px-2.5 py-2 text-sm transition-colors",
-                          active
-                            ? "bg-sidebar-accent text-sidebar-accent-foreground shadow-[inset_2px_0_0_0_var(--sidebar-primary)]"
-                            : "text-sidebar-foreground/75 hover:bg-sidebar-accent/60 hover:text-sidebar-accent-foreground",
-                        )}
-                      >
-                        <Icon className="size-4 shrink-0" />
-                        {item.label}
-                        {item.planned ? (
-                          <span className="ml-auto rounded-sm border border-sidebar-border px-1.5 py-0.5 text-[9px] uppercase tracking-wide text-sidebar-foreground/60">
-                            New
-                          </span>
-                        ) : null}
-                      </Link>
-                    </li>
+                    <Link
+                      key={item.to}
+                      to={item.to}
+                      onClick={() => setOpen(false)}
+                      title={collapsed ? item.label : undefined}
+                      aria-label={collapsed ? item.label : undefined}
+                      aria-current={active ? "page" : undefined}
+                      className={cn(
+                        "flex items-center gap-2.5 rounded-sm px-2.5 py-2 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sidebar-ring",
+                        collapsed && "lg:justify-center lg:px-0",
+                        active
+                          ? "bg-sidebar-accent text-sidebar-accent-foreground shadow-[inset_2px_0_0_0_var(--sidebar-primary)]"
+                          : "text-sidebar-foreground/75 hover:bg-sidebar-accent/60 hover:text-sidebar-accent-foreground",
+                      )}
+                    >
+                      <Icon className="size-4 shrink-0" />
+                      <span className={cn("truncate", collapsed && "lg:hidden")}>{item.label}</span>
+                    </Link>
                   );
                 })}
-              </ul>
-            </div>
-          ))}
+              </div>
+              );
+            }
+            return (
+              <div key={group.heading} className="mb-2">
+                <button
+                  type="button"
+                  onClick={() => setExpandedSection((current) => current === group.heading ? null : group.heading)}
+                  aria-expanded={expandedSection === group.heading}
+                  aria-controls={`nav-${group.heading.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`}
+                  aria-label={collapsed ? group.heading : undefined}
+                  title={collapsed ? group.heading : undefined}
+                  className={cn(
+                    "flex w-full items-center justify-between rounded-sm px-2.5 py-2 text-left text-[11px] font-semibold uppercase tracking-[0.12em] text-sidebar-foreground/70 transition-colors hover:bg-sidebar-accent/50 hover:text-sidebar-accent-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sidebar-ring",
+                    collapsed && "lg:justify-center lg:px-0",
+                    activeSection === group.heading && "text-sidebar-primary",
+                  )}
+                >
+                  <span className={cn("truncate", collapsed && "lg:hidden")}>{group.heading}</span>
+                  <ChevronDown className={cn("size-3.5 shrink-0 transition-transform", expandedSection !== group.heading && "-rotate-90", collapsed && "lg:hidden")} />
+                  {collapsed ? (
+                    <span aria-hidden="true" className="hidden text-[9px] lg:inline">
+                      {group.heading.split(/[^a-z0-9]+/i).map((word) => word[0]).join("")}
+                    </span>
+                  ) : null}
+                </button>
+                <ul
+                  id={`nav-${group.heading.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`}
+                  hidden={expandedSection !== group.heading}
+                  className="mt-0.5 space-y-0.5"
+                >
+                  {group.items.map((item) => {
+                    const active = pathname === item.to || pathname.startsWith(`${item.to}/`);
+                    const Icon = item.icon;
+                    return (
+                      <li key={item.to}>
+                        <Link
+                          to={item.to}
+                          onClick={() => setOpen(false)}
+                          title={collapsed ? item.label : undefined}
+                          aria-label={collapsed ? item.label : undefined}
+                          aria-current={active ? "page" : undefined}
+                          className={cn(
+                            "flex items-center gap-2.5 rounded-sm px-2.5 py-2 text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sidebar-ring",
+                            collapsed && "lg:justify-center lg:px-0",
+                            active
+                              ? "bg-sidebar-accent text-sidebar-accent-foreground shadow-[inset_2px_0_0_0_var(--sidebar-primary)]"
+                              : "text-sidebar-foreground/75 hover:bg-sidebar-accent/60 hover:text-sidebar-accent-foreground",
+                          )}
+                        >
+                          <Icon className="size-4 shrink-0" />
+                          <span className={cn("truncate", collapsed && "lg:hidden")}>{item.label}</span>
+                        </Link>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </div>
+            );
+          })}
         </nav>
-        <div className="border-t border-sidebar-border px-5 py-3">
+        <div className={cn("border-t border-sidebar-border px-5 py-3", collapsed && "lg:hidden")}>
           <p className="text-[10px] leading-relaxed text-sidebar-foreground/50">
             {COMPANY.name}
             <br />
@@ -518,6 +413,8 @@ export function AppShell({
               className="lg:hidden"
               onClick={() => setOpen(true)}
               aria-label="Open navigation"
+              aria-controls="app-navigation"
+              aria-expanded={open}
             >
               <Menu className="size-5" />
             </button>

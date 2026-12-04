@@ -603,7 +603,7 @@ INSERT INTO public.call_scripts (category, title, body, guidance, sort_order) VA
 ('Owners','Property owner enquiry','Thank you. I will record these details and forward them to the responsible member of our team for review.','Record name, property, location, type, ownership/representation, contact details and availability. Never promise a mandate.',7),
 ('Company','What does Murivest do?','Murivest Group Ltd. is a real estate investment and advisory firm focused on commercial real estate opportunities and related property services.',NULL,8),
 ('Appointments','Booking an appointment','May I ask what you would like to discuss so that I can allocate the appropriate amount of time? I have availability on [Day] at [Time] or [Day] at [Time].',NULL,9),
-('Appointments','24-hour confirmation','Good afternoon, [Name]. I am calling to confirm your appointment with [Mr. Muriithi/Advisor] tomorrow at [Time]. May I confirm it remains convenient?',NULL,10),
+('Appointments','24-hour confirmation','Good afternoon, [Name]. I am calling to confirm your appointment with [Mr. Muriithi/advisor] tomorrow at [Time]. May I confirm it remains convenient?',NULL,10),
 ('Escalation','Unknown question','I want to make sure I give you accurate information. Let me verify that with the appropriate member of our team before I confirm it.',NULL,11),
 ('Escalation','Negotiation','Thank you for sharing your position. I will record your inquiry and refer it to the responsible member of our team.','Never accept, reject or counter an offer unless explicitly authorised.',12),
 ('Escalation','Complaint','I am sorry to hear that. I would like to record the details accurately so the appropriate person can review the matter.','Flag as Requires MD Attention.',13);
