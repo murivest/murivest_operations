@@ -33,6 +33,8 @@ export interface ProcessStep {
   description: string;
   imagePrompt: string;
   imageAltText: string;
+  /** Optional real image for this step. Drop files in public/training/images/ or use a full URL. */
+  imageUrl?: string;
 }
 
 export interface KeyTerm {
@@ -78,6 +80,20 @@ export interface AcademyModule {
   resources: AcademyResource[];
   completionBadge: string;
 }
+
+/* ------------------------------------------------------------------ */
+/* Welcome video (shown once as a popup on the Academy landing page)    */
+/* Set url to "" to disable the popup. Drop files in public/training/  */
+/* or use a full URL (YouTube/Vimeo embed links work too).             */
+/* ------------------------------------------------------------------ */
+
+export const WELCOME_VIDEO = {
+  title: "Welcome to the Murivest Training Academy",
+  description:
+    "Watch this short introduction before you begin — it explains how the academy, points and the career ranks fit together.",
+  /** e.g. "/training/welcome.mp4" or "https://www.youtube.com/embed/VIDEO_ID" */
+  url: "",
+} as const;
 
 /* ------------------------------------------------------------------ */
 /* Career ranks and leaderboard configuration                           */
@@ -276,6 +292,7 @@ export const MODULES: AcademyModule[] = [
           "Square editorial photograph, top-down view of a single sheet of cream #F5F2ED paper on a dark walnut desk, the printed text of a company dictionary entry visible but not legible, a single gold #8B6C2A fountain pen resting parallel to the page, deep green #1C2B1E leather desk mat at the edges, soft window light from the upper left. Style: Harvard Business Review opening spread, no people, no hands.",
         imageAltText:
           "A single sheet of cream paper with printed text on a dark desk, a gold pen beside it, lit from the upper left.",
+        imageUrl:"/training/1.png",
       },
       {
         stepNumber: 2,

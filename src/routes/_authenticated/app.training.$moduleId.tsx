@@ -163,15 +163,29 @@ function ProcessStepCard({ step }: { step: AcademyModule["processFlow"][number] 
       <div className="flex-1 pb-6">
         <h4 className="text-sm font-semibold">{step.title}</h4>
         <p className="mt-1 text-sm leading-relaxed text-muted-foreground">{step.description}</p>
-        <div className="mt-3 rounded-lg border border-dashed border-border bg-muted/30 p-3">
-          <p className="flex items-center gap-1.5 text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
-            <ImageIcon className="h-3.5 w-3.5" /> Image placeholder
-          </p>
-          <p className="mt-1 text-xs italic text-muted-foreground">{step.imageAltText}</p>
-          <p className="mt-2 font-mono text-[10px] leading-relaxed text-muted-foreground/80">
-            {step.imagePrompt}
-          </p>
-        </div>
+        {step.imageUrl ? (
+          <figure className="mt-3 overflow-hidden rounded-lg border border-border bg-muted/30">
+            <img
+              src={step.imageUrl}
+              alt={step.imageAltText}
+              loading="lazy"
+              className="h-auto w-full object-cover"
+            />
+            <figcaption className="px-3 py-2 text-xs italic text-muted-foreground">
+              {step.imageAltText}
+            </figcaption>
+          </figure>
+        ) : (
+          <div className="mt-3 rounded-lg border border-dashed border-border bg-muted/30 p-3">
+            <p className="flex items-center gap-1.5 text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
+              <ImageIcon className="h-3.5 w-3.5" /> Image placeholder
+            </p>
+            <p className="mt-1 text-xs italic text-muted-foreground">{step.imageAltText}</p>
+            <p className="mt-2 font-mono text-[10px] leading-relaxed text-muted-foreground/80">
+              {step.imagePrompt}
+            </p>
+          </div>
+        )}
       </div>
     </div>
   );

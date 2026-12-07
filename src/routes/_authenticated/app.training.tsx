@@ -11,6 +11,7 @@
 //     the ranks — a points threshold alone never promotes.
 //   • Principal, Capital & Investments is an executive appointment.
 
+import { useEffect, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute, Link, Outlet, useLocation } from "@tanstack/react-router";
 import { toast } from "sonner";
@@ -31,6 +32,7 @@ import {
   CAREER_RANKS,
   LEADERBOARD_CONFIG,
   resolveRank,
+  WELCOME_VIDEO,
   type RankProgress,
 } from "@/lib/trainingAcademy";
 import { formatKsh } from "@/lib/commission";
@@ -44,6 +46,14 @@ import {
 } from "@/components/app/ui-kit";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { LeaderboardPanel, type LeaderboardRow } from "../../components/training/LeaderBoard";
 import { RevenueAdmin } from "../../components/training/RevenueAdmin";
 import { MODULES } from "@/lib/trainingAcademy";
@@ -143,6 +153,65 @@ function RankProgressCard({ progress, points, revenue }: { progress: RankProgres
   );
 }
 
+// ── WELCOME VIDEO POPUP ───────────────────────────────────────────
+const WELCOME_VIDEO_KEY = "https://youtu.be/ro9mQPewDAM?si=_mBhQj0SHMGqot-c";
+
+/** True for YouTube/Vimeo links that must be shown in an iframe, not a <video>. */
+function isEmbedUrl(url: string): boolean {
+  return /(?:youtube\.com\/embed\/|youtu\.be\/|vimeo\.com\/)/i.test(url);
+}
+
+function WelcomeVideoDialog() {
+  const [open, setOpen] = useState(false);
+
+  useEffect(() => {
+    if (!WELCOME_VIDEO.url) return;
+    try {
+      if (!localStorage.getItem(WELCOME_VIDEO_KEY)) setOpen(true);
+    } catch {
+      setOpen(true);
+    }
+  }, []);
+
+  const close = () => {
+    try {
+      localStorage.setItem(WELCOME_VIDEO_KEY, "1");
+    } catch {
+      /* ignore storage errors */
+    }
+    setOpen(false);
+  };
+
+  if (!WELCOME_VIDEO.url) return null;
+
+  return (
+    <Dialog open={open} onOpenChange={(next) => (next ? setOpen(true) : close())}>
+      <DialogContent className="max-w-2xl">
+        <DialogHeader>
+          <DialogTitle>{WELCOME_VIDEO.title}</DialogTitle>
+          <DialogDescription>{WELCOME_VIDEO.description}</DialogDescription>
+        </DialogHeader>
+        <div className="overflow-hidden rounded-lg border border-border bg-black">
+          {isEmbedUrl(WELCOME_VIDEO.url) ? (
+            <iframe
+              src={WELCOME_VIDEO.url}
+              title={WELCOME_VIDEO.title}
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+              allowFullScreen
+              className="aspect-video w-full"
+            />
+          ) : (
+            <video src={WELCOME_VIDEO.url} controls autoPlay className="aspect-video w-full" />
+          )}
+        </div>
+        <DialogFooter>
+          <Button onClick={close}>Start learning</Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
 // ── MAIN COMPONENT ────────────────────────────────────────────────
 function TrainingPage() {
   const { role, can } = useAuth();
@@ -223,6 +292,7 @@ function TrainingPage() {
 
   return (
     <div className="space-y-6">
+      <WelcomeVideoDialog />
       <PageHeader
         title="Murivest Training Academy"
         description={
