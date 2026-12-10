@@ -1,7 +1,13 @@
 // src/lib/trainingAcademy.ts
 // Murivest Group Ltd · Commercial Real Estate Associate Academy
-// Revised structure — no video, no Zoom, no slide deck prompts.
-// Process is taught through numbered image flows.
+// Revised edition — inline HTML/CSS illustrations replace AI image prompts.
+// Real screenshots (imageUrl) are used only where the Associate must learn a live
+// interface (Operations platform, CMS, LinkedIn, Jiji, CRM). Video walkthroughs
+// (videoUrl) are attached to multi-step tasks that text cannot teach.
+// Career content is aligned with the Career & Compensation Framework v3.1
+// (December 2026): Rank 1 is a genuine independent referral engagement; formal
+// employment begins at Rank 2; promotion runs on 24-month minimums plus verified
+// revenue and 80%+ assessments.
 //
 // Content lives here (not in the DB) so lessons, process flows, key terms and
 // assessment questions can be edited directly in code.
@@ -31,10 +37,30 @@ export interface ProcessStep {
   stepNumber: number;
   title: string;
   description: string;
-  imagePrompt: string;
-  imageAltText: string;
-  /** Optional real image for this step. Drop files in public/training/images/ or use a full URL. */
+
+  /**
+   * Optional inline HTML + CSS illustration rendered inside the step card.
+   * Must be self-contained — every element uses inline styles.
+   * Use the Murivest palette: #17251D, #F8F7F4, #8B7355, #C9A87C, #2C2C2C, #5A5A5A, #E5E2DC.
+   * Use serif (Georgia) for headings, sans-serif (Helvetica Neue / system-ui) for body.
+   * Do NOT use external images, Tailwind classes, or CSS files. Inline styles only.
+   */
+  illustration?: string;
+
+  /**
+   * Optional real screenshot of a live interface.
+   * Use only when the step teaches a specific UI (Operations platform, CMS, LinkedIn, etc.).
+   * Path examples: "/training/screens/operations-login.png" or a full https:// URL.
+   */
   imageUrl?: string;
+  imageAltText?: string;
+
+  /**
+   * Optional video walkthrough for multi-step tasks that cannot be taught in text.
+   * Path examples: "/training/videos/property-publishing.mp4" or a YouTube embed URL.
+   */
+  videoUrl?: string;
+  videoCaption?: string;
 }
 
 export interface KeyTerm {
@@ -83,8 +109,8 @@ export interface AcademyModule {
 
 /* ------------------------------------------------------------------ */
 /* Welcome video (shown once as a popup on the Academy landing page)    */
-/* Set url to "" to disable the popup. Drop files in public/training/  */
-/* or use a full URL (YouTube/Vimeo embed links work too).             */
+/* The welcome video ships with the academy. If the file lives          */
+/* elsewhere, replace the path below or paste a YouTube/Vimeo embed.    */
 /* ------------------------------------------------------------------ */
 
 export const WELCOME_VIDEO = {
@@ -92,11 +118,27 @@ export const WELCOME_VIDEO = {
   description:
     "Watch this short introduction before you begin — it explains how the academy, points and the career ranks fit together.",
   /** e.g. "/training/welcome.mp4" or "https://www.youtube.com/embed/VIDEO_ID" */
-  url: "",
+  url: "/training/welcome.mp4",
 } as const;
 
 /* ------------------------------------------------------------------ */
 /* Career ranks and leaderboard configuration                           */
+/*                                                                      */
+/* Aligned with the Career & Compensation Framework v3.1 (Dec 2026):     */
+/*   · Rank 1 is a genuine independent referral engagement — a written,  */
+/*     non-exclusive agreement with a contractual KES 2,000 monthly      */
+/*     retainer (not salary, not a wage) plus a GUARANTEED 1% commission */
+/*     on eligible fee revenue, payable when the qualifying sale         */
+/*     completes and Murivest receives the fee in cleared funds.         */
+/*   · Formal employment begins at Rank 2 (proposed basic salaries       */
+/*     KES 55,000 / 75,000 / 100,000 / 130,000; Principal negotiated).   */
+/*   · Commission is a percentage of eligible fee revenue Murivest       */
+/*     retains — never a percentage of the property's transaction value. */
+/*   · Promotion requires 24 months in rank, an 80%+ assessment and a    */
+/*     clean compliance record; Principal is appointed, never automatic. */
+/*   · revenueMin below is the platform's promotion gate — reconcile     */
+/*     with the framework's cumulative eligible-revenue gates            */
+/*     (KES 20M / 60M / 150M / 250M) before enabling auto-promotion.     */
 /* ------------------------------------------------------------------ */
 
 export interface CareerRank {
@@ -120,7 +162,7 @@ export const RANKS: CareerRank[] = [
     pointsMin: 0,
     pointsMax: 499,
     revenueMin: 0,
-    employmentBasis: "Commission + approved work payments",
+    employmentBasis: "Independent referral engagement — KES 2,000 contractual retainer + 1% guaranteed commission on eligible fee revenue",
   },
   {
     rank: 2,
@@ -129,7 +171,7 @@ export const RANKS: CareerRank[] = [
     pointsMin: 500,
     pointsMax: 1499,
     revenueMin: 2_500_000,
-    employmentBasis: "Fixed salary + commission + incentives",
+    employmentBasis: "Formal employment contract — proposed KES 55,000 basic salary + 3% commission on eligible fee revenue",
   },
   {
     rank: 3,
@@ -138,7 +180,7 @@ export const RANKS: CareerRank[] = [
     pointsMin: 1500,
     pointsMax: 2999,
     revenueMin: 10_000_000,
-    employmentBasis: "Higher salary + enhanced commission + bonuses",
+    employmentBasis: "Formal employment — proposed KES 75,000 basic salary + 5% commission on eligible fee revenue",
   },
   {
     rank: 4,
@@ -147,7 +189,7 @@ export const RANKS: CareerRank[] = [
     pointsMin: 3000,
     pointsMax: 5999,
     revenueMin: 25_000_000,
-    employmentBasis: "Management salary + enhanced commission + deal bonuses",
+    employmentBasis: "Formal employment — proposed KES 100,000 basic salary + 8% commission on eligible fee revenue",
   },
   {
     rank: 5,
@@ -156,7 +198,7 @@ export const RANKS: CareerRank[] = [
     pointsMin: 6000,
     pointsMax: 9999,
     revenueMin: 50_000_000,
-    employmentBasis: "Leadership salary + strategic incentives + team bonuses",
+    employmentBasis: "Formal employment — proposed KES 130,000 basic salary + 10% commission on eligible fee revenue",
   },
   {
     rank: 6,
@@ -165,7 +207,7 @@ export const RANKS: CareerRank[] = [
     pointsMin: 10_000,
     pointsMax: null,
     revenueMin: 250_000_000,
-    employmentBasis: "Executive remuneration + strategic bonuses",
+    employmentBasis: "Executive appointment — proposed KES 180,000 negotiable + 15% negotiated commission",
     appointmentOnly: true,
   },
 ];
@@ -250,6 +292,7 @@ const DOCS = {
   articlePrompt: { id: "article-prompt", type: "doc" as const, title: "Master AI Article Prompt", url: DOC("20_Master_AI_Article_Prompt.docx"), description: "The exact prompt used to generate publishable articles." },
   publishingSOP: { id: "publishing-sop", type: "pdf" as const, title: "Multi-Platform Publishing SOP", url: DOC("21_Multi_Platform_Publishing_SOP.pdf"), description: "Step-by-step posting sequence for all nine channels." },
   propertySOP: { id: "property-sop", type: "pdf" as const, title: "Property Publishing SOP (Internal System)", url: DOC("22_Property_Publishing_SOP.pdf"), description: "How to publish and edit assigned properties." },
+  careerFramework: { id: "career-framework", type: "pdf" as const, title: "Career & Compensation Framework v3.1", url: DOC("23_Career_Compensation_Framework_v3.1.pdf"), description: "The six-rank framework: engagement status (referral vs employment), salaries, commission on eligible fee revenue, 24-month promotion gates and payroll rules." },
 };
 
 export { DOCS };
@@ -288,61 +331,118 @@ export const MODULES: AcademyModule[] = [
         title: "Read the locked description",
         description:
           "Every session begins with the firm's dictionary entry. Read it once aloud and once silently. The description is not marketing copy — it is the legally correct statement of what Murivest is and what it does.",
-        imagePrompt:
-          "Square editorial photograph, top-down view of a single sheet of cream #F5F2ED paper on a dark walnut desk, the printed text of a company dictionary entry visible but not legible, a single gold #8B6C2A fountain pen resting parallel to the page, deep green #1C2B1E leather desk mat at the edges, soft window light from the upper left. Style: Harvard Business Review opening spread, no people, no hands.",
-        imageAltText:
-          "A single sheet of cream paper with printed text on a dark desk, a gold pen beside it, lit from the upper left.",
-        imageUrl:"/training/1.png",
+        illustration: `<div style="padding:28px;background:#F8F7F4;border:1px solid #E5E2DC;font-family:'Helvetica Neue',system-ui,sans-serif">
+  <div style="font-size:11px;letter-spacing:0.2em;text-transform:uppercase;color:#8B7355;margin-bottom:16px">THE LOCKED DESCRIPTION</div>
+  <div style="background:#FFFFFF;border:1px solid #E5E2DC;padding:28px 32px;max-width:520px;margin:0 auto">
+    <div style="font-family:Georgia,serif;font-size:12px;letter-spacing:0.25em;color:#8B7355;margin-bottom:14px">DICTIONARY ENTRY</div>
+    <div style="width:48px;height:2px;background:#C9A87C;margin-bottom:18px"></div>
+    <div style="font-family:Georgia,serif;font-size:14px;line-height:1.8;color:#17251D"><b>Murivest Group Ltd</b> — an international commercial real estate services and investment firm operating across East Africa, the United Kingdom, the United Arab Emirates and other international markets. It provides brokerage, property and asset management, and investment property services on a mandate-only, non-pooled, KYC/AML-verified basis.</div>
+  </div>
+  <div style="font-size:11px;color:#5A5A5A;font-style:italic;text-align:center;margin-top:16px">Not marketing copy — the legally correct statement of what the firm is.</div>
+</div>`,
       },
       {
         stepNumber: 2,
         title: "Memorise the three services",
         description:
           "Brokerage, property and asset management, investment property services. These three phrases appear on every document, every signature, every property listing and every article the firm publishes. You will be asked to name them from memory at the start of the next session.",
-        imagePrompt:
-          "Wide flat infographic, cream #F5F2ED background, three equal vertical columns separated by thin sand #C4B49A hairlines. Each column contains a gold #8B6C2A uppercase eyebrow and a deep green #1C2B1E serif heading: 'Brokerage', 'Property and Asset Management', 'Investment Property Services'. Below each heading, two lines of muted charcoal #5A5A5A body text. No icons, no illustrations. Style: institutional annual report spread.",
-        imageAltText:
-          "Three columns on a cream background, each with a gold eyebrow and a deep green heading naming one of the three services.",
+        illustration: `<div style="padding:28px;background:#F8F7F4;border:1px solid #E5E2DC;font-family:'Helvetica Neue',system-ui,sans-serif">
+  <div style="font-size:11px;letter-spacing:0.2em;text-transform:uppercase;color:#8B7355;margin-bottom:18px">THE THREE SERVICES — NAME THEM FROM MEMORY</div>
+  <div style="display:flex;gap:14px">
+    <div style="flex:1;background:#FFFFFF;border:1px solid #E5E2DC;border-top:3px solid #C9A87C;padding:18px 16px">
+      <div style="font-size:10px;letter-spacing:0.18em;text-transform:uppercase;color:#8B7355;margin-bottom:10px">SERVICE 01</div>
+      <div style="font-family:Georgia,serif;font-size:17px;color:#17251D;line-height:1.3">Brokerage</div>
+      <div style="font-size:11px;color:#5A5A5A;margin-top:10px;line-height:1.5">Sales, acquisitions and leasing of Grade A commercial assets.</div>
+    </div>
+    <div style="flex:1;background:#FFFFFF;border:1px solid #E5E2DC;border-top:3px solid #C9A87C;padding:18px 16px">
+      <div style="font-size:10px;letter-spacing:0.18em;text-transform:uppercase;color:#8B7355;margin-bottom:10px">SERVICE 02</div>
+      <div style="font-family:Georgia,serif;font-size:17px;color:#17251D;line-height:1.3">Property and Asset Management</div>
+      <div style="font-size:11px;color:#5A5A5A;margin-top:10px;line-height:1.5">Management of income-producing buildings and portfolios.</div>
+    </div>
+    <div style="flex:1;background:#FFFFFF;border:1px solid #E5E2DC;border-top:3px solid #C9A87C;padding:18px 16px">
+      <div style="font-size:10px;letter-spacing:0.18em;text-transform:uppercase;color:#8B7355;margin-bottom:10px">SERVICE 03</div>
+      <div style="font-family:Georgia,serif;font-size:17px;color:#17251D;line-height:1.3">Investment Property Services</div>
+      <div style="font-size:11px;color:#5A5A5A;margin-top:10px;line-height:1.5">Direct, non-pooled access for institutional and private investors.</div>
+    </div>
+  </div>
+  <div style="font-size:11px;color:#5A5A5A;font-style:italic;text-align:center;margin-top:16px">On every document, every signature, every listing, every article.</div>
+</div>`,
       },
       {
         stepNumber: 3,
         title: "Memorise the five prohibited phrases",
         description:
           "There are five sentences you must never say to a client, a seller or an investor. They are listed in the module PDF. Memorise them before your first call.",
-        imagePrompt:
-          "Portrait editorial photograph of a printed A5 card, cream #F5F2ED stock, mounted on a deep green #1C2B1E leather surface. Five numbered lines of serif text visible but not legible, each preceded by a gold #8B6C2A numeral. A sand #C4B49A hairline rule separates the header from the list. Soft directional lighting from the right. Style: private bank welcome pack.",
-        imageAltText:
-          "A printed card on a green leather surface listing five numbered lines, lit from the right.",
+        illustration: `<div style="padding:28px;background:#F8F7F4;border:1px solid #E5E2DC;font-family:'Helvetica Neue',system-ui,sans-serif">
+  <div style="font-size:11px;letter-spacing:0.2em;text-transform:uppercase;color:#8B7355;margin-bottom:18px">NEVER SAY — THE FIVE PROHIBITED PHRASES</div>
+  <div style="background:#FFFFFF;border:1px solid #E5E2DC;padding:22px 26px;max-width:480px;margin:0 auto">
+    <div style="display:flex;align-items:center;gap:14px;padding:11px 0;border-bottom:1px solid #E5E2DC"><span style="font-family:Georgia,serif;font-size:16px;color:#C9A87C;min-width:24px">01</span><span style="font-family:Georgia,serif;font-size:15px;color:#5A5A5A;text-decoration:line-through">"We are an advisory firm"</span></div>
+    <div style="display:flex;align-items:center;gap:14px;padding:11px 0;border-bottom:1px solid #E5E2DC"><span style="font-family:Georgia,serif;font-size:16px;color:#C9A87C;min-width:24px">02</span><span style="font-family:Georgia,serif;font-size:15px;color:#5A5A5A;text-decoration:line-through">"We offer investment advisory services"</span></div>
+    <div style="display:flex;align-items:center;gap:14px;padding:11px 0;border-bottom:1px solid #E5E2DC"><span style="font-family:Georgia,serif;font-size:16px;color:#C9A87C;min-width:24px">03</span><span style="font-family:Georgia,serif;font-size:15px;color:#5A5A5A;text-decoration:line-through">"We are the global leader in…"</span></div>
+    <div style="display:flex;align-items:center;gap:14px;padding:11px 0;border-bottom:1px solid #E5E2DC"><span style="font-family:Georgia,serif;font-size:16px;color:#C9A87C;min-width:24px">04</span><span style="font-family:Georgia,serif;font-size:15px;color:#5A5A5A;text-decoration:line-through">"This property guarantees returns"</span></div>
+    <div style="display:flex;align-items:center;gap:14px;padding:11px 0"><span style="font-family:Georgia,serif;font-size:16px;color:#C9A87C;min-width:24px">05</span><span style="font-family:Georgia,serif;font-size:15px;color:#5A5A5A;text-decoration:line-through">"Join our investment fund"</span></div>
+  </div>
+  <div style="font-size:11px;color:#5A5A5A;font-style:italic;text-align:center;margin-top:16px">Any sentence containing these is returned for rewrite — or ends the conversation.</div>
+</div>`,
       },
       {
         stepNumber: 4,
         title: "Sign the NDA",
         description:
           "The non-disclosure agreement is a legal instrument, not a formality. It protects the client, the deal and the firm. You sign it before accessing any system, and you retain a signed copy for the duration of your association.",
-        imagePrompt:
-          "Square editorial photograph, close crop of a signature being made in black ink on the signature line of a cream #F5F2ED document, the word 'NON-DISCLOSURE AGREEMENT' legible in the document header in a small serif face, a gold #8B6C2A pen barrel visible in the frame, deep green #1C2B1E desk surface beneath. Style: legal document photography, natural window light, no faces.",
-        imageAltText:
-          "A hand signing a non-disclosure agreement on cream paper, with a gold pen and a green desk visible.",
+        illustration: `<div style="padding:28px;background:#F8F7F4;border:1px solid #E5E2DC;font-family:'Helvetica Neue',system-ui,sans-serif">
+  <div style="font-size:11px;letter-spacing:0.2em;text-transform:uppercase;color:#8B7355;margin-bottom:16px">SIGNED BEFORE ANY SYSTEM ACCESS</div>
+  <div style="background:#FFFFFF;border:1px solid #E5E2DC;padding:28px 32px;max-width:480px;margin:0 auto">
+    <div style="font-family:Georgia,serif;font-size:15px;letter-spacing:0.14em;color:#17251D;margin-bottom:6px">NON-DISCLOSURE AGREEMENT</div>
+    <div style="width:48px;height:2px;background:#C9A87C;margin-bottom:16px"></div>
+    <div style="font-size:11px;color:#5A5A5A;line-height:1.7;margin-bottom:8px">This agreement protects the client, the deal and the firm. It is binding from the date of signature and survives the end of the association.</div>
+    <div style="font-size:10px;color:#5A5A5A;line-height:1.7;margin-bottom:26px">Associate name · Advisor code · Date — completed in full before countersigning.</div>
+    <div style="border-bottom:2px solid #C9A87C;width:220px;margin-bottom:6px"></div>
+    <div style="font-size:10px;letter-spacing:0.15em;text-transform:uppercase;color:#8B7355">Authorised signature</div>
+  </div>
+  <div style="font-size:11px;color:#5A5A5A;font-style:italic;text-align:center;margin-top:16px">No signature, no access. Retain your copy for the duration of the association.</div>
+</div>`,
       },
       {
         stepNumber: 5,
         title: "Review the website",
         description:
           "Open murivest.com. Read the homepage, the About page and the current property listings. Note three specific things that set it apart from a typical estate agency site. Bring those three notes to the next session.",
-        imagePrompt:
-          "Wide editorial photograph of a laptop screen viewed over the shoulder of a person seated at a desk, the screen showing a cream and deep green website homepage with a serif headline, the desk surface in the foreground showing a cream notebook and a pen. The screen content is legible enough to identify the layout but not the small text. Style: Wallpaper magazine workspace photography.",
-        imageAltText:
-          "A laptop screen showing a cream and green website homepage, viewed from behind the seated viewer.",
+        illustration: `<div style="padding:28px;background:#F8F7F4;border:1px solid #E5E2DC;font-family:'Helvetica Neue',system-ui,sans-serif">
+  <div style="font-size:11px;letter-spacing:0.2em;text-transform:uppercase;color:#8B7355;margin-bottom:16px">REVIEW — MURIVEST.COM</div>
+  <div style="background:#17251D;border-radius:8px;padding:10px 12px 0 12px;max-width:540px;margin:0 auto">
+    <div style="background:#F8F7F4;padding:22px 26px 26px 26px">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px">
+        <span style="font-family:Georgia,serif;font-size:14px;letter-spacing:0.22em;color:#17251D">MURIVEST</span>
+        <span style="font-size:9px;letter-spacing:0.15em;text-transform:uppercase;color:#8B7355">About · Services · Properties · Contact</span>
+      </div>
+      <div style="border-top:2px solid #C9A87C;width:56px;margin-bottom:12px"></div>
+      <div style="font-family:Georgia,serif;font-size:18px;color:#17251D;line-height:1.4;margin-bottom:8px">Commercial Real Estate Services &amp; Investment</div>
+      <div style="font-size:10px;color:#5A5A5A;margin-bottom:18px">Mandate-only · Non-pooled · KYC/AML-verified</div>
+      <div style="display:flex;gap:8px">
+        <div style="flex:1;height:44px;background:#FFFFFF;border:1px solid #E5E2DC"></div>
+        <div style="flex:1;height:44px;background:#FFFFFF;border:1px solid #E5E2DC"></div>
+        <div style="flex:1;height:44px;background:#FFFFFF;border:1px solid #E5E2DC"></div>
+      </div>
+    </div>
+  </div>
+  <div style="font-size:11px;color:#5A5A5A;font-style:italic;text-align:center;margin-top:16px">Homepage · About · Current listings — note three things that set the site apart.</div>
+</div>`,
       },
       {
         stepNumber: 6,
         title: "Write the three-sentence description",
         description:
           "In your own words, describe what Murivest does in three sentences. Submit it to your manager. If any sentence contains the word 'advisory', the word 'fund', or a promise of returns, it will be returned to you for rewrite.",
-        imagePrompt:
-          "Square photograph of an open cream #F5F2ED notebook with three handwritten lines in dark ink, a gold #8B6C2A pen laid diagonally across the page, the handwriting not legible but the three-sentence structure visible. Deep green #1C2B1E notebook cover edges visible. Style: desk detail, morning light.",
-        imageAltText:
-          "An open notebook with three handwritten lines and a gold pen laid diagonally across the page.",
+        illustration: `<div style="padding:28px;background:#F8F7F4;border:1px solid #E5E2DC;font-family:'Helvetica Neue',system-ui,sans-serif">
+  <div style="font-size:11px;letter-spacing:0.2em;text-transform:uppercase;color:#8B7355;margin-bottom:16px">YOUR THREE SENTENCES</div>
+  <div style="background:#FFFFFF;border:1px solid #E5E2DC;padding:24px 28px;max-width:500px;margin:0 auto">
+    <div style="display:flex;gap:12px;align-items:baseline;padding:10px 0;border-bottom:1px solid #E5E2DC"><span style="font-family:Georgia,serif;font-size:15px;color:#C9A87C">1</span><span style="font-family:Georgia,serif;font-size:13px;color:#17251D">Murivest is …</span></div>
+    <div style="display:flex;gap:12px;align-items:baseline;padding:10px 0;border-bottom:1px solid #E5E2DC"><span style="font-family:Georgia,serif;font-size:15px;color:#C9A87C">2</span><span style="font-family:Georgia,serif;font-size:13px;color:#17251D">It provides …</span></div>
+    <div style="display:flex;gap:12px;align-items:baseline;padding:10px 0"><span style="font-family:Georgia,serif;font-size:15px;color:#C9A87C">3</span><span style="font-family:Georgia,serif;font-size:13px;color:#17251D">It does not …</span></div>
+  </div>
+  <div style="font-size:11px;color:#5A5A5A;font-style:italic;text-align:center;margin-top:16px">No "advisory". No "fund". No promise of returns — or it comes back for rewrite.</div>
+</div>`,
       },
     ],
     lessons: [
@@ -368,6 +468,8 @@ You are an Associate Capital Analyst. Your two core mandates are **publishing** 
 
 Everything in this academy supports those two mandates.`,
         resources: [DOCS.nda],
+        
+        
       },
       {
         id: "M1-2",
@@ -381,7 +483,7 @@ Everything in this academy supports those two mandates.`,
 
 **How your commission is traced.** Every article you publish and every property you publish carries your name, your direct contact and your advisor code. When an investor enquires through your content, the lead is tagged to you in the system — permanently. Sourcing credit and buyer credit follow you. Protect your attribution as you would protect your income, because that is what it is.
 
-Your commission structure is set out in your associate agreement. It covers sourcing credit for properties you bring, publishing credit for content that generates qualified inbound leads, and buyer credit for investors you qualify who close.`,
+Your commission structure is set out in your signed schedule — for Rank 1, the referral agreement; from Rank 2, the employee commission schedule. **The governing principle:** your commission is a percentage of the fee revenue Murivest actually retains from a completed mandate — never a percentage of the property’s transaction value. At Rank 1 the 1% is **guaranteed**: it is payable when the qualifying sale completes and Murivest receives the fee in cleared funds, and it does not depend on management discretion. The schedule covers sourcing credit for properties you bring, publishing credit for content that generates qualified inbound leads, and buyer credit for investors you qualify who close.`,
         resources: [DOCS.commissionCard],
       },
       {
@@ -395,8 +497,11 @@ Your commission structure is set out in your associate agreement. It covers sour
 **Primary mandates for an Associate Capital Analyst.** First, publish AI-assisted articles to the Murivest website, Medium, Blogger, LinkedIn, Instagram, Google Posts, Quora and Reddit — always with your contact attribution. Second, publish and edit properties assigned to you on the internal system to institutional standard.
 
 **The career path.** The five analyst ranks are Associate Capital Analyst → Capital Analyst → Senior Capital Analyst → Capital Manager → Senior Capital Manager. Principal, Capital & Investments is an executive appointment, not an analyst career rank.
-**Points and revenue move analysts up.** Analysts earn points for verified work — completing modules, publishing, sourcing and closing — and the firm records the verified revenue they generate. Both count: points open the promotion review, and **verified revenue generated is required to move up the analyst ranks**. The firm leaderboard ranks analysts on a combined score, refreshed continuously. Points establish eligibility; they never replace competence, conduct or management approval.`,
-        resources: [DOCS.kpiScorecard, DOCS.dailyWorkflow, DOCS.commissionCard],
+
+**Two engagement tracks — know yours.** Rank 1 is a genuine independent referral engagement under a written referral agreement — not salaried employment. It carries a contractual retainer of KES 2,000 per month (support for airtime and transport — not salary, not a wage, and never deducted from commission) plus the guaranteed 1% commission above. From Rank 2 upward you are a formal employee under a written employment contract, with proposed basic salaries of KES 55,000 (Rank 2), KES 75,000 (Rank 3), KES 100,000 (Rank 4) and KES 130,000 (Rank 5) and rank commission rates of 3%, 5%, 8% and 10% on eligible fee revenue. Principal is appointed at executive level on negotiated terms. Proposed salaries are subject to statutory minimums and management approval.
+
+**Points and revenue move analysts up — on a 24-month rhythm.** Analysts earn points for verified work — completing modules, publishing, sourcing and closing — and the firm records the verified revenue they generate. Both count: points open the promotion review, and **verified revenue generated is required to move up the analyst ranks**. Every promotion also requires a minimum of **24 months in the current rank**, an assessment score of 80% or higher, and a clean compliance record — so the fastest possible path reaches Principal eligibility at the start of Year 11. Rank 1 → Rank 2 is a conversion: the referral agreement ends and your employment contract is signed before your first day in the employee role. The firm leaderboard ranks analysts on a combined score, refreshed continuously. Points establish eligibility; they never replace competence, conduct or management approval.`,
+        resources: [DOCS.kpiScorecard, DOCS.dailyWorkflow, DOCS.commissionCard, DOCS.careerFramework],
       },
     ],
     keyTerms: [
@@ -408,6 +513,9 @@ Your commission structure is set out in your associate agreement. It covers sour
       { term: "Attribution", definition: "The contact block on every article and listing that permanently tags the resulting enquiry to the publishing analyst's advisor code." },
       { term: "Commission allocation record", definition: "The per-transaction record recognising each contribution — origination, investor acquisition, client conversion, deal execution, negotiation and closing — from which personal commission shares are approved." },
       { term: "Origination", definition: "The contribution of logging a new lead or introducing the property or investment opportunity; the first contribution recognised in the allocation record." },
+      { term: "Referral engagement", definition: "The Rank 1 engagement model: a written, non-exclusive agreement with a genuinely independent partner — no fixed hours, attendance or employee-style supervision." },
+      { term: "Retainer (Rank 1)", definition: "The contractual KES 2,000 monthly payment under the referral agreement — support for basic operating costs; not salary, not a wage, and not deducted from commission." },
+      { term: "Eligible fee revenue", definition: "The cash fee Murivest actually receives and retains from a completed mandate, excluding VAT, refunds, pass-throughs and co-broker shares — the base on which commission percentages are calculated." },
     ],
     assessmentQuestions: [
       {
@@ -554,8 +662,32 @@ Your commission structure is set out in your associate agreement. It covers sour
         correctIndex: 1,
         explanation: "The word 'advisory' as a firm descriptor is prohibited. Any self-description containing it is returned for rewrite.",
       },
+      {
+        id: "M1-Q13",
+        question: "Under the Career & Compensation Framework v3.1, how is the Rank 1 Associate Capital Analyst engagement structured?",
+        options: [
+          "As a full-time employee on a KES 2,000 monthly salary",
+          "As a genuine independent referral engagement — a contractual KES 2,000 retainer plus a 1% guaranteed commission on eligible fee revenue",
+          "As a partner with equity in the firm",
+          "As a commission-only employee with no retainer",
+        ],
+        correctIndex: 1,
+        explanation: "Rank 1 is a genuine independent referral engagement: the KES 2,000 retainer is a contractual payment (not salary or a wage) and the 1% on eligible fee revenue is guaranteed — payable when the qualifying sale completes and Murivest receives the fee in cleared funds. Formal employment begins at Rank 2.",
+      },
+      {
+        id: "M1-Q14",
+        question: "What does promotion from Rank 1 to Rank 2 require under the framework?",
+        options: [
+          "Points alone — the leaderboard promotes automatically",
+          "A referral-to-employment conversion: 24 months in rank, the eligibility gates, an 80%+ assessment, and an employment contract signed before the first day in the employee role",
+          "A single large commission payment",
+          "Twelve months in rank and a manager's verbal approval",
+        ],
+        correctIndex: 1,
+        explanation: "Promotion runs on 24-month minimums in rank plus the eligibility gates and an 80%+ assessment. Moving from Rank 1 to Rank 2 converts the engagement — the referral agreement ends and the employment contract is signed before the employee role starts. Points never replace competence, conduct or management approval.",
+      },
     ],
-    resources: [DOCS.nda, DOCS.commissionCard, DOCS.kpiScorecard, DOCS.dailyWorkflow],
+    resources: [DOCS.nda, DOCS.commissionCard, DOCS.kpiScorecard, DOCS.dailyWorkflow, DOCS.careerFramework],
     completionBadge: "🎓 Orientation Complete",
   },
 
@@ -588,54 +720,119 @@ Your commission structure is set out in your associate agreement. It covers sour
         title: "Open the asset class reference",
         description:
           "Trigger. Every valuation conversation starts from the Asset Class Reference Guide. Open it, confirm the asset type, and note the NOI factor before touching any numbers.",
-        imagePrompt:
-          "Wide top-down photograph of a printed asset class reference guide open on a cream #F5F2ED desk pad, a data table visible but not legible, a gold #8B6C2A ruler at the page edge, deep green #1C2B1E notebook beside it. Style: HBR workspace photography.",
-        imageAltText: "A printed reference guide with a table open on a cream desk pad beside a notebook.",
+        illustration: `<div style="padding:28px;background:#F8F7F4;border:1px solid #E5E2DC;font-family:'Helvetica Neue',system-ui,sans-serif">
+  <div style="font-size:11px;letter-spacing:0.2em;text-transform:uppercase;color:#8B7355;margin-bottom:16px">THE SIX COMMERCIAL ASSET CLASSES</div>
+  <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;max-width:520px;margin:0 auto">
+    <div style="background:#FFFFFF;border:1px solid #E5E2DC;padding:14px;text-align:center"><div style="font-family:Georgia,serif;font-size:13px;color:#C9A87C;margin-bottom:6px">01</div><div style="font-family:Georgia,serif;font-size:14px;color:#17251D">Office</div></div>
+    <div style="background:#FFFFFF;border:1px solid #E5E2DC;padding:14px;text-align:center"><div style="font-family:Georgia,serif;font-size:13px;color:#C9A87C;margin-bottom:6px">02</div><div style="font-family:Georgia,serif;font-size:14px;color:#17251D">Mixed-use</div></div>
+    <div style="background:#FFFFFF;border:1px solid #E5E2DC;padding:14px;text-align:center"><div style="font-family:Georgia,serif;font-size:13px;color:#C9A87C;margin-bottom:6px">03</div><div style="font-family:Georgia,serif;font-size:14px;color:#17251D">Retail</div></div>
+    <div style="background:#FFFFFF;border:1px solid #E5E2DC;padding:14px;text-align:center"><div style="font-family:Georgia,serif;font-size:13px;color:#C9A87C;margin-bottom:6px">04</div><div style="font-family:Georgia,serif;font-size:14px;color:#17251D">Industrial &amp; Warehousing</div></div>
+    <div style="background:#FFFFFF;border:1px solid #E5E2DC;padding:14px;text-align:center"><div style="font-family:Georgia,serif;font-size:13px;color:#C9A87C;margin-bottom:6px">05</div><div style="font-family:Georgia,serif;font-size:14px;color:#17251D">Hospitality</div></div>
+    <div style="background:#FFFFFF;border:1px solid #E5E2DC;padding:14px;text-align:center"><div style="font-family:Georgia,serif;font-size:13px;color:#C9A87C;margin-bottom:6px">06</div><div style="font-family:Georgia,serif;font-size:14px;color:#17251D">Land</div></div>
+  </div>
+  <div style="font-size:11px;color:#5A5A5A;font-style:italic;text-align:center;margin-top:16px">Confirm the class first — it sets the NOI factor and the investor profile.</div>
+</div>`,
       },
       {
         stepNumber: 2,
         title: "Classify the asset",
         description:
           "Place the property in one of six classes: office, mixed-use, retail, industrial and warehousing, hospitality, or land. The class determines the NOI factor and the investor profile you publish for.",
-        imagePrompt:
-          "Flat infographic on cream #F5F2ED background, six square tiles in two rows separated by sand #C4B49A hairlines, each tile headed in deep green #1C2B1E serif with a gold #8B6C2A numeral: Office, Mixed-use, Retail, Industrial, Hospitality, Land. No illustrations. Style: institutional annual report.",
-        imageAltText: "A two-row grid of six labelled tiles, one per commercial asset class.",
+        illustration: `<div style="padding:28px;background:#F8F7F4;border:1px solid #E5E2DC;font-family:'Helvetica Neue',system-ui,sans-serif">
+  <div style="font-size:11px;letter-spacing:0.2em;text-transform:uppercase;color:#8B7355;margin-bottom:16px">CLASSIFY — ONE TILE PER PROPERTY</div>
+  <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;max-width:520px;margin:0 auto">
+    <div style="background:#17251D;border:1px solid #17251D;padding:14px;text-align:center"><div style="font-family:Georgia,serif;font-size:13px;color:#C9A87C;margin-bottom:6px">01</div><div style="font-family:Georgia,serif;font-size:14px;color:#F8F7F4">Office</div><div style="font-size:9px;color:#C9A87C;margin-top:6px">SELECTED — 0.70</div></div>
+    <div style="background:#FFFFFF;border:1px solid #E5E2DC;padding:14px;text-align:center"><div style="font-family:Georgia,serif;font-size:13px;color:#C9A87C;margin-bottom:6px">02</div><div style="font-family:Georgia,serif;font-size:14px;color:#17251D">Mixed-use</div></div>
+    <div style="background:#FFFFFF;border:1px solid #E5E2DC;padding:14px;text-align:center"><div style="font-family:Georgia,serif;font-size:13px;color:#C9A87C;margin-bottom:6px">03</div><div style="font-family:Georgia,serif;font-size:14px;color:#17251D">Retail</div></div>
+    <div style="background:#FFFFFF;border:1px solid #E5E2DC;padding:14px;text-align:center"><div style="font-family:Georgia,serif;font-size:13px;color:#C9A87C;margin-bottom:6px">04</div><div style="font-family:Georgia,serif;font-size:14px;color:#17251D">Industrial &amp; Warehousing</div></div>
+    <div style="background:#FFFFFF;border:1px solid #E5E2DC;padding:14px;text-align:center"><div style="font-family:Georgia,serif;font-size:13px;color:#C9A87C;margin-bottom:6px">05</div><div style="font-family:Georgia,serif;font-size:14px;color:#17251D">Hospitality</div></div>
+    <div style="background:#FFFFFF;border:1px solid #E5E2DC;padding:14px;text-align:center"><div style="font-family:Georgia,serif;font-size:13px;color:#C9A87C;margin-bottom:6px">06</div><div style="font-family:Georgia,serif;font-size:14px;color:#17251D">Land</div></div>
+  </div>
+  <div style="font-size:11px;color:#5A5A5A;font-style:italic;text-align:center;margin-top:16px">The class determines the NOI factor and the investor profile you publish for.</div>
+</div>`,
       },
       {
         stepNumber: 3,
         title: "Compute the NOI",
         description:
           "Net operating income is gross annual rent minus operating expenses, before debt service. For quick underwriting, apply the class NOI factor to gross rent: office 0.70, retail 0.75, industrial 0.85, hospitality 0.65, land 1.00.",
-        imagePrompt:
-          "Wide flat infographic, cream #F5F2ED background, a single calculation strip: 'Gross rent × NOI factor = NOI' in deep green #1C2B1E serif, with the NOI factor table beneath in charcoal #5A5A5A and one row highlighted in gold #8B6C2A. Style: institutional data spread.",
-        imageAltText: "A calculation strip showing gross rent multiplied by an NOI factor, with the factor table beneath.",
+        illustration: `<div style="padding:28px;background:#F8F7F4;border:1px solid #E5E2DC;font-family:'Helvetica Neue',system-ui,sans-serif">
+  <div style="font-size:11px;letter-spacing:0.2em;text-transform:uppercase;color:#8B7355;margin-bottom:16px">THE NOI CALCULATION</div>
+  <div style="display:flex;align-items:center;gap:12px;margin-bottom:20px">
+    <div style="flex:1;padding:14px;background:#FFFFFF;border:1px solid #E5E2DC;text-align:center"><div style="font-size:9px;letter-spacing:0.15em;text-transform:uppercase;color:#5A5A5A;margin-bottom:6px">GROSS RENT</div><div style="font-family:Georgia,serif;font-size:19px;color:#17251D">KES 45M</div></div>
+    <div style="font-family:Georgia,serif;font-size:22px;color:#8B7355;font-style:italic">×</div>
+    <div style="flex:1;padding:14px;background:#FFFFFF;border:1px solid #E5E2DC;text-align:center"><div style="font-size:9px;letter-spacing:0.15em;text-transform:uppercase;color:#5A5A5A;margin-bottom:6px">NOI FACTOR</div><div style="font-family:Georgia,serif;font-size:19px;color:#17251D">0.70</div></div>
+    <div style="font-family:Georgia,serif;font-size:22px;color:#8B7355;font-style:italic">=</div>
+    <div style="flex:1;padding:14px;background:#17251D;border:1px solid #17251D;text-align:center"><div style="font-size:9px;letter-spacing:0.15em;text-transform:uppercase;color:#C9A87C;margin-bottom:6px">NOI</div><div style="font-family:Georgia,serif;font-size:19px;color:#F8F7F4">KES 31.5M</div></div>
+  </div>
+  <div style="background:#FFFFFF;border:1px solid #E5E2DC;padding:6px 18px;max-width:520px;margin:0 auto">
+    <div style="display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid #E5E2DC;font-size:12px;color:#17251D"><span>Office</span><span style="font-family:Georgia,serif;color:#8B7355">0.70</span></div>
+    <div style="display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid #E5E2DC;font-size:12px;color:#17251D"><span>Retail</span><span style="font-family:Georgia,serif;color:#8B7355">0.75</span></div>
+    <div style="display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid #E5E2DC;font-size:12px;color:#17251D"><span>Industrial &amp; warehousing</span><span style="font-family:Georgia,serif;color:#8B7355">0.85</span></div>
+    <div style="display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid #E5E2DC;font-size:12px;color:#17251D"><span>Hospitality</span><span style="font-family:Georgia,serif;color:#8B7355">0.65</span></div>
+    <div style="display:flex;justify-content:space-between;padding:7px 0;font-size:12px;color:#17251D"><span>Land</span><span style="font-family:Georgia,serif;color:#8B7355">1.00</span></div>
+  </div>
+  <div style="font-size:11px;color:#5A5A5A;font-style:italic;text-align:center;margin-top:16px">Before debt service. Memorise the factors — you will use them on live calls.</div>
+</div>`,
       },
       {
         stepNumber: 4,
         title: "Compute the gross yield",
         description:
           "Gross yield = annual rental income ÷ purchase price × 100. A building producing KES 45M rent on a KES 450M price yields 10%. This is the first number an investor reads — it must be in the first two paragraphs of every listing.",
-        imagePrompt:
-          "Square flat infographic on cream #F5F2ED, the yield formula in deep green #1C2B1E serif across the centre, a worked example beneath — 'KES 45M ÷ KES 450M = 10%' — with the result emphasised in gold #8B6C2A. Style: institutional data card.",
-        imageAltText: "A yield formula card with the worked example KES 45M over KES 450M equal to ten percent.",
+        illustration: `<div style="padding:32px;background:#F8F7F4;border:1px solid #E5E2DC;font-family:'Helvetica Neue',system-ui,sans-serif">
+  <div style="font-size:11px;letter-spacing:0.2em;text-transform:uppercase;color:#8B7355;margin-bottom:20px">YIELD CALCULATION</div>
+  <div style="display:flex;align-items:center;gap:16px;margin-bottom:24px">
+    <div style="flex:1;padding:16px;background:#FFFFFF;border:1px solid #E5E2DC;text-align:center">
+      <div style="font-size:10px;letter-spacing:0.15em;text-transform:uppercase;color:#5A5A5A;margin-bottom:8px">ANNUAL RENT</div>
+      <div style="font-family:Georgia,serif;font-size:24px;color:#17251D">KES 45M</div>
+    </div>
+    <div style="font-family:Georgia,serif;font-size:28px;color:#8B7355;font-style:italic">÷</div>
+    <div style="flex:1;padding:16px;background:#FFFFFF;border:1px solid #E5E2DC;text-align:center">
+      <div style="font-size:10px;letter-spacing:0.15em;text-transform:uppercase;color:#5A5A5A;margin-bottom:8px">PURCHASE PRICE</div>
+      <div style="font-family:Georgia,serif;font-size:24px;color:#17251D">KES 450M</div>
+    </div>
+    <div style="font-family:Georgia,serif;font-size:28px;color:#8B7355;font-style:italic">=</div>
+    <div style="flex:1;padding:16px;background:#17251D;text-align:center">
+      <div style="font-size:10px;letter-spacing:0.15em;text-transform:uppercase;color:#C9A87C;margin-bottom:8px">GROSS YIELD</div>
+      <div style="font-family:Georgia,serif;font-size:28px;color:#F8F7F4">10%</div>
+    </div>
+  </div>
+  <div style="font-size:11px;color:#5A5A5A;font-style:italic;text-align:center">Yield answers the first question every investor asks.</div>
+</div>`,
       },
       {
         stepNumber: 5,
         title: "Compute the cap rate",
         description:
           "Cap rate = NOI ÷ property value. The KES 45M office at the 0.70 factor produces KES 31.5M NOI; at KES 450M value the cap rate is 7%. Yield and cap rate together tell the investor what the income is worth.",
-        imagePrompt:
-          "Wide flat infographic on cream #F5F2ED, a two-line waterfall in deep green #1C2B1E serif — gross rent to NOI to cap rate — each step separated by a sand #C4B49A hairline, the final 7% figure in gold #8B6C2A. Style: institutional analytics spread.",
-        imageAltText: "A two-line waterfall from gross rent to NOI to a seven percent cap rate.",
+        illustration: `<div style="padding:28px;background:#F8F7F4;border:1px solid #E5E2DC;font-family:'Helvetica Neue',system-ui,sans-serif">
+  <div style="font-size:11px;letter-spacing:0.2em;text-transform:uppercase;color:#8B7355;margin-bottom:18px">GROSS RENT → NOI → CAP RATE</div>
+  <div style="max-width:520px;margin:0 auto">
+    <div style="display:flex;align-items:center;gap:12px;padding:14px 18px;background:#FFFFFF;border:1px solid #E5E2DC"><span style="font-family:Georgia,serif;font-size:13px;color:#C9A87C;min-width:22px">1</span><span style="font-size:12px;color:#5A5A5A;min-width:110px">Gross rent</span><span style="font-family:Georgia,serif;font-size:17px;color:#17251D">KES 45M</span></div>
+    <div style="text-align:center;color:#C9A87C;font-size:14px;line-height:1;padding:4px 0">↓</div>
+    <div style="display:flex;align-items:center;gap:12px;padding:14px 18px;background:#FFFFFF;border:1px solid #E5E2DC"><span style="font-family:Georgia,serif;font-size:13px;color:#C9A87C;min-width:22px">2</span><span style="font-size:12px;color:#5A5A5A;min-width:110px">× 0.70 factor → NOI</span><span style="font-family:Georgia,serif;font-size:17px;color:#17251D">KES 31.5M</span></div>
+    <div style="text-align:center;color:#C9A87C;font-size:14px;line-height:1;padding:4px 0">↓</div>
+    <div style="display:flex;align-items:center;gap:12px;padding:14px 18px;background:#17251D;border:1px solid #17251D"><span style="font-family:Georgia,serif;font-size:13px;color:#C9A87C;min-width:22px">3</span><span style="font-size:12px;color:#C9A87C;min-width:110px">÷ KES 450M value → cap rate</span><span style="font-family:Georgia,serif;font-size:19px;color:#F8F7F4">7%</span></div>
+  </div>
+  <div style="font-size:11px;color:#5A5A5A;font-style:italic;text-align:center;margin-top:16px">Yield and cap rate together tell the investor what the income is worth.</div>
+</div>`,
       },
       {
         stepNumber: 6,
         title: "Verify the financial summary",
         description:
           "Verifiable output. Before any listing goes live, its Financial Summary must state asking price, annual gross rental income, gross yield and estimated cap rate. Never publish a number you cannot defend on a call.",
-        imagePrompt:
-          "Square screenshot-style image of a property financial summary panel on cream background: four labelled rows — asking price, annual gross rental income, gross yield, estimated cap rate — each with a gold #8B6C2A tick mark, deep green #1C2B1E heading. Style: institutional CMS screenshot.",
-        imageAltText: "A financial summary panel with four labelled rows, each marked with a tick.",
+        illustration: `<div style="padding:28px;background:#F8F7F4;border:1px solid #E5E2DC;font-family:'Helvetica Neue',system-ui,sans-serif">
+  <div style="font-size:11px;letter-spacing:0.2em;text-transform:uppercase;color:#8B7355;margin-bottom:16px">FINANCIAL SUMMARY — FOUR MANDATORY NUMBERS</div>
+  <div style="background:#FFFFFF;border:1px solid #E5E2DC;padding:10px 24px;max-width:480px;margin:0 auto">
+    <div style="display:flex;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:1px solid #E5E2DC"><span style="font-size:12px;color:#17251D">Asking price</span><span style="color:#C9A87C;font-size:14px">✓</span></div>
+    <div style="display:flex;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:1px solid #E5E2DC"><span style="font-size:12px;color:#17251D">Annual gross rental income</span><span style="color:#C9A87C;font-size:14px">✓</span></div>
+    <div style="display:flex;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:1px solid #E5E2DC"><span style="font-size:12px;color:#17251D">Gross yield</span><span style="color:#C9A87C;font-size:14px">✓</span></div>
+    <div style="display:flex;align-items:center;justify-content:space-between;padding:12px 0"><span style="font-size:12px;color:#17251D">Estimated cap rate</span><span style="color:#C9A87C;font-size:14px">✓</span></div>
+  </div>
+  <div style="font-size:11px;color:#5A5A5A;font-style:italic;text-align:center;margin-top:16px">Missing any one of the four — the listing does not ship.</div>
+</div>`,
       },
     ],
     lessons: [
@@ -735,63 +932,119 @@ Never publish a yield you cannot defend on a call. If the rent roll is unverifie
         title: "Collect the onboarding checklist",
         description:
           "Trigger. Nothing uploads without the complete Property Onboarding Checklist: identity, legal, location, financial, technical and media items. An incomplete checklist stops the process until it is complete.",
-        imagePrompt:
-          "Wide top-down photograph of a printed checklist on cream #F5F2ED paper clipped to a deep green #1C2B1E folder, several boxes ticked in gold #8B6C2A ink, a fountain pen resting at the top margin, soft window light. Style: institutional operations photography.",
-        imageAltText: "A printed checklist clipped to a green folder with several boxes ticked in gold ink.",
+        illustration: `<div style="padding:28px;background:#F8F7F4;border:1px solid #E5E2DC;font-family:'Helvetica Neue',system-ui,sans-serif">
+  <div style="font-size:11px;letter-spacing:0.2em;text-transform:uppercase;color:#8B7355;margin-bottom:16px">PROPERTY ONBOARDING CHECKLIST — COMPLETE BEFORE ANY UPLOAD</div>
+  <div style="display:flex;gap:16px;max-width:560px;margin:0 auto">
+    <div style="flex:1;background:#FFFFFF;border:1px solid #E5E2DC;padding:16px 18px">
+      <div style="font-size:10px;letter-spacing:0.15em;text-transform:uppercase;color:#8B7355;margin-bottom:10px">IDENTITY &amp; LEGAL</div>
+      <div style="font-size:12px;color:#17251D;padding:5px 0"><span style="color:#C9A87C">✓</span> Property name &amp; PRT reference</div>
+      <div style="font-size:12px;color:#17251D;padding:5px 0"><span style="color:#C9A87C">✓</span> Title deed &amp; land reference numbers</div>
+      <div style="font-size:12px;color:#17251D;padding:5px 0"><span style="color:#C9A87C">✓</span> Registered owner (matches title)</div>
+      <div style="font-size:12px;color:#17251D;padding:5px 0"><span style="color:#C9A87C">✓</span> Ownership structure</div>
+      <div style="font-size:12px;color:#17251D;padding:5px 0"><span style="color:#C9A87C">✓</span> Exclusivity status</div>
+      <div style="font-size:12px;color:#17251D;padding:5px 0"><span style="color:#C9A87C">✓</span> Involved agent + EARB number</div>
+    </div>
+    <div style="flex:1;background:#FFFFFF;border:1px solid #E5E2DC;padding:16px 18px">
+      <div style="font-size:10px;letter-spacing:0.15em;text-transform:uppercase;color:#8B7355;margin-bottom:10px">FINANCIAL &amp; MEDIA</div>
+      <div style="font-size:12px;color:#17251D;padding:5px 0"><span style="color:#C9A87C">✓</span> Asking price &amp; annual rental income</div>
+      <div style="font-size:12px;color:#17251D;padding:5px 0"><span style="color:#C9A87C">✓</span> Floor area, floors, year built</div>
+      <div style="font-size:12px;color:#17251D;padding:5px 0"><span style="color:#C9A87C">✓</span> Building grade (A+ to C)</div>
+      <div style="font-size:12px;color:#17251D;padding:5px 0"><span style="color:#C9A87C">✓</span> Address &amp; GPS coordinates</div>
+      <div style="font-size:12px;color:#17251D;padding:5px 0"><span style="color:#C9A87C">✓</span> 5+ high-resolution exterior photos</div>
+      <div style="font-size:12px;color:#17251D;padding:5px 0"><span style="color:#C9A87C">✓</span> Floor plan + seller motivation</div>
+    </div>
+  </div>
+  <div style="font-size:11px;color:#5A5A5A;font-style:italic;text-align:center;margin-top:16px">An incomplete checklist stops the process — no exceptions.</div>
+</div>`,
       },
       {
         stepNumber: 2,
         title: "Verify the legal identity fields",
         description:
           "Title deed number, land reference number and registered owner — the owner must match the title exactly. Ownership structure and any involved agent's EARB number are recorded before anything else moves.",
-        imagePrompt:
-          "Square editorial photograph, close crop of a title deed document on cream #F5F2ED paper with a gold #8B6C2A paperclip, header text legible but body text not, a magnifying glass at the corner, deep green #1C2B1E surface beneath. Style: legal due diligence photography.",
-        imageAltText: "A title deed on cream paper with a paperclip and magnifying glass on a green surface.",
+        illustration: `<div style="padding:28px;background:#F8F7F4;border:1px solid #E5E2DC;font-family:'Helvetica Neue',system-ui,sans-serif">
+  <div style="font-size:11px;letter-spacing:0.2em;text-transform:uppercase;color:#8B7355;margin-bottom:16px">LEGAL IDENTITY — MATCHED TO THE TITLE</div>
+  <div style="background:#FFFFFF;border:1px solid #E5E2DC;padding:20px 26px;max-width:500px;margin:0 auto">
+    <div style="font-family:Georgia,serif;font-size:13px;letter-spacing:0.12em;color:#17251D;margin-bottom:14px">TITLE DEED — VERIFICATION</div>
+    <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 12px;border:1px solid #E5E2DC;margin-bottom:8px"><span style="font-size:11px;color:#5A5A5A">Title Deed No.</span><span style="font-family:Georgia,serif;font-size:13px;color:#17251D">Recorded exactly</span><span style="color:#C9A87C">✓</span></div>
+    <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 12px;border:1px solid #E5E2DC;margin-bottom:8px"><span style="font-size:11px;color:#5A5A5A">Land Reference No.</span><span style="font-family:Georgia,serif;font-size:13px;color:#17251D">Recorded exactly</span><span style="color:#C9A87C">✓</span></div>
+    <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 12px;border:1px solid #C9A87C;background:#FBF7EE;margin-bottom:10px"><span style="font-size:11px;color:#5A5A5A">Registered owner</span><span style="font-family:Georgia,serif;font-size:13px;color:#17251D">Matches the title</span><span style="font-size:10px;letter-spacing:0.12em;color:#8B7355">MATCH ✓</span></div>
+    <div style="font-size:11px;color:#5A5A5A">Ownership structure and any involved agent's EARB number are recorded before anything else moves.</div>
+  </div>
+  <div style="font-size:11px;color:#5A5A5A;font-style:italic;text-align:center;margin-top:16px">If the owner does not match the title, the process stops here.</div>
+</div>`,
       },
       {
         stepNumber: 3,
         title: "Upload to the internal system",
         description:
           "Open the property workspace, complete every field, upload the minimum five high-resolution exterior photos and the floor plan, set the status, and assign yourself as publishing advisor.",
-        imagePrompt:
-          "Square screenshot-style image of a property workspace form on cream background: fields for name, address, price and floor area visible, a media upload area with five photo thumbnails, status dropdown and publishing advisor field, deep green #1C2B1E save button. Style: institutional CMS screenshot.",
-        imageAltText: "A property workspace form with fields, photo thumbnails, status and advisor fields.",
+        imageUrl: "/training/screens/m3-property-workspace.png",
+        imageAltText: "The internal property workspace form: fields, media upload, status and publishing advisor assignment.",
+        videoUrl: "/training/videos/m3-internal-upload.mp4",
+        videoCaption:
+          "Watch the full internal-system property upload: fields, media, status, advisor assignment.",
       },
       {
         stepNumber: 4,
         title: "Publish the website listing",
         description:
           "Publish to the Murivest website simultaneously, using the same PRT reference so the internal record and the public listing always match. One property, one reference, everywhere.",
-        imagePrompt:
-          "Wide split-screen screenshot composition, left half showing an internal property record with a PRT reference field highlighted in gold #8B6C2A, right half showing the matching website listing form with the same reference, both on cream #F5F2ED background. Style: institutional side-by-side comparison.",
-        imageAltText: "Two side-by-side forms — internal record and website listing — sharing the same reference number.",
+        imageUrl: "/training/screens/m3-website-form.png",
+        imageAltText: "The website listing form with the PRT reference field linking it to the internal record.",
+        videoUrl: "/training/videos/m3-website-publish.mp4",
+        videoCaption:
+          "Watch how to publish the matching website listing under the same PRT reference.",
       },
       {
         stepNumber: 5,
         title: "Write the SEO title",
         description:
           "Do not write 'Uchumi House'. Write 'Uchumi House — Grade A Mixed-Use Building for Sale in Nairobi CBD, KES 450M'. Asset type + grade + location + use case + price is how organic investor search traffic is captured.",
-        imagePrompt:
-          "Square flat infographic on cream #F5F2ED, a search results mock-up: one weak title struck through in charcoal #5A5A5A and one strong institutional title beneath it in deep green #1C2B1E serif with the price in gold #8B6C2A. Style: search engine results annotated editorially.",
-        imageAltText: "A search results mock-up with a weak title struck through and a strong institutional title beneath.",
+        illustration: `<div style="padding:28px;background:#F8F7F4;border:1px solid #E5E2DC;font-family:'Helvetica Neue',system-ui,sans-serif">
+  <div style="font-size:11px;letter-spacing:0.2em;text-transform:uppercase;color:#8B7355;margin-bottom:16px">SEO TITLE — WEAK VS INSTITUTIONAL</div>
+  <div style="max-width:520px;margin:0 auto">
+    <div style="background:#FFFFFF;border:1px solid #E5E2DC;padding:14px 18px;margin-bottom:10px"><div style="font-family:Georgia,serif;font-size:14px;color:#5A5A5A;text-decoration:line-through">Uchumi House</div><div style="font-size:10px;color:#5A5A5A;margin-top:4px">No asset type, no grade, no location, no price — invisible to search.</div></div>
+    <div style="background:#FFFFFF;border:1px solid #C9A87C;padding:14px 18px"><div style="font-family:Georgia,serif;font-size:14px;color:#17251D">Uchumi House — Grade A Mixed-Use Building for Sale in Nairobi CBD, <span style="color:#8B7355">KES 450M</span></div><div style="font-size:10px;color:#5A5A5A;margin-top:4px">Asset type + grade + location + use case + price.</div></div>
+  </div>
+  <div style="font-size:11px;color:#5A5A5A;font-style:italic;text-align:center;margin-top:16px">The pattern captures organic investor search traffic.</div>
+</div>`,
       },
       {
         stepNumber: 6,
         title: "Complete the seven-section description",
         description:
           "SEO headline, investment overview, property specifications, location and accessibility, financial summary, acquisition rationale, and call to action. Every section filled — the listing must read like an investment memorandum.",
-        imagePrompt:
-          "Wide flat infographic on cream #F5F2ED, seven numbered rows separated by sand #C4B49A hairlines, each row with a gold #8B6C2A numeral and a deep green #1C2B1E serif heading naming one section of the listing template. Style: institutional document architecture.",
-        imageAltText: "Seven numbered rows naming the sections of the institutional listing template.",
+        illustration: `<div style="padding:28px;background:#F8F7F4;border:1px solid #E5E2DC;font-family:'Helvetica Neue',system-ui,sans-serif">
+  <div style="font-size:11px;letter-spacing:0.2em;text-transform:uppercase;color:#8B7355;margin-bottom:16px">THE SEVEN-SECTION LISTING</div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px 16px;max-width:540px;margin:0 auto">
+    <div style="display:flex;gap:10px;align-items:baseline;padding:7px 0;border-bottom:1px solid #E5E2DC"><span style="font-family:Georgia,serif;font-size:14px;color:#C9A87C">01</span><span style="font-size:12px;color:#17251D">SEO headline</span></div>
+    <div style="display:flex;gap:10px;align-items:baseline;padding:7px 0;border-bottom:1px solid #E5E2DC"><span style="font-family:Georgia,serif;font-size:14px;color:#C9A87C">05</span><span style="font-size:12px;color:#17251D">Financial summary</span></div>
+    <div style="display:flex;gap:10px;align-items:baseline;padding:7px 0;border-bottom:1px solid #E5E2DC"><span style="font-family:Georgia,serif;font-size:14px;color:#C9A87C">02</span><span style="font-size:12px;color:#17251D">Investment overview</span></div>
+    <div style="display:flex;gap:10px;align-items:baseline;padding:7px 0;border-bottom:1px solid #E5E2DC"><span style="font-family:Georgia,serif;font-size:14px;color:#C9A87C">06</span><span style="font-size:12px;color:#17251D">Acquisition rationale</span></div>
+    <div style="display:flex;gap:10px;align-items:baseline;padding:7px 0;border-bottom:1px solid #E5E2DC"><span style="font-family:Georgia,serif;font-size:14px;color:#C9A87C">03</span><span style="font-size:12px;color:#17251D">Property specifications</span></div>
+    <div style="display:flex;gap:10px;align-items:baseline;padding:7px 0;border-bottom:1px solid #E5E2DC"><span style="font-family:Georgia,serif;font-size:14px;color:#C9A87C">07</span><span style="font-size:12px;color:#17251D">Call to action</span></div>
+    <div style="display:flex;gap:10px;align-items:baseline;padding:7px 0"><span style="font-family:Georgia,serif;font-size:14px;color:#C9A87C">04</span><span style="font-size:12px;color:#17251D">Location and accessibility</span></div>
+    <div style="display:flex;gap:10px;align-items:baseline;padding:7px 0"><span style="font-size:11px;color:#8B7355">Every section filled</span></div>
+  </div>
+  <div style="font-size:11px;color:#5A5A5A;font-style:italic;text-align:center;margin-top:16px">An investment memorandum — not a classified ad.</div>
+</div>`,
       },
       {
         stepNumber: 7,
         title: "Check the attribution block",
         description:
           "Verifiable output. Before the listing goes live, confirm it ends with your name, direct phone, WhatsApp, email and advisor code. Attribution is how the commission system traces every enquiry to you.",
-        imagePrompt:
-          "Square editorial photograph of the base of a printed listing page on cream #F5F2ED stock, a contact block of five serif lines above a gold #8B6C2A hairline rule, deep green #1C2B1E desk beneath. Style: business stationery close-up.",
-        imageAltText: "The base of a printed listing showing a five-line contact block above a gold rule.",
+        illustration: `<div style="padding:28px;background:#F8F7F4;border:1px solid #E5E2DC;font-family:'Helvetica Neue',system-ui,sans-serif">
+  <div style="font-size:11px;letter-spacing:0.2em;text-transform:uppercase;color:#8B7355;margin-bottom:16px">THE ATTRIBUTION BLOCK — BASE OF EVERY LISTING</div>
+  <div style="background:#FFFFFF;border:1px solid #E5E2DC;padding:20px 28px;max-width:440px;margin:0 auto">
+    <div style="font-family:Georgia,serif;font-size:14px;color:#17251D">[Your name]</div>
+    <div style="font-size:11px;color:#5A5A5A;margin-top:2px">Associate Capital Analyst, Murivest Group Ltd</div>
+    <div style="border-top:1px solid #C9A87C;margin:12px 0"></div>
+    <div style="font-size:12px;color:#17251D;line-height:1.9">Direct: +254 …<br/>WhatsApp: +254 …<br/>Email: …@murivest.com<br/>Advisor code: <span style="color:#8B7355;font-family:Georgia,serif">MV-[YOUR CODE]</span></div>
+  </div>
+  <div style="font-size:11px;color:#5A5A5A;font-style:italic;text-align:center;margin-top:16px">Attribution is how the commission system traces every enquiry to you.</div>
+</div>`,
       },
     ],
     lessons: [
@@ -847,7 +1100,7 @@ Every listing ends with your contact block. When an investor enquires, the syste
     completionBadge: "🏢 Property Publisher",
   },
 
-  // ── M4 — Content publishing (repatterned, no video) ─────────────
+  // ── M4 — Content publishing ────────────────────────────────────
   {
     code: "M4",
     moduleNumber: 4,
@@ -876,110 +1129,175 @@ Every listing ends with your contact block. When an investor enquires, the syste
         title: "Receive the assigned topic",
         description:
           "Marketing and strategy produce a weekly content calendar. Open your assigned topic in the calendar, note the angle, the audience and the deadline, and confirm the assignment before beginning.",
-        imagePrompt:
-          "Wide top-down photograph of an open notebook with a weekly content calendar printed on cream #F5F2ED paper, three lines highlighted in gold #8B6C2A highlighter, the dates visible, a black ink pen at the margin, deep green #1C2B1E desk mat beneath. Style: HBR workspace photography.",
-        imageAltText:
-          "An open notebook showing a printed weekly content calendar with three lines highlighted in gold.",
+        illustration: `<div style="padding:28px;background:#F8F7F4;border:1px solid #E5E2DC;font-family:'Helvetica Neue',system-ui,sans-serif">
+  <div style="font-size:11px;letter-spacing:0.2em;text-transform:uppercase;color:#8B7355;margin-bottom:16px">WEEKLY CONTENT CALENDAR</div>
+  <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:8px;max-width:540px;margin:0 auto">
+    <div style="background:#FFFFFF;border:1px solid #E5E2DC;padding:10px;text-align:center"><div style="font-size:9px;letter-spacing:0.12em;text-transform:uppercase;color:#5A5A5A;margin-bottom:6px">MON</div><div style="height:26px"></div></div>
+    <div style="background:#17251D;border:1px solid #17251D;padding:10px;text-align:center"><div style="font-size:9px;letter-spacing:0.12em;text-transform:uppercase;color:#C9A87C;margin-bottom:6px">TUE</div><div style="font-size:9px;color:#F8F7F4;line-height:1.4">Your article — yield analysis</div></div>
+    <div style="background:#FFFFFF;border:1px solid #E5E2DC;padding:10px;text-align:center"><div style="font-size:9px;letter-spacing:0.12em;text-transform:uppercase;color:#5A5A5A;margin-bottom:6px">WED</div><div style="height:26px"></div></div>
+    <div style="background:#17251D;border:1px solid #17251D;padding:10px;text-align:center"><div style="font-size:9px;letter-spacing:0.12em;text-transform:uppercase;color:#C9A87C;margin-bottom:6px">THU</div><div style="font-size:9px;color:#F8F7F4;line-height:1.4">Your article — submarket brief</div></div>
+    <div style="background:#FFFFFF;border:1px solid #C9A87C;padding:10px;text-align:center"><div style="font-size:9px;letter-spacing:0.12em;text-transform:uppercase;color:#8B7355;margin-bottom:6px">FRI</div><div style="font-size:9px;color:#17251D;line-height:1.4">Deadline — report 17:00</div></div>
+  </div>
+  <div style="font-size:11px;color:#5A5A5A;font-style:italic;text-align:center;margin-top:16px">Note the angle, the audience and the deadline — confirm the assignment before beginning.</div>
+</div>`,
       },
       {
         stepNumber: 2,
         title: "Run the master AI prompt",
         description:
           "Open the master prompt in the document library. Replace the four bracketed variables — topic, word count, angle and audience — and paste the full prompt into Claude, ChatGPT or your approved AI tool. Copy the output into a working draft.",
-        imagePrompt:
-          "Square screenshot-style image of a laptop screen showing a text editor with a long prompt visible at the top and generated article text below, cream background of the app, deep green #1C2B1E cursor highlight, a gold #8B6C2A prompt template document open in the adjacent window. Style: editorial tech screenshot, no desktop clutter.",
-        imageAltText:
-          "A laptop screen showing a prompt at the top of a text editor with generated article text beneath it.",
+        illustration: `<div style="padding:28px;background:#F8F7F4;border:1px solid #E5E2DC;font-family:'Helvetica Neue',system-ui,sans-serif">
+  <div style="font-size:11px;letter-spacing:0.2em;text-transform:uppercase;color:#8B7355;margin-bottom:16px">THE MASTER PROMPT — FOUR VARIABLES</div>
+  <div style="background:#FFFFFF;border:1px solid #E5E2DC;padding:18px 22px;max-width:540px;margin:0 auto">
+    <div style="font-size:11px;line-height:1.8;color:#5A5A5A;font-family:'Helvetica Neue',system-ui,sans-serif">"You are a senior institutional real estate analyst writing for Murivest Group Ltd… Write a <span style="color:#8B7355;font-family:Georgia,serif">[WORD COUNT]</span> article on <span style="color:#8B7355;font-family:Georgia,serif">[TOPIC]</span>… Tone: HBR editorial — analytical, measured, data-led…"</div>
+    <div style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap">
+      <span style="font-size:10px;letter-spacing:0.1em;padding:5px 10px;background:#17251D;color:#C9A87C">[TOPIC]</span>
+      <span style="font-size:10px;letter-spacing:0.1em;padding:5px 10px;background:#17251D;color:#C9A87C">[WORD COUNT]</span>
+      <span style="font-size:10px;letter-spacing:0.1em;padding:5px 10px;background:#17251D;color:#C9A87C">[ANGLE]</span>
+      <span style="font-size:10px;letter-spacing:0.1em;padding:5px 10px;background:#17251D;color:#C9A87C">[AUDIENCE]</span>
+    </div>
+  </div>
+  <div style="font-size:11px;color:#5A5A5A;font-style:italic;text-align:center;margin-top:16px">Replace the four variables — then paste the full prompt into your approved AI tool.</div>
+</div>`,
       },
       {
         stepNumber: 3,
         title: "Apply the editorial review",
         description:
           "Read the AI output against the seven editorial standards. Any sentence that would not pass in front of a family office CIO is rewritten before the article leaves your desk. Remove hype, exclamation marks and any claim you cannot defend on a call.",
-        imagePrompt:
-          "Wide editorial photograph of a printed article draft on cream #F5F2ED paper with several paragraphs crossed out in graphite and one paragraph rewritten in the margin in black ink, a gold #8B6C2A pen resting across the page, natural window light from the left. Style: editor's desk.",
-        imageAltText:
-          "A printed article draft with paragraphs crossed out and one paragraph rewritten in the margin.",
+        illustration: `<div style="padding:28px;background:#F8F7F4;border:1px solid #E5E2DC;font-family:'Helvetica Neue',system-ui,sans-serif">
+  <div style="font-size:11px;letter-spacing:0.2em;text-transform:uppercase;color:#8B7355;margin-bottom:16px">EDITORIAL REVIEW — YOU ARE THE PUBLISHER</div>
+  <div style="display:flex;gap:14px;max-width:560px;margin:0 auto">
+    <div style="flex:1.2;background:#FFFFFF;border:1px solid #E5E2DC;padding:16px 18px">
+      <div style="font-size:11px;color:#5A5A5A;font-style:italic;line-height:1.7;text-decoration:line-through">"This incredible opportunity offers amazing returns for savvy investors!"</div>
+      <div style="border-top:1px solid #C9A87C;margin:12px 0"></div>
+      <div style="font-family:Georgia,serif;font-size:12px;color:#17251D;line-height:1.7">"This Grade A asset offers a 10% gross yield against a blue-chip tenancy profile."</div>
+    </div>
+    <div style="flex:1;background:#FFFFFF;border:1px solid #E5E2DC;padding:16px 18px">
+      <div style="font-size:10px;letter-spacing:0.14em;text-transform:uppercase;color:#8B7355;margin-bottom:10px">THE SEVEN STANDARDS</div>
+      <div style="font-size:11px;color:#17251D;line-height:1.9">Context before content · Data before adjectives · One primary message · No attachments to the argument · Full credentials in sign-off · No exclamation marks · No emoji</div>
+    </div>
+  </div>
+  <div style="font-size:11px;color:#5A5A5A;font-style:italic;text-align:center;margin-top:16px">If it would not pass in front of a family office CIO, rewrite it before it ships.</div>
+</div>`,
       },
       {
         stepNumber: 4,
         title: "Publish to the Murivest website",
         description:
           "Open the CMS. Paste the article, set the SEO title, meta description and five keywords, select the appropriate category, set yourself as the author, upload a featured image from the media library and publish.",
-        imagePrompt:
-          "Square screenshot-style image of a CMS publishing form on cream background, showing SEO title field, meta description field, five keyword tags in gold #8B6C2A chips, a category dropdown set to 'Market Commentary', an author field set to the analyst's name, and a large upload area with a hero image thumbnail. Deep green #1C2B1E accent buttons. Style: institutional CMS screenshot.",
-        imageAltText:
-          "A CMS publishing form with SEO fields, keyword chips, category and author selection, and a hero image upload area.",
+        imageUrl: "/training/screens/m4-cms-form.png",
+        imageAltText: "The Murivest CMS publishing form: SEO title, meta description, keywords, category, author and hero image.",
+        videoUrl: "/training/videos/m4-cms-publish.mp4",
+        videoCaption:
+          "Watch the full CMS publish: SEO fields, keywords, category, author, hero image.",
       },
       {
         stepNumber: 5,
         title: "Publish to Medium and Blogger",
         description:
           "Import the same article to Medium and Blogger. Add three to five relevant tags on each. Use Medium's canonical link setting to point to the Murivest website so the SEO credit stays with the firm.",
-        imagePrompt:
-          "Wide split-screen screenshot composition, left half showing a Medium editor with a serif article and tags below, right half showing a Blogger compose window with the same article and labels in a sidebar. Both on cream #F5F2ED background, gold #8B6C2A tags, deep green #1C2B1E publish buttons. Style: institutional side-by-side comparison.",
-        imageAltText:
-          "Two side-by-side publishing screens, Medium on the left and Blogger on the right, with the same article and tags.",
+        videoUrl: "/training/videos/m4-medium-blogger.mp4",
+        videoCaption:
+          "Watch the Medium canonical import and the Blogger post — same article, two channels.",
+        illustration: `<div style="padding:24px;background:#F8F7F4;border:1px solid #E5E2DC;font-family:'Helvetica Neue',system-ui,sans-serif">
+  <div style="font-size:11px;letter-spacing:0.2em;text-transform:uppercase;color:#8B7355;margin-bottom:14px">SAME ARTICLE — TWO MORE CHANNELS</div>
+  <div style="display:flex;gap:12px;max-width:520px;margin:0 auto">
+    <div style="flex:1;background:#FFFFFF;border:1px solid #E5E2DC;padding:14px 16px"><div style="font-family:Georgia,serif;font-size:14px;color:#17251D;margin-bottom:6px">Medium</div><div style="font-size:10px;color:#5A5A5A;line-height:1.6">Canonical link → murivest.com · 3–5 tags</div></div>
+    <div style="flex:1;background:#FFFFFF;border:1px solid #E5E2DC;padding:14px 16px"><div style="font-family:Georgia,serif;font-size:14px;color:#17251D;margin-bottom:6px">Blogger</div><div style="font-size:10px;color:#5A5A5A;line-height:1.6">Labels + link back in the first paragraph</div></div>
+  </div>
+  <div style="font-size:11px;color:#5A5A5A;font-style:italic;text-align:center;margin-top:14px">The canonical setting keeps the SEO credit with the firm.</div>
+</div>`,
       },
       {
         stepNumber: 6,
         title: "Publish to LinkedIn as an article",
         description:
           "Publish the article as a LinkedIn article on your personal profile, not as a post. Ensure the first two lines work as a hook before the 'see more' fold. Tag the Murivest company page.",
-        imagePrompt:
-          "Portrait screenshot-style image of a LinkedIn article editor on cream background, the article title and first two lines visible, a 'see more' fold line indicated, the Murivest company page name in a small tag chip at the bottom, gold #8B6C2A post button. Style: professional networking screenshot.",
-        imageAltText:
-          "A LinkedIn article editor showing the title, two opening lines and a tag to the Murivest company page.",
+        videoUrl: "/training/videos/m4-linkedin-article.mp4",
+        videoCaption:
+          "Watch how to publish as a LinkedIn Article — with the two-line fold hook — not as a post.",
+        illustration: `<div style="padding:24px;background:#F8F7F4;border:1px solid #E5E2DC;font-family:'Helvetica Neue',system-ui,sans-serif">
+  <div style="font-size:11px;letter-spacing:0.2em;text-transform:uppercase;color:#8B7355;margin-bottom:14px">ARTICLE, NOT A POST — THE FOLD HOOK</div>
+  <div style="background:#FFFFFF;border:1px solid #E5E2DC;padding:16px 20px;max-width:480px;margin:0 auto">
+    <div style="font-family:Georgia,serif;font-size:14px;color:#17251D;margin-bottom:8px">Article title</div>
+    <div style="font-size:11px;color:#5A5A5A;line-height:1.6">Line one of the hook. Line two completes the hook before the fold…</div>
+    <div style="border-top:1px dashed #C9A87C;margin:10px 0 6px 0"></div>
+    <div style="font-size:9px;letter-spacing:0.14em;text-transform:uppercase;color:#8B7355">— see more fold — · tag: Murivest Group Ltd</div>
+  </div>
+  <div style="font-size:11px;color:#5A5A5A;font-style:italic;text-align:center;margin-top:14px">The first two lines must earn the click through the fold.</div>
+</div>`,
       },
       {
         stepNumber: 7,
         title: "Create the Instagram caption and carousel",
         description:
           "Convert the article into an Instagram caption — the first line is the hook — plus a five to seven slide carousel summarising the key data points. Use the brand kit: cream background, deep green headings, gold accents. Link to your advisor profile in the bio.",
-        imagePrompt:
-          "Square composition showing a stylised Instagram carousel preview — three overlapping square slides visible, each with a cream #F5F2ED background, a deep green #1C2B1E serif headline, one gold #8B6C2A data point number, and a small attribution line at the base of each slide. Style: institutional social asset preview.",
-        imageAltText:
-          "Three overlapping Instagram carousel slides with cream backgrounds, green serif headlines and gold accents.",
+        videoUrl: "/training/videos/m4-instagram-carousel.mp4",
+        videoCaption:
+          "Watch how to convert the article into a five-slide Instagram carousel using the brand kit.",
+        illustration: `<div style="padding:24px;background:#F8F7F4;border:1px solid #E5E2DC;font-family:'Helvetica Neue',system-ui,sans-serif">
+  <div style="font-size:11px;letter-spacing:0.2em;text-transform:uppercase;color:#8B7355;margin-bottom:14px">FIVE-SLIDE CAROUSEL — BRAND KIT</div>
+  <div style="display:flex;gap:10px;max-width:520px;margin:0 auto">
+    <div style="flex:1;background:#17251D;padding:14px 10px;text-align:center"><div style="font-size:9px;color:#C9A87C;letter-spacing:0.12em;margin-bottom:6px">SLIDE 1</div><div style="font-family:Georgia,serif;font-size:11px;color:#F8F7F4">Hook headline</div></div>
+    <div style="flex:1;background:#FFFFFF;border:1px solid #E5E2DC;padding:14px 10px;text-align:center"><div style="font-size:9px;color:#8B7355;letter-spacing:0.12em;margin-bottom:6px">SLIDE 2</div><div style="font-family:Georgia,serif;font-size:11px;color:#17251D">Data point <span style="color:#8B7355">10%</span></div></div>
+    <div style="flex:1;background:#FFFFFF;border:1px solid #E5E2DC;padding:14px 10px;text-align:center"><div style="font-size:9px;color:#8B7355;letter-spacing:0.12em;margin-bottom:6px">SLIDE 3</div><div style="font-family:Georgia,serif;font-size:11px;color:#17251D">Data point <span style="color:#8B7355">7%</span></div></div>
+    <div style="flex:1;background:#FFFFFF;border:1px solid #E5E2DC;padding:14px 10px;text-align:center"><div style="font-size:9px;color:#8B7355;letter-spacing:0.12em;margin-bottom:6px">SLIDE 4–5</div><div style="font-family:Georgia,serif;font-size:11px;color:#17251D">Insight + CTA</div></div>
+  </div>
+  <div style="font-size:11px;color:#5A5A5A;font-style:italic;text-align:center;margin-top:14px">Cream background, deep green headings, gold accents — first caption line is the hook.</div>
+</div>`,
       },
       {
         stepNumber: 8,
         title: "Publish a Google Business Post",
         description:
           "On the Murivest Google Business Profile, publish a two to three sentence summary of the article with the hero image. These posts appear in search and Maps, providing high-intent local visibility.",
-        imagePrompt:
-          "Wide screenshot-style image of the Google Business Profile posting interface on cream background, a two-sentence summary visible, a hero image upload area with the article image thumbnail, a 'Post' button in gold #8B6C2A. Style: Google Business Profile screenshot, no Google chrome or logos visible.",
-        imageAltText:
-          "A Google Business Profile posting form with a two-sentence summary and a hero image upload area.",
+        illustration: `<div style="padding:28px;background:#F8F7F4;border:1px solid #E5E2DC;font-family:'Helvetica Neue',system-ui,sans-serif">
+  <div style="font-size:11px;letter-spacing:0.2em;text-transform:uppercase;color:#8B7355;margin-bottom:16px">GOOGLE BUSINESS POST — HIGH-INTENT LOCAL VISIBILITY</div>
+  <div style="background:#FFFFFF;border:1px solid #E5E2DC;padding:18px 22px;max-width:500px;margin:0 auto">
+    <div style="display:flex;gap:14px">
+      <div style="width:88px;height:66px;background:#E5E2DC;flex-shrink:0"></div>
+      <div style="flex:1">
+        <div style="font-family:Georgia,serif;font-size:13px;color:#17251D;margin-bottom:6px">Murivest Group Ltd · Post</div>
+        <div style="font-size:11px;color:#5A5A5A;line-height:1.6">Two to three sentence summary of the article — one data point, one takeaway, one link.</div>
+      </div>
+    </div>
+    <div style="display:inline-block;margin-top:14px;font-size:10px;letter-spacing:0.14em;text-transform:uppercase;padding:7px 16px;background:#17251D;color:#C9A87C">Post</div>
+  </div>
+  <div style="font-size:11px;color:#5A5A5A;font-style:italic;text-align:center;margin-top:16px">Appears in search and Maps — where local investor intent is highest.</div>
+</div>`,
       },
       {
         stepNumber: 9,
         title: "Answer Quora and Reddit questions",
         description:
           "On Quora, find three questions matching the article's topic and write genuine 200–300 word answers with a single link to the full piece. On Reddit, contribute to r/Kenya or r/realestateinvesting with a disclosure of affiliation and a link only where the subreddit rules permit.",
-        imagePrompt:
-          "Wide split-screen screenshot composition, left half showing a Quora question page with an answer being typed, right half showing a Reddit thread with a thoughtful comment and a disclosure line. Both on cream #F5F2ED background with muted charcoal #5A5A5A body text. Style: editorial platform comparison.",
-        imageAltText:
-          "Two side-by-side screens, a Quora answer being typed on the left and a Reddit comment on the right.",
+        imageUrl: "/training/screens/m4-quora-reddit.png",
+        imageAltText: "Side-by-side of a Quora question with a drafted answer and a Reddit thread with an affiliation disclosure.",
       },
       {
         stepNumber: 10,
         title: "Attach the attribution block",
         description:
           "Every version of the post across all nine channels must end with the analyst's full contact block: name, 'Associate Capital Analyst, Murivest Group Ltd', direct phone, WhatsApp, email and a link to the analyst's Murivest advisor page. No exceptions.",
-        imagePrompt:
-          "Wide editorial photograph of a printed attribution card on cream #F5F2ED stock, five lines of serif text visible but not legible, a gold #8B6C2A hairline rule separating the name line from the contact lines, deep green #1C2B1E surface beneath the card. Style: business card close-up.",
-        imageAltText:
-          "A printed attribution card on cream paper with a gold hairline rule separating name and contact lines.",
+        illustration: `<div style="padding:28px;background:#F8F7F4;border:1px solid #E5E2DC;font-family:'Helvetica Neue',system-ui,sans-serif">
+  <div style="font-size:11px;letter-spacing:0.2em;text-transform:uppercase;color:#8B7355;margin-bottom:16px">EVERY POST · EVERY PLATFORM</div>
+  <div style="background:#FFFFFF;border:1px solid #E5E2DC;padding:20px 28px;max-width:440px;margin:0 auto">
+    <div style="font-family:Georgia,serif;font-size:14px;color:#17251D">[Your name]</div>
+    <div style="font-size:11px;color:#5A5A5A;margin-top:2px">Associate Capital Analyst, Murivest Group Ltd</div>
+    <div style="border-top:1px solid #C9A87C;margin:12px 0"></div>
+    <div style="font-size:12px;color:#17251D;line-height:1.9">Direct: +254 … · WhatsApp: +254 …<br/>Email: …@murivest.com · Advisor page: murivest.com/advisors/<span style="color:#8B7355">your-code</span></div>
+  </div>
+  <div style="font-size:11px;color:#5A5A5A;font-style:italic;text-align:center;margin-top:16px">No exceptions — the block is what turns readers into tagged enquiries.</div>
+</div>`,
       },
       {
         stepNumber: 11,
         title: "Capture the leads and log the evidence",
         description:
           "Any investor who replies to any post is logged in the CRM with source platform and your advisor code. File the article title, all nine platform links and screenshots of reach and enquiries in 09_OPERATIONS for the Friday report.",
-        imagePrompt:
-          "Square screenshot-style image of a CRM lead entry form on cream background, showing Source field set to 'Medium', Advisor Code field set to the analyst's code in gold #8B6C2A, Lead Name and Contact fields, a Notes box, and a Save button in deep green #1C2B1E. Style: institutional CRM screenshot.",
-        imageAltText:
-          "A CRM lead entry form with source, advisor code, contact fields and notes.",
+        imageUrl: "/training/screens/m4-crm-lead.png",
+        imageAltText: "The CRM lead entry form with source platform and advisor code fields.",
       },
     ],
     lessons: [
@@ -1094,54 +1412,87 @@ Every post carries your contact block. When an investor reaches out, log the enq
         title: "Identify the target building",
         description:
           "Trigger. Pick the target: a building in Upper Hill, Westlands, Gigiri or Karen identified through canvassing, portals or the broker network. Note the name, location and apparent owner or manager.",
-        imagePrompt:
-          "Wide editorial photograph of a Nairobi commercial street scene with modern office towers, shot from vehicle window height, muted charcoal #5A5A5A sky, one building emphasised with a thin gold #8B6C2A outline overlay, cream #F5F2ED border frame. Style: editorial reportage, no people close to camera.",
-        imageAltText: "A Nairobi commercial street with one office tower outlined in gold.",
+        illustration: `<div style="padding:28px;background:#F8F7F4;border:1px solid #E5E2DC;font-family:'Helvetica Neue',system-ui,sans-serif">
+  <div style="font-size:11px;letter-spacing:0.2em;text-transform:uppercase;color:#8B7355;margin-bottom:16px">PICK THE TARGET — ONE BUILDING AT A TIME</div>
+  <div style="display:flex;align-items:flex-end;gap:14px;height:130px;max-width:520px;margin:0 auto;padding:0 10px">
+    <div style="flex:1;background:#E5E2DC;height:80px;position:relative"><div style="position:absolute;bottom:-22px;left:0;right:0;text-align:center;font-size:10px;color:#5A5A5A">Upper Hill</div></div>
+    <div style="flex:1;background:#17251D;height:120px;outline:2px solid #C9A87C;outline-offset:3px;position:relative"><div style="position:absolute;top:-20px;left:0;right:0;text-align:center;font-size:10px;color:#8B7355;letter-spacing:0.1em">TARGET</div><div style="position:absolute;bottom:-22px;left:0;right:0;text-align:center;font-size:10px;color:#5A5A5A">Westlands</div></div>
+    <div style="flex:1;background:#E5E2DC;height:64px;position:relative"><div style="position:absolute;bottom:-22px;left:0;right:0;text-align:center;font-size:10px;color:#5A5A5A">Gigiri</div></div>
+    <div style="flex:1;background:#E5E2DC;height:95px;position:relative"><div style="position:absolute;bottom:-22px;left:0;right:0;text-align:center;font-size:10px;color:#5A5A5A">Karen</div></div>
+  </div>
+  <div style="height:22px"></div>
+  <div style="font-size:11px;color:#5A5A5A;font-style:italic;text-align:center;margin-top:8px">Note the name, the location and the apparent owner or manager before you call.</div>
+</div>`,
       },
       {
         stepNumber: 2,
         title: "Call the owner with the opener",
         description:
           "You are not asking if it is for sale — you are asking whether they have considered it. Use the script card: introduce Murivest, name the building, then ask whether a sale has been considered in the near to medium term.",
-        imagePrompt:
-          "Square editorial photograph of a person's hands holding a phone at a cream #F5F2ED desk, a printed call script card in deep green #1C2B1E sleeve lying beside the phone, a gold #8B6C2A pen across the notes. Style: over-the-shoulder workspace, no faces.",
-        imageAltText: "Hands holding a phone at a desk beside a printed call script card.",
+        illustration: `<div style="padding:28px;background:#F8F7F4;border:1px solid #E5E2DC;font-family:'Helvetica Neue',system-ui,sans-serif">
+  <div style="font-size:11px;letter-spacing:0.2em;text-transform:uppercase;color:#8B7355;margin-bottom:16px">THE OWNER CALL — SCRIPT CARD</div>
+  <div style="background:#FFFFFF;border:1px solid #E5E2DC;padding:20px 26px;max-width:500px;margin:0 auto">
+    <div style="display:flex;gap:12px;align-items:baseline;padding:10px 0;border-bottom:1px solid #E5E2DC"><span style="font-family:Georgia,serif;font-size:14px;color:#C9A87C;min-width:26px">01</span><span style="font-size:12px;color:#17251D"><b>Introduce</b> — "Good morning, my name is [Name] from Murivest Group Ltd…"</span></div>
+    <div style="display:flex;gap:12px;align-items:baseline;padding:10px 0;border-bottom:1px solid #E5E2DC"><span style="font-family:Georgia,serif;font-size:14px;color:#C9A87C;min-width:26px">02</span><span style="font-size:12px;color:#17251D"><b>Name the building</b> — "[Building Name] in [Location] matches what our clients are seeking…"</span></div>
+    <div style="display:flex;gap:12px;align-items:baseline;padding:10px 0"><span style="font-family:Georgia,serif;font-size:14px;color:#C9A87C;min-width:26px">03</span><span style="font-size:12px;color:#17251D"><b>Ask about consideration</b> — "Has there been any consideration of a sale in the near to medium term?"</span></div>
+  </div>
+  <div style="font-size:11px;color:#5A5A5A;font-style:italic;text-align:center;margin-top:16px">You are not asking if it is for sale — you are asking whether they have considered it.</div>
+</div>`,
       },
       {
         stepNumber: 3,
         title: "Log the seller contact",
         description:
           "Every seller contact is logged the same day: name, phone and email, property name, address and asset type, motivation, asking price or POA, exclusivity status and the next follow-up date.",
-        imagePrompt:
-          "Square screenshot-style image of a seller record form on cream background: fields for name, contact, property, motivation dropdown, exclusivity dropdown and next follow-up date, the advisor code field filled in gold #8B6C2A, deep green #1C2B1E save button. Style: institutional CRM screenshot.",
-        imageAltText: "A seller record form with contact, property, motivation, exclusivity and follow-up fields.",
+        imageUrl: "/training/screens/m5-seller-record.png",
+        imageAltText: "The seller record form: contact, property, motivation, exclusivity and next follow-up fields.",
       },
       {
         stepNumber: 4,
         title: "Scan the market channels",
         description:
           "Daily discipline: Jiji and BuyRentKenya for new commercial listings, Knight Frank and Pam Golding portals, LinkedIn for developers and fund managers, and physical canvassing of target suburbs noting For Sale and To Let boards.",
-        imagePrompt:
-          "Wide flat infographic on cream #F5F2ED, four columns separated by sand #C4B49A hairlines headed in deep green #1C2B1E serif with gold #8B6C2A numerals: Portals, Listings, LinkedIn, Canvassing — each with two lines of charcoal #5A5A5A text. Style: institutional annual report.",
-        imageAltText: "Four columns naming the daily market scanning channels.",
+        videoUrl: "/training/videos/m5-jiji-scan.mp4",
+        videoCaption:
+          "Watch the daily Jiji and portal scan: how to spot new commercial listings and log them.",
+        illustration: `<div style="padding:24px;background:#F8F7F4;border:1px solid #E5E2DC;font-family:'Helvetica Neue',system-ui,sans-serif">
+  <div style="font-size:11px;letter-spacing:0.2em;text-transform:uppercase;color:#8B7355;margin-bottom:14px">THE DAILY SCAN — FOUR CHANNELS</div>
+  <div style="display:flex;gap:10px;max-width:560px;margin:0 auto">
+    <div style="flex:1;background:#FFFFFF;border:1px solid #E5E2DC;padding:12px;text-align:center"><div style="font-family:Georgia,serif;font-size:12px;color:#17251D">Jiji</div><div style="font-size:9px;color:#5A5A5A;margin-top:4px">commercial property for sale Nairobi</div></div>
+    <div style="flex:1;background:#FFFFFF;border:1px solid #E5E2DC;padding:12px;text-align:center"><div style="font-family:Georgia,serif;font-size:12px;color:#17251D">Portals</div><div style="font-size:9px;color:#5A5A5A;margin-top:4px">BuyRentKenya · Knight Frank · Pam Golding</div></div>
+    <div style="flex:1;background:#FFFFFF;border:1px solid #E5E2DC;padding:12px;text-align:center"><div style="font-family:Georgia,serif;font-size:12px;color:#17251D">LinkedIn</div><div style="font-size:9px;color:#5A5A5A;margin-top:4px">developers &amp; fund managers</div></div>
+    <div style="flex:1;background:#FFFFFF;border:1px solid #E5E2DC;padding:12px;text-align:center"><div style="font-family:Georgia,serif;font-size:12px;color:#17251D">Canvassing</div><div style="font-size:9px;color:#5A5A5A;margin-top:4px">For Sale / To Let boards</div></div>
+  </div>
+  <div style="font-size:11px;color:#5A5A5A;font-style:italic;text-align:center;margin-top:14px">Daily discipline — new listings and boards are logged the day they appear.</div>
+</div>`,
       },
       {
         stepNumber: 5,
         title: "Qualify the investor",
         description:
           "Five questions in every first conversation: target investment size; income now or capital growth; capital available or debt financing; prior Kenyan commercial property experience; and whether they are the final decision-maker.",
-        imagePrompt:
-          "Square flat infographic on cream #F5F2ED, five numbered rows with gold #8B6C2A numerals and deep green #1C2B1E serif questions, a thin sand #C4B49A hairline between rows. Style: qualification framework card.",
-        imageAltText: "A card listing the five investor qualification questions.",
+        videoUrl: "/training/videos/m5-qualification-call.mp4",
+        videoCaption:
+          "Watch a recorded qualification call using the five-question framework.",
+        illustration: `<div style="padding:24px;background:#F8F7F4;border:1px solid #E5E2DC;font-family:'Helvetica Neue',system-ui,sans-serif">
+  <div style="font-size:11px;letter-spacing:0.2em;text-transform:uppercase;color:#8B7355;margin-bottom:14px">THE FIVE QUALIFICATION QUESTIONS</div>
+  <div style="background:#FFFFFF;border:1px solid #E5E2DC;padding:14px 22px;max-width:480px;margin:0 auto">
+    <div style="display:flex;gap:10px;align-items:baseline;padding:6px 0"><span style="font-family:Georgia,serif;font-size:13px;color:#C9A87C">1</span><span style="font-size:12px;color:#17251D">Target investment size?</span></div>
+    <div style="display:flex;gap:10px;align-items:baseline;padding:6px 0"><span style="font-family:Georgia,serif;font-size:13px;color:#C9A87C">2</span><span style="font-size:12px;color:#17251D">Income now or capital growth?</span></div>
+    <div style="display:flex;gap:10px;align-items:baseline;padding:6px 0"><span style="font-family:Georgia,serif;font-size:13px;color:#C9A87C">3</span><span style="font-size:12px;color:#17251D">Capital available or debt financing?</span></div>
+    <div style="display:flex;gap:10px;align-items:baseline;padding:6px 0"><span style="font-family:Georgia,serif;font-size:13px;color:#C9A87C">4</span><span style="font-size:12px;color:#17251D">Prior Kenyan commercial property experience?</span></div>
+    <div style="display:flex;gap:10px;align-items:baseline;padding:6px 0"><span style="font-family:Georgia,serif;font-size:13px;color:#C9A87C">5</span><span style="font-size:12px;color:#17251D">Are you the final decision-maker?</span></div>
+  </div>
+  <div style="font-size:11px;color:#5A5A5A;font-style:italic;text-align:center;margin-top:14px">Five questions, every first conversation — then score Hot, Warm or Cold.</div>
+</div>`,
       },
       {
         stepNumber: 6,
         title: "Enter every contact in the CRM",
         description:
           "Verifiable output. Every investor — buyer or not — gets a full entry: profile, budget, asset preference, financing status, KYC status and relationship strength. The database is a firm asset, and every name you add compounds your own book.",
-        imagePrompt:
-          "Square screenshot-style image of an investor profile form on cream background: budget, asset preference, financing, KYC status and relationship strength fields visible, a gold #8B6C2A advisor code chip, deep green #1C2B1E header. Style: institutional CRM screenshot.",
-        imageAltText: "An investor profile form with budget, preference, financing, KYC and relationship fields.",
+        imageUrl: "/training/screens/m5-investor-record.png",
+        imageAltText: "The investor profile form: budget, asset preference, financing, KYC status and relationship strength.",
       },
     ],
     lessons: [
@@ -1226,45 +1577,83 @@ Every investor — buyer or not — gets a full entry in the system: profile, bu
         title: "Select the investor and the asset",
         description:
           "Trigger. Pull a qualified investor from the CRM whose profile matches the asset — region, ticket size, yield preference. Never send a generic email to an unqualified list.",
-        imagePrompt:
-          "Square screenshot-style image of a CRM investor list on cream background, three rows visible with relationship strength chips, one row highlighted in gold #8B6C2A, deep green #1C2B1E header bar. Style: institutional CRM screenshot.",
-        imageAltText: "A CRM investor list with one highlighted row.",
+        illustration: `<div style="padding:28px;background:#F8F7F4;border:1px solid #E5E2DC;font-family:'Helvetica Neue',system-ui,sans-serif">
+  <div style="font-size:11px;letter-spacing:0.2em;text-transform:uppercase;color:#8B7355;margin-bottom:16px">CRM — MATCH THE INVESTOR TO THE ASSET</div>
+  <div style="background:#FFFFFF;border:1px solid #E5E2DC;max-width:520px;margin:0 auto">
+    <div style="display:flex;background:#17251D;color:#C9A87C;font-size:9px;letter-spacing:0.12em;text-transform:uppercase;padding:8px 14px"><span style="flex:1">Investor</span><span style="flex:1">Profile</span><span style="flex:0.7">Strength</span></div>
+    <div style="display:flex;align-items:center;padding:10px 14px;border-bottom:1px solid #E5E2DC;font-size:12px;color:#17251D"><span style="flex:1">UK family office</span><span style="flex:1;color:#5A5A5A;font-size:11px">USD 3–5M · income</span><span style="flex:0.7"><span style="font-size:9px;padding:3px 8px;background:#17251D;color:#F8F7F4">HOT</span></span></div>
+    <div style="display:flex;align-items:center;padding:10px 14px;background:#FBF7EE;border-left:3px solid #C9A87C;font-size:12px;color:#17251D"><span style="flex:1;font-family:Georgia,serif">Diaspora investor</span><span style="flex:1;color:#5A5A5A;font-size:11px">KES 100M+ · yield</span><span style="flex:0.7"><span style="font-size:9px;padding:3px 8px;background:#8B7355;color:#F8F7F4">WARM</span></span></div>
+    <div style="display:flex;align-items:center;padding:10px 14px;font-size:12px;color:#17251D"><span style="flex:1">Regional fund</span><span style="flex:1;color:#5A5A5A;font-size:11px">Portfolio-grade · growth</span><span style="flex:0.7"><span style="font-size:9px;padding:3px 8px;background:#E5E2DC;color:#5A5A5A">COLD</span></span></div>
+  </div>
+  <div style="font-size:11px;color:#5A5A5A;font-style:italic;text-align:center;margin-top:16px">Region, ticket size, yield preference — never a generic email to an unqualified list.</div>
+</div>`,
       },
       {
         stepNumber: 2,
         title: "Draft the four-element email",
         description:
           "Subject line: specific and data-driven. Opening line: a real hook, never 'I hope this email finds you well'. The offer: two to three sentences with the key financials and why it fits them. The ask: one low-commitment step.",
-        imagePrompt:
-          "Wide flat infographic on cream #F5F2ED, four stacked rows separated by sand #C4B49A hairlines, each with a gold #8B6C2A numeral and deep green #1C2B1E serif heading — Subject, Hook, Offer, Ask. Style: framework card.",
-        imageAltText: "A four-row card naming the elements of a cold email.",
+        illustration: `<div style="padding:28px;background:#F8F7F4;border:1px solid #E5E2DC;font-family:'Helvetica Neue',system-ui,sans-serif">
+  <div style="font-size:11px;letter-spacing:0.2em;text-transform:uppercase;color:#8B7355;margin-bottom:16px">THE FOUR ELEMENTS</div>
+  <div style="max-width:540px;margin:0 auto">
+    <div style="background:#FFFFFF;border:1px solid #E5E2DC;padding:12px 16px;margin-bottom:8px"><div style="font-size:9px;letter-spacing:0.14em;text-transform:uppercase;color:#8B7355;margin-bottom:4px">1 · SUBJECT</div><div style="font-family:Georgia,serif;font-size:13px;color:#17251D">Grade A Office Building — Nairobi CBD — 10% Yield — KES 450M</div></div>
+    <div style="background:#FFFFFF;border:1px solid #E5E2DC;padding:12px 16px;margin-bottom:8px"><div style="font-size:9px;letter-spacing:0.14em;text-transform:uppercase;color:#8B7355;margin-bottom:4px">2 · HOOK</div><div style="font-size:12px;color:#17251D">A specific, relevant reference — their market, their event, their mandate focus.</div></div>
+    <div style="background:#FFFFFF;border:1px solid #E5E2DC;padding:12px 16px;margin-bottom:8px"><div style="font-size:9px;letter-spacing:0.14em;text-transform:uppercase;color:#8B7355;margin-bottom:4px">3 · OFFER</div><div style="font-size:12px;color:#17251D">Two to three sentences: the asset, the key financials, why it fits them.</div></div>
+    <div style="background:#17251D;border:1px solid #17251D;padding:12px 16px"><div style="font-size:9px;letter-spacing:0.14em;text-transform:uppercase;color:#C9A87C;margin-bottom:4px">4 · ASK</div><div style="font-size:12px;color:#F8F7F4">One low-commitment step — "Would the executive summary be useful?"</div></div>
+  </div>
+  <div style="font-size:11px;color:#5A5A5A;font-style:italic;text-align:center;margin-top:16px">Never "I hope this email finds you well". Never "would you like to buy this?".</div>
+</div>`,
       },
       {
         stepNumber: 3,
         title: "Send on Day 1",
         description:
           "Send in the investor's morning, not yours. A London principal reads at 9 AM London time. The email reaches their inbox with the asset's yield and price in the subject line.",
-        imagePrompt:
-          "Square editorial photograph of a laptop with an email compose window on cream background, a world clock widget showing London time, deep green #1C2B1E desk mat, gold #8B6C2A send button. Style: workspace detail.",
-        imageAltText: "A laptop compose window beside a world clock showing London time.",
+        illustration: `<div style="padding:28px;background:#F8F7F4;border:1px solid #E5E2DC;font-family:'Helvetica Neue',system-ui,sans-serif">
+  <div style="font-size:11px;letter-spacing:0.2em;text-transform:uppercase;color:#8B7355;margin-bottom:18px">SEND IN THEIR MORNING — NOT YOURS</div>
+  <div style="display:flex;align-items:center;justify-content:center;gap:18px">
+    <div style="background:#17251D;padding:18px 26px;text-align:center"><div style="font-family:Georgia,serif;font-size:26px;color:#F8F7F4">09:00</div><div style="font-size:9px;letter-spacing:0.15em;text-transform:uppercase;color:#C9A87C;margin-top:6px">London</div></div>
+    <div style="font-family:Georgia,serif;font-size:18px;color:#8B7355;font-style:italic">=</div>
+    <div style="background:#FFFFFF;border:1px solid #E5E2DC;padding:18px 26px;text-align:center"><div style="font-family:Georgia,serif;font-size:26px;color:#17251D">12:00</div><div style="font-size:9px;letter-spacing:0.15em;text-transform:uppercase;color:#5A5A5A;margin-top:6px">Nairobi</div></div>
+  </div>
+  <div style="font-size:11px;color:#5A5A5A;font-style:italic;text-align:center;margin-top:18px">The email lands at the top of their inbox — yield and price in the subject line.</div>
+</div>`,
       },
       {
         stepNumber: 4,
         title: "Run the four-touch cadence",
         description:
           "Day 1 cold email · Day 4 follow-up email · Day 9 LinkedIn message on a different channel · Day 14 final email closing the file. Four touches, then the record is marked and kept for future briefs.",
-        imagePrompt:
-          "Wide flat timeline infographic on cream #F5F2ED, four markers on a horizontal sand #C4B49A line labelled Day 1, Day 4, Day 9, Day 14 in deep green #1C2B1E serif with gold #8B6C2A day numerals, two lines of charcoal #5A5A5A text under each. Style: institutional timeline.",
-        imageAltText: "A timeline showing the four touches at days one, four, nine and fourteen.",
+        illustration: `<div style="padding:28px;background:#F8F7F4;border:1px solid #E5E2DC;font-family:'Helvetica Neue',system-ui,sans-serif">
+  <div style="font-size:11px;letter-spacing:0.2em;text-transform:uppercase;color:#8B7355;margin-bottom:22px">THE FOUR-TOUCH CADENCE</div>
+  <div style="position:relative;max-width:560px;margin:0 auto;padding:0 6px">
+    <div style="position:absolute;top:9px;left:6px;right:6px;height:1px;background:#C9A87C"></div>
+    <div style="display:flex;justify-content:space-between;position:relative">
+      <div style="width:24%;text-align:center"><div style="width:18px;height:18px;border-radius:50%;background:#17251D;margin:0 auto"></div><div style="font-family:Georgia,serif;font-size:15px;color:#17251D;margin-top:10px">Day 1</div><div style="font-size:10px;color:#5A5A5A;margin-top:3px">Cold email</div></div>
+      <div style="width:24%;text-align:center"><div style="width:18px;height:18px;border-radius:50%;background:#17251D;margin:0 auto"></div><div style="font-family:Georgia,serif;font-size:15px;color:#17251D;margin-top:10px">Day 4</div><div style="font-size:10px;color:#5A5A5A;margin-top:3px">Follow-up email</div></div>
+      <div style="width:24%;text-align:center"><div style="width:18px;height:18px;border-radius:50%;background:#8B7355;margin:0 auto"></div><div style="font-family:Georgia,serif;font-size:15px;color:#17251D;margin-top:10px">Day 9</div><div style="font-size:10px;color:#5A5A5A;margin-top:3px">LinkedIn message</div></div>
+      <div style="width:24%;text-align:center"><div style="width:18px;height:18px;border-radius:50%;background:#C9A87C;margin:0 auto"></div><div style="font-family:Georgia,serif;font-size:15px;color:#17251D;margin-top:10px">Day 14</div><div style="font-size:10px;color:#5A5A5A;margin-top:3px">File-closing email</div></div>
+    </div>
+  </div>
+  <div style="font-size:11px;color:#5A5A5A;font-style:italic;text-align:center;margin-top:20px">Four touches on two channels — then the file is marked and kept for future briefs.</div>
+</div>`,
       },
       {
         stepNumber: 5,
         title: "Log every touch",
         description:
           "Verifiable output. Every touch is logged with the follow-up count. After four touches without a reply, mark No Response and keep the investor in the system for future briefs — the file is closed, not the relationship.",
-        imagePrompt:
-          "Square screenshot-style image of a contact timeline panel on cream background showing four logged touches with dates and channels, a 'No Response' status chip in charcoal #5A5A5A, gold #8B6C2A follow-up counter. Style: institutional CRM screenshot.",
-        imageAltText: "A contact timeline showing four logged touches and a No Response status.",
+        illustration: `<div style="padding:28px;background:#F8F7F4;border:1px solid #E5E2DC;font-family:'Helvetica Neue',system-ui,sans-serif">
+  <div style="font-size:11px;letter-spacing:0.2em;text-transform:uppercase;color:#8B7355;margin-bottom:16px">CONTACT TIMELINE — EVERY TOUCH LOGGED</div>
+  <div style="background:#FFFFFF;border:1px solid #E5E2DC;padding:8px 22px;max-width:500px;margin:0 auto">
+    <div style="display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid #E5E2DC;font-size:12px;color:#17251D"><span>Day 1 · Email sent</span><span style="font-size:10px;color:#5A5A5A">Follow-up 0</span></div>
+    <div style="display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid #E5E2DC;font-size:12px;color:#17251D"><span>Day 4 · Follow-up sent</span><span style="font-size:10px;color:#5A5A5A">Follow-up 1</span></div>
+    <div style="display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid #E5E2DC;font-size:12px;color:#17251D"><span>Day 9 · LinkedIn message</span><span style="font-size:10px;color:#5A5A5A">Follow-up 2</span></div>
+    <div style="display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid #E5E2DC;font-size:12px;color:#17251D"><span>Day 14 · File-closing email</span><span style="font-size:10px;color:#5A5A5A">Follow-up 3</span></div>
+    <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 0"><span style="font-size:12px;color:#17251D">Status</span><span style="font-size:10px;letter-spacing:0.12em;padding:4px 12px;background:#E5E2DC;color:#5A5A5A">NO RESPONSE — KEPT FOR FUTURE BRIEFS</span></div>
+  </div>
+  <div style="font-size:11px;color:#5A5A5A;font-style:italic;text-align:center;margin-top:16px">The file is closed, not the relationship.</div>
+</div>`,
       },
     ],
     lessons: [
@@ -1345,54 +1734,238 @@ Escalation matters here too: when an outreach-generated investor engages serious
         title: "Open the Master Folder root",
         description:
           "Trigger. Open the root and read it like a map: 00 group structure through 16 templates, plus 99 archive. The numbering is the filing system — learn it once, navigate it forever.",
-        imagePrompt:
-          "Wide flat infographic of a folder tree on cream #F5F2ED, seventeen numbered rows with sand #C4B49A hairlines, deep green #1C2B1E serif folder names with gold #8B6C2A numerals. Style: institutional systems map.",
-        imageAltText: "A folder tree diagram listing seventeen numbered zones.",
+        illustration: `<div style="padding:28px;background:#F8F7F4;border:1px solid #E5E2DC;font-family:'Helvetica Neue',system-ui,sans-serif">
+  <div style="font-size:11px;letter-spacing:0.2em;text-transform:uppercase;color:#8B7355;margin-bottom:16px">THE SEVENTEEN ZONES — PLUS THE ARCHIVE</div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:4px 18px;max-width:560px;margin:0 auto;font-size:11px">
+    <div style="padding:4px 0;color:#17251D"><span style="font-family:Georgia,serif;color:#C9A87C">00</span> GROUP_STRUCTURE</div>
+    <div style="padding:4px 0;color:#17251D"><span style="font-family:Georgia,serif;color:#C9A87C">10</span> RESEARCH_AND_INTELLIGENCE</div>
+    <div style="padding:4px 0;color:#17251D"><span style="font-family:Georgia,serif;color:#C9A87C">01</span> EXECUTIVE_COMMAND</div>
+    <div style="padding:4px 0;color:#17251D"><span style="font-family:Georgia,serif;color:#C9A87C">11</span> BRAND_AND_MARKETING</div>
+    <div style="padding:4px 0;color:#17251D"><span style="font-family:Georgia,serif;color:#C9A87C">02</span> STRATEGY_AND_GROWTH</div>
+    <div style="padding:4px 0;color:#17251D"><span style="font-family:Georgia,serif;color:#C9A87C">12</span> SERVICES_AND_PRODUCTS</div>
+    <div style="padding:4px 0;background:#17251D;color:#F8F7F4"><span style="font-family:Georgia,serif;color:#C9A87C">03</span> DEALS_AND_TRANSACTIONS</div>
+    <div style="padding:4px 0;color:#17251D"><span style="font-family:Georgia,serif;color:#C9A87C">13</span> TALENT_AND_LEADERSHIP</div>
+    <div style="padding:4px 0;color:#17251D"><span style="font-family:Georgia,serif;color:#C9A87C">04</span> CLIENTS_AND_CRM</div>
+    <div style="padding:4px 0;color:#17251D"><span style="font-family:Georgia,serif;color:#C9A87C">14</span> SYSTEMS_AND_TECHNOLOGY</div>
+    <div style="padding:4px 0;color:#17251D"><span style="font-family:Georgia,serif;color:#C9A87C">05</span> PARTNERS_AND_INTERMEDIARIES</div>
+    <div style="padding:4px 0;color:#17251D"><span style="font-family:Georgia,serif;color:#C9A87C">15</span> MURIVEST_ELEARNING</div>
+    <div style="padding:4px 0;color:#17251D"><span style="font-family:Georgia,serif;color:#C9A87C">06</span> PROPERTY_MANAGEMENT_AND_AUM</div>
+    <div style="padding:4px 0;color:#17251D"><span style="font-family:Georgia,serif;color:#C9A87C">16</span> KEY_DOCUMENTS_AND_TEMPLATES</div>
+    <div style="padding:4px 0;color:#17251D"><span style="font-family:Georgia,serif;color:#C9A87C">07</span> LEGAL_AND_COMPLIANCE</div>
+    <div style="padding:4px 0;color:#5A5A5A"><span style="font-family:Georgia,serif;color:#C9A87C">99</span> ARCHIVE — never deleted</div>
+    <div style="padding:4px 0;color:#17251D"><span style="font-family:Georgia,serif;color:#C9A87C">08</span> FINANCE_AND_ACCOUNTING</div>
+    <div style="padding:4px 0;color:#17251D"><span style="font-family:Georgia,serif;color:#C9A87C">09</span> OPERATIONS</div>
+  </div>
+  <div style="font-size:11px;color:#5A5A5A;font-style:italic;text-align:center;margin-top:16px">The numbering is the filing system — learn it once, navigate it forever.</div>
+</div>`,
       },
       {
         stepNumber: 2,
         title: "Navigate to the deals zone",
         description:
           "03_DEALS_AND_TRANSACTIONS is your home territory: the pipeline register, the master mandates index, active negotiations with one folder per deal, closed and lost deals, business cases and the LOI master register.",
-        imagePrompt:
-          "Square screenshot-style image of a file explorer window showing the 03_DEALS_AND_TRANSACTIONS folder expanded, subfolders visible, one mandate folder highlighted in gold #8B6C2A, cream background, deep green #1C2B1E sidebar. Style: annotated systems screenshot.",
-        imageAltText: "A file explorer view of the deals zone with one mandate folder highlighted.",
+        illustration: `<div style="padding:28px;background:#F8F7F4;border:1px solid #E5E2DC;font-family:'Helvetica Neue',system-ui,sans-serif">
+  <div style="font-size:11px;letter-spacing:0.2em;text-transform:uppercase;color:#8B7355;margin-bottom:16px">INSIDE 03_DEALS_AND_TRANSACTIONS</div>
+  <div style="background:#FFFFFF;border:1px solid #E5E2DC;padding:12px 18px;max-width:500px;margin:0 auto;font-size:12px">
+    <div style="font-family:Georgia,serif;color:#17251D;padding:6px 0">03_DEALS_AND_TRANSACTIONS /</div>
+    <div style="color:#5A5A5A;padding:4px 0 4px 22px">Pipeline register</div>
+    <div style="color:#5A5A5A;padding:4px 0 4px 22px">Master mandates index</div>
+    <div style="color:#5A5A5A;padding:4px 0 4px 22px">Active negotiations /</div>
+    <div style="background:#17251D;color:#F8F7F4;margin:4px 0 4px 40px;padding:6px 12px;font-family:Georgia,serif">MANDATE_2026-014_UCHUMI_HOUSE <span style="color:#C9A87C;font-size:10px">← one folder per deal</span></div>
+    <div style="color:#5A5A5A;padding:4px 0 4px 40px">Mandate_2026-011_WESTLANDS_TOWER</div>
+    <div style="color:#5A5A5A;padding:4px 0 4px 22px">Closed and lost deals · Business cases · LOI master register</div>
+  </div>
+  <div style="font-size:11px;color:#5A5A5A;font-style:italic;text-align:center;margin-top:16px">Your home territory — one folder per deal, every deal.</div>
+</div>`,
+        imageUrl: "/training/screens/m7-deals-zone.png",
+        imageAltText: "The deals zone in the file system with one mandate folder highlighted.",
       },
       {
         stepNumber: 3,
         title: "Open the mandate folder skeleton",
         description:
           "Every mandate folder follows the same eleven sections: Executive Summary, Mandate and Authority, Property Information, Financials, Marketing and Materials, Photos and Media, Due Diligence, Buyer Engagement, Offers and Negotiation, Transaction Execution, Post-Closing.",
-        imagePrompt:
-          "Wide flat infographic on cream #F5F2ED, eleven numbered rows separated by sand #C4B49A hairlines with gold #8B6C2A numerals and deep green #1C2B1E serif headings. Style: document architecture card.",
-        imageAltText: "A card listing the eleven sections of a mandate folder.",
+        illustration: `<div style="padding:28px;background:#F8F7F4;border:1px solid #E5E2DC;font-family:'Helvetica Neue',system-ui,sans-serif">
+  <div style="font-size:11px;letter-spacing:0.2em;text-transform:uppercase;color:#8B7355;margin-bottom:16px">THE ELEVEN-SECTION SKELETON — EVERY MANDATE, EVERY TIME</div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:3px 18px;max-width:560px;margin:0 auto;font-size:11px">
+    <div style="padding:5px 0;border-bottom:1px solid #E5E2DC;color:#17251D"><span style="font-family:Georgia,serif;color:#C9A87C">01</span> Executive Summary</div>
+    <div style="padding:5px 0;border-bottom:1px solid #E5E2DC;color:#17251D"><span style="font-family:Georgia,serif;color:#C9A87C">07</span> Due Diligence</div>
+    <div style="padding:5px 0;border-bottom:1px solid #E5E2DC;color:#17251D"><span style="font-family:Georgia,serif;color:#C9A87C">02</span> Mandate and Authority</div>
+    <div style="padding:5px 0;border-bottom:1px solid #E5E2DC;color:#17251D"><span style="font-family:Georgia,serif;color:#C9A87C">08</span> Buyer Engagement</div>
+    <div style="padding:5px 0;border-bottom:1px solid #E5E2DC;color:#17251D"><span style="font-family:Georgia,serif;color:#C9A87C">03</span> Property Information</div>
+    <div style="padding:5px 0;border-bottom:1px solid #E5E2DC;color:#17251D"><span style="font-family:Georgia,serif;color:#C9A87C">09</span> Offers and Negotiation</div>
+    <div style="padding:5px 0;border-bottom:1px solid #E5E2DC;color:#17251D"><span style="font-family:Georgia,serif;color:#C9A87C">04</span> Financials</div>
+    <div style="padding:5px 0;border-bottom:1px solid #E5E2DC;color:#17251D"><span style="font-family:Georgia,serif;color:#C9A87C">10</span> Transaction Execution</div>
+    <div style="padding:5px 0;border-bottom:1px solid #E5E2DC;color:#17251D"><span style="font-family:Georgia,serif;color:#C9A87C">05</span> Marketing and Materials</div>
+    <div style="padding:5px 0;border-bottom:1px solid #E5E2DC;color:#17251D"><span style="font-family:Georgia,serif;color:#C9A87C">11</span> Post-Closing</div>
+    <div style="padding:5px 0;color:#17251D"><span style="font-family:Georgia,serif;color:#C9A87C">06</span> Photos and Media</div>
+    <div style="padding:5px 0;color:#8B7355;font-size:10px">Same structure on every deal — without asking.</div>
+  </div>
+  <div style="font-size:11px;color:#5A5A5A;font-style:italic;text-align:center;margin-top:16px">Marketing assets in 05, photos in 06, enquiry logs in 08 — always.</div>
+</div>`,
       },
       {
         stepNumber: 4,
         title: "File the task evidence",
         description:
           "When you complete a task — publish an article, publish a property — the evidence goes into the correct section of the correct folder the same day. Discipline in filing is discipline in dealmaking.",
-        imagePrompt:
-          "Square photograph of a document being dropped into a deep green #1C2B1E lever-arch file labelled in gold #8B6C2A serif, cream #F5F2ED desk beneath, morning light. Style: operations still life.",
-        imageAltText: "A document being filed into a green lever-arch file with a gold label.",
+        videoUrl: "/training/videos/m7-file-evidence.mp4",
+        videoCaption:
+          "Watch how to file article, property and enquiry evidence in the correct section of the correct folder.",
+        illustration: `<div style="padding:24px;background:#F8F7F4;border:1px solid #E5E2DC;font-family:'Helvetica Neue',system-ui,sans-serif">
+  <div style="font-size:11px;letter-spacing:0.2em;text-transform:uppercase;color:#8B7355;margin-bottom:14px">WHERE THE EVIDENCE GOES — SAME DAY</div>
+  <div style="max-width:520px;margin:0 auto;font-size:12px">
+    <div style="display:flex;justify-content:space-between;background:#FFFFFF;border:1px solid #E5E2DC;padding:10px 14px;margin-bottom:6px"><span style="color:#17251D">Article links</span><span style="color:#8B7355;font-family:Georgia,serif">→ 11_BRAND_AND_MARKETING</span></div>
+    <div style="display:flex;justify-content:space-between;background:#FFFFFF;border:1px solid #E5E2DC;padding:10px 14px;margin-bottom:6px"><span style="color:#17251D">Property files</span><span style="color:#8B7355;font-family:Georgia,serif">→ Mandate sections 05 / 06</span></div>
+    <div style="display:flex;justify-content:space-between;background:#FFFFFF;border:1px solid #E5E2DC;padding:10px 14px"><span style="color:#17251D">Enquiry logs</span><span style="color:#8B7355;font-family:Georgia,serif">→ 04_CLIENTS_AND_CRM</span></div>
+  </div>
+  <div style="font-size:11px;color:#5A5A5A;font-style:italic;text-align:center;margin-top:14px">If it is not filed, it did not happen — and if it did not happen, it does not earn.</div>
+</div>`,
       },
       {
         stepNumber: 5,
         title: "Pull article data from research",
         description:
           "10_RESEARCH_AND_INTELLIGENCE holds the Nairobi Yield Report, market research and competitor intelligence. This is where the data points in your articles come from — never invent a number.",
-        imagePrompt:
-          "Wide photograph of a printed market research report open to a data table on cream #F5F2ED paper, three figures circled in gold #8B6C2A ink, deep green #1C2B1E folder beneath. Style: research desk detail.",
-        imageAltText: "A research report open to a table with three figures circled in gold ink.",
+        illustration: `<div style="padding:28px;background:#F8F7F4;border:1px solid #E5E2DC;font-family:'Helvetica Neue',system-ui,sans-serif">
+  <div style="font-size:11px;letter-spacing:0.2em;text-transform:uppercase;color:#8B7355;margin-bottom:16px">10_RESEARCH_AND_INTELLIGENCE — YOUR DATA SOURCE</div>
+  <div style="background:#FFFFFF;border:1px solid #E5E2DC;padding:20px 26px;max-width:500px;margin:0 auto">
+    <div style="font-family:Georgia,serif;font-size:13px;color:#17251D;margin-bottom:12px">Nairobi Yield Report — Q4 extract</div>
+    <div style="display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-bottom:1px solid #E5E2DC;font-size:12px;color:#17251D"><span>Westlands Grade A office yield</span><span style="border:1.5px solid #C9A87C;border-radius:50%;padding:2px 8px;font-family:Georgia,serif">7.2%</span></div>
+    <div style="display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-bottom:1px solid #E5E2DC;font-size:12px;color:#17251D"><span>Upper Hill prime rent / sq ft</span><span style="border:1.5px solid #C9A87C;border-radius:50%;padding:2px 8px;font-family:Georgia,serif">KES 94</span></div>
+    <div style="display:flex;justify-content:space-between;align-items:center;padding:7px 0;font-size:12px;color:#17251D"><span>CBD vacancy trend</span><span style="border:1.5px solid #C9A87C;border-radius:50%;padding:2px 8px;font-family:Georgia,serif">↓ 1.4 pts</span></div>
+  </div>
+  <div style="font-size:11px;color:#5A5A5A;font-style:italic;text-align:center;margin-top:16px">Every data point in your articles comes from here — never invent a number.</div>
+</div>`,
       },
       {
         stepNumber: 6,
         title: "Submit the weekly report",
         description:
           "Verifiable output. File the structured weekly report in 09_OPERATIONS every Friday by 17:00 — pipeline summary, buyer and seller activity, outreach numbers, KPI status, blockers, next week's priorities, plus the publishing annex.",
-        imagePrompt:
-          "Square screenshot-style image of a document named 'Weekly Report' saved inside a 09_OPERATIONS folder view, timestamp visible, deep green #1C2B1E toolbar, gold #8B6C2A highlight on the file row. Style: systems screenshot.",
-        imageAltText: "A weekly report file saved inside the operations folder.",
+        videoUrl: "/training/videos/m7-weekly-report.mp4",
+        videoCaption:
+          "Watch how to submit the weekly report from inside 09_OPERATIONS.",
+        imageUrl: "/training/screens/m7-weekly-report.png",
+        imageAltText: "The weekly report filed inside the 09_OPERATIONS zone with timestamp.",
+      },
+      {
+        stepNumber: 7,
+        title: "Operations: sign in",
+        description:
+          "Navigate to operations.murivest.com. Enter your company email and password. If two-factor authentication is enabled, complete the code step. You land on the dashboard.",
+        imageUrl: "/training/screens/operations-signin.png",
+        imageAltText: "The operations.murivest.com sign-in page with company email and password fields.",
+      },
+      {
+        stepNumber: 8,
+        title: "Operations: read the dashboard",
+        description:
+          "The dashboard shows your KPIs, recent activity, your current rank progress, and quick actions. The sidebar on the left is your permanent map — sixteen zones mirroring the Master Folder.",
+        illustration: `<div style="padding:28px;background:#F8F7F4;border:1px solid #E5E2DC;font-family:'Helvetica Neue',system-ui,sans-serif">
+  <div style="font-size:11px;letter-spacing:0.2em;text-transform:uppercase;color:#8B7355;margin-bottom:16px">THE DASHBOARD — SIDEBAR IS YOUR MAP</div>
+  <div style="display:flex;gap:12px;max-width:560px;margin:0 auto">
+    <div style="width:170px;background:#17251D;padding:14px 14px">
+      <div style="font-family:Georgia,serif;font-size:11px;letter-spacing:0.16em;color:#C9A87C;margin-bottom:10px">OPERATIONS</div>
+      <div style="font-size:9px;color:#F8F7F4;line-height:2">Dashboard · Deals · Clients · Content · Research · Finance · Operations · Reports</div>
+    </div>
+    <div style="flex:1;display:grid;grid-template-columns:1fr 1fr;gap:8px">
+      <div style="background:#FFFFFF;border:1px solid #E5E2DC;padding:12px"><div style="font-size:8px;letter-spacing:0.12em;text-transform:uppercase;color:#5A5A5A;margin-bottom:5px">THIS WEEK'S KPIs</div><div style="font-family:Georgia,serif;font-size:15px;color:#17251D">On track</div></div>
+      <div style="background:#FFFFFF;border:1px solid #E5E2DC;padding:12px"><div style="font-size:8px;letter-spacing:0.12em;text-transform:uppercase;color:#5A5A5A;margin-bottom:5px">RANK PROGRESS</div><div style="font-family:Georgia,serif;font-size:15px;color:#17251D">Rank 1 → 2</div></div>
+      <div style="background:#FFFFFF;border:1px solid #E5E2DC;padding:12px"><div style="font-size:8px;letter-spacing:0.12em;text-transform:uppercase;color:#5A5A5A;margin-bottom:5px">RECENT ACTIVITY</div><div style="font-family:Georgia,serif;font-size:12px;color:#17251D">Today's log</div></div>
+      <div style="background:#17251D;border:1px solid #17251D;padding:12px"><div style="font-size:8px;letter-spacing:0.12em;text-transform:uppercase;color:#C9A87C;margin-bottom:5px">QUICK ACTIONS</div><div style="font-family:Georgia,serif;font-size:12px;color:#F8F7F4">Log Activity</div></div>
+    </div>
+  </div>
+  <div style="font-size:11px;color:#5A5A5A;font-style:italic;text-align:center;margin-top:16px">Sixteen zones in the sidebar — the same architecture as the Master Folder.</div>
+</div>`,
+        imageUrl: "/training/screens/m7-dashboard.png",
+        imageAltText: "The live Operations dashboard with KPI cards, rank progress and the zone sidebar.",
+      },
+      {
+        stepNumber: 9,
+        title: "Operations: log your daily activity",
+        description:
+          "Click 'Log Activity' from the dashboard or sidebar. Three fields: what you did, which deal or contact it relates to, and how long it took. Submit before end of day.",
+        illustration: `<div style="padding:28px;background:#F8F7F4;border:1px solid #E5E2DC;font-family:'Helvetica Neue',system-ui,sans-serif">
+  <div style="font-size:11px;letter-spacing:0.2em;text-transform:uppercase;color:#8B7355;margin-bottom:16px">LOG ACTIVITY — THREE FIELDS, BEFORE END OF DAY</div>
+  <div style="background:#FFFFFF;border:1px solid #E5E2DC;padding:18px 24px;max-width:460px;margin:0 auto">
+    <div style="margin-bottom:12px"><div style="font-size:9px;letter-spacing:0.14em;text-transform:uppercase;color:#8B7355;margin-bottom:5px">WHAT YOU DID</div><div style="border:1px solid #E5E2DC;padding:8px 10px;font-size:11px;color:#5A5A5A">e.g. Qualified investor call — diaspora buyer</div></div>
+    <div style="margin-bottom:12px"><div style="font-size:9px;letter-spacing:0.14em;text-transform:uppercase;color:#8B7355;margin-bottom:5px">RELATED DEAL OR CONTACT</div><div style="border:1px solid #E5E2DC;padding:8px 10px;font-size:11px;color:#5A5A5A">CRM record or deal reference</div></div>
+    <div style="margin-bottom:14px"><div style="font-size:9px;letter-spacing:0.14em;text-transform:uppercase;color:#8B7355;margin-bottom:5px">TIME TAKEN</div><div style="border:1px solid #E5E2DC;padding:8px 10px;font-size:11px;color:#5A5A5A">e.g. 45 minutes</div></div>
+    <div style="display:inline-block;font-size:10px;letter-spacing:0.14em;text-transform:uppercase;padding:8px 18px;background:#17251D;color:#C9A87C">Submit</div>
+  </div>
+  <div style="font-size:11px;color:#5A5A5A;font-style:italic;text-align:center;margin-top:16px">Submitted before end of day — untracked activity does not exist.</div>
+</div>`,
+      },
+      {
+        stepNumber: 10,
+        title: "Operations: open the deal pipeline",
+        description:
+          "Sidebar → Deals → Active Negotiations. Every open mandate sits here with its stage, owner, and next action. Click a deal to open the eleven-section mandate folder.",
+        imageUrl: "/training/screens/operations-deals.png",
+        imageAltText: "The Operations deal pipeline view: every open mandate with stage, owner and next action.",
+      },
+      {
+        stepNumber: 11,
+        title: "Operations: access seller and investor records",
+        description:
+          "Sidebar → Clients → Sellers or Clients → Investors. Search by name or property. Every record shows the full profile, KYC status, relationship strength, and last contact.",
+        illustration: `<div style="padding:28px;background:#F8F7F4;border:1px solid #E5E2DC;font-family:'Helvetica Neue',system-ui,sans-serif">
+  <div style="font-size:11px;letter-spacing:0.2em;text-transform:uppercase;color:#8B7355;margin-bottom:16px">CLIENTS — TWO RECORD TYPES</div>
+  <div style="display:flex;gap:12px;max-width:560px;margin:0 auto">
+    <div style="flex:1;background:#FFFFFF;border:1px solid #E5E2DC;padding:16px 18px">
+      <div style="font-size:9px;letter-spacing:0.16em;text-transform:uppercase;color:#8B7355;margin-bottom:8px">SELLER RECORD</div>
+      <div style="font-size:11px;color:#17251D;line-height:1.9">Contact &amp; property details<br/>Motivation · exclusivity<br/>Asking price or POA<br/>Next follow-up date</div>
+    </div>
+    <div style="flex:1;background:#FFFFFF;border:1px solid #E5E2DC;padding:16px 18px">
+      <div style="font-size:9px;letter-spacing:0.16em;text-transform:uppercase;color:#8B7355;margin-bottom:8px">INVESTOR RECORD</div>
+      <div style="font-size:11px;color:#17251D;line-height:1.9">Full profile &amp; budget<br/>KYC status<br/>Relationship strength (Hot/Warm/Cold)<br/>Last contact</div>
+    </div>
+  </div>
+  <div style="font-size:11px;color:#5A5A5A;font-style:italic;text-align:center;margin-top:16px">Sidebar → Clients → Sellers or Investors — search by name or property.</div>
+</div>`,
+      },
+      {
+        stepNumber: 12,
+        title: "Operations: upload a property",
+        description:
+          "Sidebar → Deals → Properties → New. Complete every onboarding checklist field, upload the minimum five photos, assign yourself as advisor, save.",
+        videoUrl: "/training/videos/operations-property-upload.mp4",
+        videoCaption:
+          "Watch a full property upload inside Operations: checklist fields, media, advisor assignment.",
+      },
+      {
+        stepNumber: 13,
+        title: "Operations: publish an article",
+        description:
+          "Sidebar → Content → Articles → New. Paste the draft, set the SEO title, choose the category, set yourself as author, add the hero image, publish.",
+        videoUrl: "/training/videos/operations-article-publish.mp4",
+        videoCaption:
+          "Watch a full article publish inside Operations: draft, SEO fields, category, author, hero image.",
+      },
+      {
+        stepNumber: 14,
+        title: "Operations: view your commission allocation",
+        description:
+          "Sidebar → Finance → My Allocations. Every deal you have contributed to shows your share of the commission allocation record and its verification status.",
+        illustration: `<div style="padding:28px;background:#F8F7F4;border:1px solid #E5E2DC;font-family:'Helvetica Neue',system-ui,sans-serif">
+  <div style="font-size:11px;letter-spacing:0.2em;text-transform:uppercase;color:#8B7355;margin-bottom:16px">FINANCE → MY ALLOCATIONS</div>
+  <div style="background:#FFFFFF;border:1px solid #E5E2DC;max-width:520px;margin:0 auto">
+    <div style="display:flex;background:#17251D;color:#C9A87C;font-size:9px;letter-spacing:0.12em;text-transform:uppercase;padding:8px 14px"><span style="flex:1.2">Deal</span><span style="flex:1">Contribution role</span><span style="flex:0.6">Share</span><span style="flex:0.8">Status</span></div>
+    <div style="display:flex;padding:10px 14px;border-bottom:1px solid #E5E2DC;font-size:11px;color:#17251D"><span style="flex:1.2">Uchumi House — KES 450M</span><span style="flex:1;color:#5A5A5A">Origination</span><span style="flex:0.6;font-family:Georgia,serif">Approved %</span><span style="flex:0.8"><span style="font-size:9px;padding:3px 8px;background:#17251D;color:#F8F7F4">VERIFIED</span></span></div>
+    <div style="display:flex;padding:10px 14px;font-size:11px;color:#17251D"><span style="flex:1.2">Westlands Tower — lease</span><span style="flex:1;color:#5A5A5A">Investor acquisition</span><span style="flex:0.6;font-family:Georgia,serif">Pending %</span><span style="flex:0.8"><span style="font-size:9px;padding:3px 8px;background:#E5E2DC;color:#5A5A5A">AWAITING</span></span></div>
+  </div>
+  <div style="font-size:11px;color:#5A5A5A;font-style:italic;text-align:center;margin-top:16px">Your contribution, your share, its verification status — visible to you at all times.</div>
+</div>`,
+      },
+      {
+        stepNumber: 15,
+        title: "Operations: submit the weekly report",
+        description:
+          "Sidebar → Operations → Reports → New Weekly Report. The form has seven sections plus the publishing annex. Submit by Friday 17:00. You will see a confirmation and the report appears in the archive.",
+        videoUrl: "/training/videos/operations-weekly-report.mp4",
+        videoCaption:
+          "Watch how to submit the weekly report inside the Operations platform.",
       },
     ],
     lessons: [
@@ -1435,6 +2008,23 @@ When you publish a property or an article, the supporting files belong in these 
 File evidence the same day: article links to the 11 brand and content library, property files to the correct mandate sections, enquiry logs to the leads database. If it is not filed, it did not happen — and if it did not happen, it does not earn.`,
         resources: [DOCS.weeklyReport, DOCS.kpiScorecard],
       },
+      {
+        id: "M7-4",
+        title: "The Operations platform: complete navigation flow",
+        duration: "15 min",
+        content: `The Operations platform at operations.murivest.com is the live twin of the Master Folder. Everything filed in the folder also lives in the platform, and everything filed in the platform is what the firm runs on — pipeline, clients, content, finance and reporting. You learned the folder architecture in the first half of this module; now you learn its living interface, zone by zone.
+
+**Sign in and orient.** Navigate to operations.murivest.com and sign in with your company email and password. If two-factor authentication is enabled, complete the code step. You land on the dashboard: your KPIs, recent activity, your current rank progress and quick actions. The sidebar on the left is your permanent map — the same zone architecture as the Master Folder, so the mental model you built for the folder transfers one-to-one.
+
+**The daily rhythm.** Log your activity before end of day from the dashboard or sidebar — three fields: what you did, the deal or contact it relates to, and how long it took. Open the deal pipeline under Sidebar → Deals → Active Negotiations to see every open mandate with its stage, owner and next action. Seller and investor records live under Sidebar → Clients, with the full profile, KYC status, relationship strength and last contact on every record.
+
+**Task execution.** Upload properties under Sidebar → Deals → Properties → New: every onboarding checklist field, the minimum five photos, yourself assigned as advisor. Publish articles under Sidebar → Content → Articles → New: paste the draft, set the SEO title, choose the category, set yourself as author, add the hero image and publish.
+
+**Money and reporting.** Your commission allocations live under Sidebar → Finance → My Allocations — every deal you contributed to, your share of the allocation record and its verification status. Submit the weekly report under Sidebar → Operations → Reports → New Weekly Report before Friday 17:00; the form carries the seven sections plus the publishing annex, you receive a confirmation, and the report appears in the archive.
+
+The standard is the same as the folder: if it is not in the platform, it did not happen. File the same day, in the right zone, every time — and when you watch the walkthrough videos, follow along in your own account.`,
+        resources: [DOCS.masterFolderMap, DOCS.weeklyReport],
+      },
     ],
     keyTerms: [
       { term: "Master Folder", definition: "The firm's seventeen-zone file architecture holding every deal, mandate, client record and report." },
@@ -1455,6 +2045,42 @@ File evidence the same day: article links to the 11 brand and content library, p
       { id: "M7-Q8", question: "What must the weekly report include beyond the seven sections?", options: ["The publishing annex with links and screenshots", "A personal diary", "The firm's P&L", "Photos of every property"], correctIndex: 0, explanation: "The publishing annex lists articles with platform links, properties with PRT references, and reach screenshots." },
       { id: "M7-Q9", question: "By what time is the weekly report submitted?", options: ["Thursday 17:00", "Friday 17:00", "Monday 09:00", "End of month"], correctIndex: 1, explanation: "Every Friday by 17:00." },
       { id: "M7-Q10", question: "What is the golden rule of filing?", options: ["Keep everything on the desktop", "If a file exists it exists in the right section of the right folder", "Email everything to the Principal", "Store files locally for speed"], correctIndex: 1, explanation: "The right file, in the right section, in the right folder — every time." },
+      {
+        id: "M7-Q11",
+        question: "Where in operations.murivest.com do you submit your weekly report?",
+        options: [
+          "Dashboard → Quick Action → New Report",
+          "Sidebar → Operations → Reports → New Weekly Report",
+          "Sidebar → Finance → Allocations",
+          "Sidebar → Clients → My Reports"
+        ],
+        correctIndex: 1,
+        explanation: "Weekly reports live in the Operations zone — Sidebar → Operations → Reports → New Weekly Report — submitted every Friday by 17:00."
+      },
+      {
+        id: "M7-Q12",
+        question: "Where would you check the status of your commission allocation on a closed deal?",
+        options: [
+          "Sidebar → Content → Articles",
+          "Sidebar → Deals → Closed",
+          "Sidebar → Finance → My Allocations",
+          "Sidebar → Research → Reports"
+        ],
+        correctIndex: 2,
+        explanation: "The My Allocations view lists every deal you contributed to, your share of the allocation record, and its verification status."
+      },
+      {
+        id: "M7-Q13",
+        question: "The Operations platform is best described as:",
+        options: [
+          "A separate system that duplicates the Master Folder",
+          "The live twin of the Master Folder — everything filed in the folder also lives in the platform, and everything filed in the platform is what the firm runs on",
+          "A messaging app for the team",
+          "A public-facing property website"
+        ],
+        correctIndex: 1,
+        explanation: "The Operations platform and the Master Folder are the same architecture — one is the file system, the other is the live UI that runs on top of it."
+      },
     ],
     resources: [DOCS.masterFolderMap, DOCS.weeklyReport],
     completionBadge: "🗂️ Systems Navigator",
@@ -1489,54 +2115,96 @@ File evidence the same day: article links to the 11 brand and content library, p
         title: "Receive the enquiry",
         description:
           "Trigger. An enquiry arrives from your publishing, outreach or a referral. Log it in the CRM with source and advisor code — this is origination, and it is tagged to you permanently.",
-        imagePrompt:
-          "Square screenshot-style image of a CRM lead entry on cream background with source dropdown set to 'Website', advisor code in gold #8B6C2A, lead name and enquiry notes visible, deep green #1C2B1E header. Style: institutional CRM screenshot.",
-        imageAltText: "A CRM lead entry showing source, advisor code and enquiry notes.",
+        illustration: `<div style="padding:28px;background:#F8F7F4;border:1px solid #E5E2DC;font-family:'Helvetica Neue',system-ui,sans-serif">
+  <div style="font-size:11px;letter-spacing:0.2em;text-transform:uppercase;color:#8B7355;margin-bottom:16px">CRM LEAD ENTRY — ORIGINATION</div>
+  <div style="background:#FFFFFF;border:1px solid #E5E2DC;padding:18px 24px;max-width:460px;margin:0 auto">
+    <div style="display:flex;gap:12px;margin-bottom:12px"><div style="flex:1"><div style="font-size:9px;letter-spacing:0.14em;text-transform:uppercase;color:#8B7355;margin-bottom:5px">SOURCE</div><div style="border:1px solid #C9A87C;background:#FBF7EE;padding:8px 10px;font-size:11px;color:#17251D">Website — your article</div></div><div style="flex:1"><div style="font-size:9px;letter-spacing:0.14em;text-transform:uppercase;color:#8B7355;margin-bottom:5px">ADVISOR CODE</div><div style="border:1px solid #C9A87C;background:#FBF7EE;padding:8px 10px;font-size:11px;color:#17251D">MV-[YOUR CODE]</div></div></div>
+    <div style="margin-bottom:12px"><div style="font-size:9px;letter-spacing:0.14em;text-transform:uppercase;color:#8B7355;margin-bottom:5px">LEAD NAME &amp; ENQUIRY NOTES</div><div style="border:1px solid #E5E2DC;padding:8px 10px;font-size:11px;color:#5A5A5A">Logged the same day — permanently tagged to you</div></div>
+    <div style="display:inline-block;font-size:10px;letter-spacing:0.14em;text-transform:uppercase;padding:8px 18px;background:#17251D;color:#C9A87C">Save lead</div>
+  </div>
+  <div style="font-size:11px;color:#5A5A5A;font-style:italic;text-align:center;margin-top:16px">Source + advisor code = origination, tagged to you permanently.</div>
+</div>`,
       },
       {
         stepNumber: 2,
         title: "Qualify against the six areas",
         description:
           "Financial capacity, decision authority, asset preference, timeline, KYC readiness, previous experience. Note the red flag for each — vague budgets, unnamed decision-makers, 'anything' preferences, no urgency, resistance to verification, unrealistic expectations.",
-        imagePrompt:
-          "Wide flat infographic on cream #F5F2ED, six rows with gold #8B6C2A numerals and deep green #1C2B1E serif area names, a charcoal #5A5A5A red-flag note under each, sand #C4B49A hairlines between rows. Style: scorecard spread.",
-        imageAltText: "A scorecard listing six qualification areas with red flags.",
+        illustration: `<div style="padding:28px;background:#F8F7F4;border:1px solid #E5E2DC;font-family:'Helvetica Neue',system-ui,sans-serif">
+  <div style="font-size:11px;letter-spacing:0.2em;text-transform:uppercase;color:#8B7355;margin-bottom:16px">SIX QUALIFICATION AREAS — AND THEIR RED FLAGS</div>
+  <div style="max-width:540px;margin:0 auto">
+    <div style="background:#FFFFFF;border:1px solid #E5E2DC;padding:10px 16px;margin-bottom:6px"><span style="font-family:Georgia,serif;font-size:13px;color:#C9A87C">01</span> <span style="font-size:12px;color:#17251D"><b>Financial capacity</b></span><div style="font-size:10px;color:#5A5A5A;margin-top:3px">Red flag — vague budgets</div></div>
+    <div style="background:#FFFFFF;border:1px solid #E5E2DC;padding:10px 16px;margin-bottom:6px"><span style="font-family:Georgia,serif;font-size:13px;color:#C9A87C">02</span> <span style="font-size:12px;color:#17251D"><b>Decision authority</b></span><div style="font-size:10px;color:#5A5A5A;margin-top:3px">Red flag — unnamed decision-makers</div></div>
+    <div style="background:#FFFFFF;border:1px solid #E5E2DC;padding:10px 16px;margin-bottom:6px"><span style="font-family:Georgia,serif;font-size:13px;color:#C9A87C">03</span> <span style="font-size:12px;color:#17251D"><b>Asset preference</b></span><div style="font-size:10px;color:#5A5A5A;margin-top:3px">Red flag — wants "anything"</div></div>
+    <div style="background:#FFFFFF;border:1px solid #E5E2DC;padding:10px 16px;margin-bottom:6px"><span style="font-family:Georgia,serif;font-size:13px;color:#C9A87C">04</span> <span style="font-size:12px;color:#17251D"><b>Timeline</b></span><div style="font-size:10px;color:#5A5A5A;margin-top:3px">Red flag — no urgency</div></div>
+    <div style="background:#FFFFFF;border:1px solid #E5E2DC;padding:10px 16px;margin-bottom:6px"><span style="font-family:Georgia,serif;font-size:13px;color:#C9A87C">05</span> <span style="font-size:12px;color:#17251D"><b>KYC readiness</b></span><div style="font-size:10px;color:#5A5A5A;margin-top:3px">Red flag — resistance to verification</div></div>
+    <div style="background:#FFFFFF;border:1px solid #E5E2DC;padding:10px 16px"><span style="font-family:Georgia,serif;font-size:13px;color:#C9A87C">06</span> <span style="font-size:12px;color:#17251D"><b>Previous experience</b></span><div style="font-size:10px;color:#5A5A5A;margin-top:3px">Red flag — unrealistic expectations</div></div>
+  </div>
+  <div style="font-size:11px;color:#5A5A5A;font-style:italic;text-align:center;margin-top:16px">A red flag in an area is a fail in that area — score honestly.</div>
+</div>`,
       },
       {
         stepNumber: 3,
         title: "Score and prioritise",
         description:
           "Six of six areas passed is Priority 1 — Hot. Three or four is Warm. Under three is Cold: keep the record, do not prioritise. Work the Hot file first.",
-        imagePrompt:
-          "Square flat infographic on cream #F5F2ED, three horizontal bands labelled Hot, Warm, Cold in deep green #1C2B1E serif with gold #8B6C2A score ranges, one band highlighted. Style: prioritisation card.",
-        imageAltText: "A three-band card scoring buyers Hot, Warm and Cold.",
+        illustration: `<div style="padding:28px;background:#F8F7F4;border:1px solid #E5E2DC;font-family:'Helvetica Neue',system-ui,sans-serif">
+  <div style="font-size:11px;letter-spacing:0.2em;text-transform:uppercase;color:#8B7355;margin-bottom:16px">HOT / WARM / COLD</div>
+  <div style="max-width:480px;margin:0 auto">
+    <div style="background:#17251D;padding:16px 20px;display:flex;justify-content:space-between;align-items:center;margin-bottom:6px"><span style="font-family:Georgia,serif;font-size:16px;color:#F8F7F4">Hot — Priority 1</span><span style="font-size:11px;color:#C9A87C">6 of 6 areas passed</span></div>
+    <div style="background:#FFFFFF;border:1px solid #E5E2DC;padding:16px 20px;display:flex;justify-content:space-between;align-items:center;margin-bottom:6px"><span style="font-family:Georgia,serif;font-size:16px;color:#17251D">Warm</span><span style="font-size:11px;color:#5A5A5A">3–4 areas passed</span></div>
+    <div style="background:#FFFFFF;border:1px solid #E5E2DC;padding:16px 20px;display:flex;justify-content:space-between;align-items:center"><span style="font-family:Georgia,serif;font-size:16px;color:#5A5A5A">Cold</span><span style="font-size:11px;color:#5A5A5A">Under 3 — keep the record, do not prioritise</span></div>
+  </div>
+  <div style="font-size:11px;color:#5A5A5A;font-style:italic;text-align:center;margin-top:16px">Work the Hot file first — always.</div>
+</div>`,
       },
       {
         stepNumber: 4,
         title: "Confirm interest and issue the LOI",
         description:
           "When a qualified buyer confirms interest, the next step is a letter of intent: a non-binding document stating proposed price, key conditions and an exclusivity period for due diligence. LOIs run 14 to 21 days; expired ones are marked and the pipeline moves on.",
-        imagePrompt:
-          "Square editorial photograph of a letter of intent document on cream #F5F2ED paper, header legible, a calendar page showing a two-week window beside it, gold #8B6C2A pen at the signature block. Style: transaction document photography.",
-        imageAltText: "A letter of intent beside a calendar showing a two-week exclusivity window.",
+        illustration: `<div style="padding:28px;background:#F8F7F4;border:1px solid #E5E2DC;font-family:'Helvetica Neue',system-ui,sans-serif">
+  <div style="font-size:11px;letter-spacing:0.2em;text-transform:uppercase;color:#8B7355;margin-bottom:16px">LETTER OF INTENT — NON-BINDING, 14–21 DAYS</div>
+  <div style="background:#FFFFFF;border:1px solid #E5E2DC;padding:22px 28px;max-width:480px;margin:0 auto">
+    <div style="font-family:Georgia,serif;font-size:14px;letter-spacing:0.1em;color:#17251D;margin-bottom:4px">LETTER OF INTENT</div>
+    <div style="width:44px;height:2px;background:#C9A87C;margin-bottom:14px"></div>
+    <div style="font-size:12px;color:#17251D;line-height:2">Proposed price: <span style="color:#5A5A5A">stated in KES</span><br/>Key conditions: <span style="color:#5A5A5A">due diligence · financing · title</span><br/>Exclusivity period: <span style="color:#8B7355;font-family:Georgia,serif">14–21 days</span></div>
+    <div style="display:inline-block;margin-top:14px;font-size:9px;letter-spacing:0.14em;text-transform:uppercase;padding:5px 12px;background:#E5E2DC;color:#5A5A5A">Non-binding · tracked in the LOI register</div>
+  </div>
+  <div style="font-size:11px;color:#5A5A5A;font-style:italic;text-align:center;margin-top:16px">Expired LOIs are marked and the pipeline moves on.</div>
+</div>`,
       },
       {
         stepNumber: 5,
         title: "Handle the objections",
         description:
           "'The price is too high' means they want justification — answer with comparable transactions and alternative structures. 'We need more time for due diligence' — facilitate access to the specific documentation. 'We are looking at another property' — note competing interest truthfully and request a meeting.",
-        imagePrompt:
-          "Wide flat infographic on cream #F5F2ED, three speech bubbles in sand #C4B49A with charcoal #5A5A5A objections, each answered beneath in deep green #1C2B1E serif, gold #8B6C2A key phrases. Style: negotiation reference card.",
-        imageAltText: "Three objections each paired with the institutional response.",
+        illustration: `<div style="padding:28px;background:#F8F7F4;border:1px solid #E5E2DC;font-family:'Helvetica Neue',system-ui,sans-serif">
+  <div style="font-size:11px;letter-spacing:0.2em;text-transform:uppercase;color:#8B7355;margin-bottom:16px">THREE STANDARD OBJECTIONS</div>
+  <div style="max-width:560px;margin:0 auto">
+    <div style="background:#FFFFFF;border:1px solid #E5E2DC;padding:12px 18px;margin-bottom:8px"><div style="font-family:Georgia,serif;font-size:13px;color:#5A5A5A;font-style:italic">"The price is too high."</div><div style="font-size:11px;color:#17251D;margin-top:5px"><span style="color:#C9A87C">→</span> Comparables and alternative structures — they want justification.</div></div>
+    <div style="background:#FFFFFF;border:1px solid #E5E2DC;padding:12px 18px;margin-bottom:8px"><div style="font-family:Georgia,serif;font-size:13px;color:#5A5A5A;font-style:italic">"We need more time for due diligence."</div><div style="font-size:11px;color:#17251D;margin-top:5px"><span style="color:#C9A87C">→</span> Facilitate access to the specific documentation they name.</div></div>
+    <div style="background:#FFFFFF;border:1px solid #E5E2DC;padding:12px 18px"><div style="font-family:Georgia,serif;font-size:13px;color:#5A5A5A;font-style:italic">"We are looking at another property."</div><div style="font-size:11px;color:#17251D;margin-top:5px"><span style="color:#C9A87C">→</span> Note competing interest truthfully — request a meeting.</div></div>
+  </div>
+  <div style="font-size:11px;color:#5A5A5A;font-style:italic;text-align:center;margin-top:16px">Let the other party talk more than you — and never concede without a trade.</div>
+</div>`,
       },
       {
         stepNumber: 6,
         title: "Escalate the conversion and close",
         description:
           "Verifiable output. When the deal escalates, the junior or senior analyst leading the deal takes up the conversion, negotiation and close. Your origination stays protected in the allocation record; the close itself is verified and attributed by management.",
-        imagePrompt:
-          "Square flat infographic on cream #F5F2ED, a three-stage arrow — Origination to Conversion to Closing — with a gold #8B6C2A origination chip at the first stage and a deep green #1C2B1E note that credit follows the allocation record. Style: process handoff card.",
-        imageAltText: "A handoff diagram from origination through conversion to closing.",
+        illustration: `<div style="padding:28px;background:#F8F7F4;border:1px solid #E5E2DC;font-family:'Helvetica Neue',system-ui,sans-serif">
+  <div style="font-size:11px;letter-spacing:0.2em;text-transform:uppercase;color:#8B7355;margin-bottom:18px">ORIGINATION → CONVERSION → CLOSING</div>
+  <div style="display:flex;align-items:center;gap:10px;max-width:540px;margin:0 auto">
+    <div style="flex:1;background:#17251D;padding:16px 12px;text-align:center"><div style="font-family:Georgia,serif;font-size:14px;color:#F8F7F4">Origination</div><div style="font-size:9px;color:#C9A87C;margin-top:5px">YOUR LEAD — YOURS PERMANENTLY</div></div>
+    <div style="color:#8B7355;font-size:18px">→</div>
+    <div style="flex:1;background:#FFFFFF;border:1px solid #E5E2DC;padding:16px 12px;text-align:center"><div style="font-family:Georgia,serif;font-size:14px;color:#17251D">Conversion</div><div style="font-size:9px;color:#5A5A5A;margin-top:5px">SENIOR RANK LEADING THE DEAL</div></div>
+    <div style="color:#8B7355;font-size:18px">→</div>
+    <div style="flex:1;background:#FFFFFF;border:1px solid #E5E2DC;padding:16px 12px;text-align:center"><div style="font-family:Georgia,serif;font-size:14px;color:#17251D">Closing</div><div style="font-size:9px;color:#5A5A5A;margin-top:5px">VERIFIED &amp; ATTRIBUTED BY MANAGEMENT</div></div>
+  </div>
+  <div style="font-size:11px;color:#5A5A5A;font-style:italic;text-align:center;margin-top:18px">The allocation record — not memory — is what pays you.</div>
+</div>`,
       },
     ],
     lessons: [
@@ -1632,54 +2300,102 @@ Work the deal honestly: qualify hard, log everything, hand off cleanly. The allo
         title: "Identify the institutional buyer",
         description:
           "Trigger. Family offices, private equity funds and sovereign wealth vehicles transact differently. Confirm who you are dealing with before choosing the process — the formality of everything that follows depends on it.",
-        imagePrompt:
-          "Square flat infographic on cream #F5F2ED, three columns separated by sand #C4B49A hairlines headed in deep green #1C2B1E serif with gold #8B6C2A eyebrows: Family Office, Private Equity Fund, Sovereign Vehicle — each with two lines of charcoal #5A5A5A text. Style: institutional annual report.",
-        imageAltText: "Three columns naming the institutional investor types.",
+        illustration: `<div style="padding:28px;background:#F8F7F4;border:1px solid #E5E2DC;font-family:'Helvetica Neue',system-ui,sans-serif">
+  <div style="font-size:11px;letter-spacing:0.2em;text-transform:uppercase;color:#8B7355;margin-bottom:18px">THE INSTITUTIONAL COUNTERPARTIES</div>
+  <div style="display:flex;gap:12px;max-width:560px;margin:0 auto">
+    <div style="flex:1;background:#FFFFFF;border:1px solid #E5E2DC;border-top:3px solid #C9A87C;padding:16px 14px"><div style="font-size:9px;letter-spacing:0.16em;text-transform:uppercase;color:#8B7355;margin-bottom:8px">TYPE 01</div><div style="font-family:Georgia,serif;font-size:15px;color:#17251D;margin-bottom:8px">Family Office</div><div style="font-size:10px;color:#5A5A5A;line-height:1.6">CIO or investment committee · multi-generational horizon</div></div>
+    <div style="flex:1;background:#FFFFFF;border:1px solid #E5E2DC;border-top:3px solid #C9A87C;padding:16px 14px"><div style="font-size:9px;letter-spacing:0.16em;text-transform:uppercase;color:#8B7355;margin-bottom:8px">TYPE 02</div><div style="font-family:Georgia,serif;font-size:15px;color:#17251D;margin-bottom:8px">Private Equity Fund</div><div style="font-size:10px;color:#5A5A5A;line-height:1.6">Committee processes · documented theses · portfolio logic</div></div>
+    <div style="flex:1;background:#FFFFFF;border:1px solid #E5E2DC;border-top:3px solid #C9A87C;padding:16px 14px"><div style="font-size:9px;letter-spacing:0.16em;text-transform:uppercase;color:#8B7355;margin-bottom:8px">TYPE 03</div><div style="font-family:Georgia,serif;font-size:15px;color:#17251D;margin-bottom:8px">Sovereign Vehicle</div><div style="font-size:10px;color:#5A5A5A;line-height:1.6">Formal mandates · regulatory review · long cycles</div></div>
+  </div>
+  <div style="font-size:11px;color:#5A5A5A;font-style:italic;text-align:center;margin-top:18px">Confirm who you are dealing with — the formality of everything that follows depends on it.</div>
+</div>`,
       },
       {
         stepNumber: 2,
         title: "Send the executive summary",
         description:
           "First contact is a one-page executive summary — formal, data-led, no attachments to the argument. Not a WhatsApp message, not a floor plan, not a casual email.",
-        imagePrompt:
-          "Square photograph of a single-page executive summary on cream #F5F2ED letterhead, serif headings, one gold #8B6C2A rule under the title, deep green #1C2B1E folder beneath. Style: private bank document photography.",
-        imageAltText: "A one-page executive summary on cream letterhead.",
+        illustration: `<div style="padding:28px;background:#F8F7F4;border:1px solid #E5E2DC;font-family:'Helvetica Neue',system-ui,sans-serif">
+  <div style="font-size:11px;letter-spacing:0.2em;text-transform:uppercase;color:#8B7355;margin-bottom:16px">FIRST CONTACT — THE ONE-PAGER</div>
+  <div style="background:#FFFFFF;border:1px solid #E5E2DC;padding:24px 30px;max-width:460px;margin:0 auto">
+    <div style="font-family:Georgia,serif;font-size:15px;color:#17251D">Executive Summary</div>
+    <div style="width:44px;height:2px;background:#C9A87C;margin:10px 0 14px 0"></div>
+    <div style="display:flex;justify-content:space-between;font-size:11px;color:#17251D;padding:6px 0;border-bottom:1px solid #E5E2DC"><span>Asset &amp; grade</span><span style="color:#5A5A5A">Grade A, Nairobi CBD</span></div>
+    <div style="display:flex;justify-content:space-between;font-size:11px;color:#17251D;padding:6px 0;border-bottom:1px solid #E5E2DC"><span>Gross yield</span><span style="color:#8B7355;font-family:Georgia,serif">10%</span></div>
+    <div style="display:flex;justify-content:space-between;font-size:11px;color:#17251D;padding:6px 0;border-bottom:1px solid #E5E2DC"><span>Cap rate</span><span style="color:#8B7355;font-family:Georgia,serif">7%</span></div>
+    <div style="display:flex;justify-content:space-between;font-size:11px;color:#17251D;padding:6px 0"><span>Offered at</span><span style="color:#5A5A5A">KES 450M · off-market</span></div>
+  </div>
+  <div style="font-size:11px;color:#5A5A5A;font-style:italic;text-align:center;margin-top:16px">Formal, data-led, one page — not a WhatsApp message or a floor plan.</div>
+</div>`,
       },
       {
         stepNumber: 3,
         title: "Issue the NDA before sensitive financials",
         description:
           "Before any sensitive financials move, the NDA is issued and signed. Institutional counterparties expect it — the firm's confidentiality standard is part of what they are buying.",
-        imagePrompt:
-          "Square editorial photograph of an NDA document with a signature line being completed in black ink on cream #F5F2ED paper, deep green #1C2B1E desk, gold #8B6C2A pen barrel in frame. Style: legal document photography, no faces.",
-        imageAltText: "A non-disclosure agreement being signed on cream paper.",
+        illustration: `<div style="padding:28px;background:#F8F7F4;border:1px solid #E5E2DC;font-family:'Helvetica Neue',system-ui,sans-serif">
+  <div style="font-size:11px;letter-spacing:0.2em;text-transform:uppercase;color:#8B7355;margin-bottom:18px">THE SEQUENCE — NDA BEFORE FINANCIALS</div>
+  <div style="display:flex;align-items:center;gap:10px;max-width:540px;margin:0 auto">
+    <div style="flex:1;background:#FFFFFF;border:1px solid #E5E2DC;padding:14px 10px;text-align:center"><div style="font-family:Georgia,serif;font-size:13px;color:#17251D">Executive summary</div><div style="font-size:9px;color:#5A5A5A;margin-top:4px">First contact</div></div>
+    <div style="color:#8B7355;font-size:16px">→</div>
+    <div style="flex:1;background:#17251D;padding:14px 10px;text-align:center"><div style="font-family:Georgia,serif;font-size:13px;color:#F8F7F4">NDA signed</div><div style="font-size:9px;color:#C9A87C;margin-top:4px">Before financials</div></div>
+    <div style="color:#8B7355;font-size:16px">→</div>
+    <div style="flex:1;background:#FFFFFF;border:1px solid #E5E2DC;padding:14px 10px;text-align:center"><div style="font-family:Georgia,serif;font-size:13px;color:#17251D">Sensitive financials</div><div style="font-size:9px;color:#5A5A5A;margin-top:4px">Unlocked</div></div>
+  </div>
+  <div style="font-size:11px;color:#5A5A5A;font-style:italic;text-align:center;margin-top:18px">The confidentiality standard is part of what the counterparty is buying.</div>
+</div>`,
       },
       {
         stepNumber: 4,
         title: "Prepare the investment memorandum",
         description:
           "After interest is confirmed, prepare the 8–15 page investment memorandum with the market research report alongside it. Take the template from 16_KEY_DOCUMENTS_AND_TEMPLATES, input the deal data, and submit it for Principal review.",
-        imagePrompt:
-          "Wide photograph of a bound investment memorandum open on a cream #F5F2ED desk, serif body text and one chart visible but not legible, gold #8B6C2A bookmark ribbon, deep green #1C2B1E cover in frame. Style: institutional report photography.",
-        imageAltText: "A bound investment memorandum open on a desk with a gold bookmark.",
+        illustration: `<div style="padding:28px;background:#F8F7F4;border:1px solid #E5E2DC;font-family:'Helvetica Neue',system-ui,sans-serif">
+  <div style="font-size:11px;letter-spacing:0.2em;text-transform:uppercase;color:#8B7355;margin-bottom:16px">THE INVESTMENT MEMORANDUM — 8–15 PAGES</div>
+  <div style="display:flex;gap:10px;align-items:center;max-width:560px;margin:0 auto">
+    <div style="flex:1.3;background:#FFFFFF;border:1px solid #E5E2DC;padding:16px 18px"><div style="font-family:Georgia,serif;font-size:14px;color:#17251D;margin-bottom:8px">Investment memorandum</div><div style="font-size:10px;color:#5A5A5A;line-height:1.7">Asset · market · financials · risks · thesis — from the 16_KEY_DOCUMENTS template, with the deal's data.</div></div>
+    <div style="flex:1;background:#FFFFFF;border:1px solid #E5E2DC;padding:16px 18px"><div style="font-family:Georgia,serif;font-size:14px;color:#17251D;margin-bottom:8px">Market research report</div><div style="font-size:10px;color:#5A5A5A;line-height:1.7">From 10_RESEARCH — submarket yields, rents and trends alongside the memo.</div></div>
+    <div style="flex:0.9;background:#17251D;padding:16px 14px;text-align:center"><div style="font-family:Georgia,serif;font-size:12px;color:#C9A87C;letter-spacing:0.1em">PRINCIPAL<br/>REVIEW</div><div style="font-size:9px;color:#F8F7F4;margin-top:6px">before it ships</div></div>
+  </div>
+  <div style="font-size:11px;color:#5A5A5A;font-style:italic;text-align:center;margin-top:16px">Template + deal data + Principal review — never a document from scratch.</div>
+</div>`,
       },
       {
         stepNumber: 5,
         title: "Present at the formal meeting",
         description:
           "Request a formal meeting, not a call. Arrive with the underwriting memo, the market context note and a clear investment thesis. The CIO or investment committee will test the numbers.",
-        imagePrompt:
-          "Wide editorial photograph of a boardroom table in muted tones, printed memos set at each seat, a cream #F5F2ED notepad and gold #8B6C2A pen at the head seat, soft window light. Style: HBR feature photography, no people.",
-        imageAltText: "A boardroom table set with printed memos and a notepad.",
+        illustration: `<div style="padding:28px;background:#F8F7F4;border:1px solid #E5E2DC;font-family:'Helvetica Neue',system-ui,sans-serif">
+  <div style="font-size:11px;letter-spacing:0.2em;text-transform:uppercase;color:#8B7355;margin-bottom:16px">THE FORMAL MEETING — BRIEFS, NOT CHATS</div>
+  <div style="display:flex;gap:14px;max-width:540px;margin:0 auto">
+    <div style="flex:1;background:#FFFFFF;border:1px solid #E5E2DC;padding:16px 18px">
+      <div style="font-size:9px;letter-spacing:0.16em;text-transform:uppercase;color:#8B7355;margin-bottom:10px">YOU ARRIVE WITH</div>
+      <div style="font-size:11px;color:#17251D;line-height:1.9">The underwriting memo<br/>The market context note<br/>A clear investment thesis</div>
+    </div>
+    <div style="flex:1;background:#17251D;padding:16px 18px">
+      <div style="font-size:9px;letter-spacing:0.16em;text-transform:uppercase;color:#C9A87C;margin-bottom:10px">THEY WILL DO</div>
+      <div style="font-size:11px;color:#F8F7F4;line-height:1.9">Test the numbers<br/>Probe the thesis<br/>Decide over months, on process</div>
+    </div>
+  </div>
+  <div style="font-size:11px;color:#5A5A5A;font-style:italic;text-align:center;margin-top:16px">A meeting, not a call — the CIO or investment committee tests every figure.</div>
+</div>`,
       },
       {
         stepNumber: 6,
         title: "Progress to LOI under deal-team review",
         description:
           "Verifiable output. When the buyer is ready, the LOI is issued under the deal team's review. Documentation templates plus deal data plus Principal review — never a document sent to an institutional investor without it.",
-        imagePrompt:
-          "Square flat infographic on cream #F5F2ED, three chips in sequence — Template, Deal data, Principal review — connected by sand #C4B49A arrows, the final chip in deep green #1C2B1E with gold #8B6C2A text. Style: process card.",
-        imageAltText: "A three-chip sequence showing template, deal data and Principal review.",
+        illustration: `<div style="padding:28px;background:#F8F7F4;border:1px solid #E5E2DC;font-family:'Helvetica Neue',system-ui,sans-serif">
+  <div style="font-size:11px;letter-spacing:0.2em;text-transform:uppercase;color:#8B7355;margin-bottom:18px">NO DOCUMENT WITHOUT THE THREE-PART CHAIN</div>
+  <div style="display:flex;align-items:center;justify-content:center;gap:10px">
+    <div style="background:#FFFFFF;border:1px solid #E5E2DC;padding:14px 18px;text-align:center"><div style="font-family:Georgia,serif;font-size:13px;color:#17251D">Template</div><div style="font-size:9px;color:#5A5A5A;margin-top:3px">16_KEY_DOCUMENTS</div></div>
+    <div style="color:#8B7355;font-size:16px">→</div>
+    <div style="background:#FFFFFF;border:1px solid #E5E2DC;padding:14px 18px;text-align:center"><div style="font-family:Georgia,serif;font-size:13px;color:#17251D">Deal data</div><div style="font-size:9px;color:#5A5A5A;margin-top:3px">verified figures</div></div>
+    <div style="color:#8B7355;font-size:16px">→</div>
+    <div style="background:#17251D;padding:14px 18px;text-align:center"><div style="font-family:Georgia,serif;font-size:13px;color:#F8F7F4">Principal review</div><div style="font-size:9px;color:#C9A87C;margin-top:3px">then the LOI is issued</div></div>
+  </div>
+  <div style="font-size:11px;color:#5A5A5A;font-style:italic;text-align:center;margin-top:18px">The LOI moves only when the deal team has reviewed the full chain.</div>
+</div>`,
       },
     ],
     lessons: [
@@ -1757,54 +2473,105 @@ All templates live in 16_KEY_DOCUMENTS_AND_TEMPLATES and in each deal's Mandate 
         title: "Choose the target search phrase",
         description:
           "Trigger. Every article targets a real search: 'commercial real estate Kenya', 'invest in Nairobi office buildings', 'Kenya family office real estate'. The phrase shapes the headline and the first paragraph.",
-        imagePrompt:
-          "Square screenshot-style image of a search bar on cream background with the phrase 'commercial real estate Kenya' typed, gold #8B6C2A suggestion chips below, deep green #1C2B1E accent. Style: minimal search illustration.",
-        imageAltText: "A search bar with a target phrase typed and suggestion chips below.",
+        illustration: `<div style="padding:28px;background:#F8F7F4;border:1px solid #E5E2DC;font-family:'Helvetica Neue',system-ui,sans-serif">
+  <div style="font-size:11px;letter-spacing:0.2em;text-transform:uppercase;color:#8B7355;margin-bottom:16px">TARGET A REAL SEARCH</div>
+  <div style="background:#FFFFFF;border:1px solid #E5E2DC;padding:12px 16px;max-width:480px;margin:0 auto 12px auto;display:flex;align-items:center;gap:10px"><span style="color:#8B7355;font-size:14px">⌕</span><span style="font-family:Georgia,serif;font-size:14px;color:#17251D">commercial real estate Kenya</span><span style="margin-left:auto;width:10px;height:16px;background:#C9A87C"></span></div>
+  <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap">
+    <span style="font-size:10px;padding:5px 12px;background:#FFFFFF;border:1px solid #E5E2DC;color:#5A5A5A">invest in Nairobi office buildings</span>
+    <span style="font-size:10px;padding:5px 12px;background:#FFFFFF;border:1px solid #E5E2DC;color:#5A5A5A">Kenya family office real estate</span>
+    <span style="font-size:10px;padding:5px 12px;background:#17251D;color:#C9A87C">commercial property for sale Nairobi</span>
+  </div>
+  <div style="font-size:11px;color:#5A5A5A;font-style:italic;text-align:center;margin-top:16px">The phrase shapes the headline and the first paragraph.</div>
+</div>`,
       },
       {
         stepNumber: 2,
         title: "Publish the SEO article",
         description:
           "Run the Module 4 flow: master prompt, editorial review, website first, then the eight distribution platforms. The article is structured to rank and to route the reader to your attribution block.",
-        imagePrompt:
-          "Wide flat infographic on cream #F5F2ED, the reader journey as three chips — Article, Attribution block, Enquiry — connected by sand #C4B49A arrows, the enquiry chip in deep green #1C2B1E with gold #8B6C2A text. Style: journey card.",
-        imageAltText: "A journey diagram from article through attribution to enquiry.",
+        illustration: `<div style="padding:28px;background:#F8F7F4;border:1px solid #E5E2DC;font-family:'Helvetica Neue',system-ui,sans-serif">
+  <div style="font-size:11px;letter-spacing:0.2em;text-transform:uppercase;color:#8B7355;margin-bottom:18px">THE READER JOURNEY</div>
+  <div style="display:flex;align-items:center;gap:8px;justify-content:center;flex-wrap:wrap">
+    <div style="background:#FFFFFF;border:1px solid #E5E2DC;padding:12px 16px;text-align:center"><div style="font-family:Georgia,serif;font-size:13px;color:#17251D">Article</div><div style="font-size:9px;color:#5A5A5A;margin-top:3px">ranks on Google</div></div>
+    <div style="color:#8B7355;font-size:16px">→</div>
+    <div style="background:#FFFFFF;border:1px solid #E5E2DC;padding:12px 16px;text-align:center"><div style="font-family:Georgia,serif;font-size:13px;color:#17251D">Attribution block</div><div style="font-size:9px;color:#5A5A5A;margin-top:3px">your advisor code</div></div>
+    <div style="color:#8B7355;font-size:16px">→</div>
+    <div style="background:#17251D;padding:12px 16px;text-align:center"><div style="font-family:Georgia,serif;font-size:13px;color:#F8F7F4">Enquiry</div><div style="font-size:9px;color:#C9A87C;margin-top:3px">tagged to you — origination</div></div>
+  </div>
+  <div style="font-size:11px;color:#5A5A5A;font-style:italic;text-align:center;margin-top:18px">Website first, then the eight distribution platforms — every stage recordable.</div>
+</div>`,
       },
       {
         stepNumber: 3,
         title: "Optimise the LinkedIn profile",
         description:
           "Headline: 'Associate Capital Analyst at Murivest Group Ltd | Off-Market Commercial Real Estate, Nairobi'. Brand banner. Featured section with your three best articles. Contact info visible.",
-        imagePrompt:
-          "Portrait screenshot-style image of a LinkedIn profile mock-up on cream background: serif headline, brand banner in deep green #1C2B1E with gold #8B6C2A accent, featured section showing three article cards. Style: professional profile mock-up.",
-        imageAltText: "A LinkedIn profile mock-up with brand banner and featured articles.",
+        illustration: `<div style="padding:28px;background:#F8F7F4;border:1px solid #E5E2DC;font-family:'Helvetica Neue',system-ui,sans-serif">
+  <div style="font-size:11px;letter-spacing:0.2em;text-transform:uppercase;color:#8B7355;margin-bottom:16px">THE PROFILE AS A DISCOVERY ENGINE</div>
+  <div style="background:#FFFFFF;border:1px solid #E5E2DC;max-width:460px;margin:0 auto">
+    <div style="background:#17251D;height:44px;display:flex;align-items:center;padding:0 16px"><span style="font-family:Georgia,serif;font-size:11px;letter-spacing:0.18em;color:#C9A87C">MURIVEST · BRAND BANNER</span></div>
+    <div style="padding:14px 18px">
+      <div style="font-family:Georgia,serif;font-size:13px;color:#17251D;line-height:1.5;margin-bottom:8px">Associate Capital Analyst at Murivest Group Ltd | Off-Market Commercial Real Estate, Nairobi</div>
+      <div style="font-size:9px;letter-spacing:0.12em;text-transform:uppercase;color:#8B7355;margin-bottom:10px">FEATURED — YOUR THREE BEST ARTICLES</div>
+      <div style="display:flex;gap:8px"><div style="flex:1;height:30px;background:#F8F7F4;border:1px solid #E5E2DC"></div><div style="flex:1;height:30px;background:#F8F7F4;border:1px solid #E5E2DC"></div><div style="flex:1;height:30px;background:#F8F7F4;border:1px solid #E5E2DC"></div></div>
+      <div style="font-size:10px;color:#5A5A5A;margin-top:10px">Contact info visible — investors can reach you directly.</div>
+    </div>
+  </div>
+  <div style="font-size:11px;color:#5A5A5A;font-style:italic;text-align:center;margin-top:16px">Headline, banner, featured articles, contact — optimised for investor discovery.</div>
+</div>`,
       },
       {
         stepNumber: 4,
         title: "Post twice weekly, four formats",
         description:
           "Market insight — a data point plus two supporting lines and a call to connect. Deal tease — 'advising on an off-market commercial asset in Nairobi CBD — DM for details'. Market education — cap rates, NOI, deal stages. Company content — Murivest articles with personal commentary.",
-        imagePrompt:
-          "Square flat infographic on cream #F5F2ED, four rows with gold #8B6C2A numerals and deep green #1C2B1E serif format names, charcoal #5A5A5A one-line descriptions, sand #C4B49A hairlines. Style: content calendar card.",
-        imageAltText: "A card listing the four LinkedIn content formats.",
+        illustration: `<div style="padding:28px;background:#F8F7F4;border:1px solid #E5E2DC;font-family:'Helvetica Neue',system-ui,sans-serif">
+  <div style="font-size:11px;letter-spacing:0.2em;text-transform:uppercase;color:#8B7355;margin-bottom:16px">ROTATE FOUR FORMATS — TWICE A WEEK MINIMUM</div>
+  <div style="max-width:540px;margin:0 auto">
+    <div style="background:#FFFFFF;border:1px solid #E5E2DC;padding:10px 16px;margin-bottom:6px;display:flex;gap:12px;align-items:baseline"><span style="font-family:Georgia,serif;font-size:14px;color:#C9A87C">01</span><div><span style="font-size:12px;color:#17251D"><b>Market insight</b></span><div style="font-size:10px;color:#5A5A5A">A data point + two supporting lines + a call to connect</div></div></div>
+    <div style="background:#FFFFFF;border:1px solid #E5E2DC;padding:10px 16px;margin-bottom:6px;display:flex;gap:12px;align-items:baseline"><span style="font-family:Georgia,serif;font-size:14px;color:#C9A87C">02</span><div><span style="font-size:12px;color:#17251D"><b>Deal tease</b></span><div style="font-size:10px;color:#5A5A5A">"Advising on an off-market commercial asset in Nairobi CBD — DM for details"</div></div></div>
+    <div style="background:#FFFFFF;border:1px solid #E5E2DC;padding:10px 16px;margin-bottom:6px;display:flex;gap:12px;align-items:baseline"><span style="font-family:Georgia,serif;font-size:14px;color:#C9A87C">03</span><div><span style="font-size:12px;color:#17251D"><b>Market education</b></span><div style="font-size:10px;color:#5A5A5A">Cap rates, NOI, deal stages — advisor, not salesperson</div></div></div>
+    <div style="background:#FFFFFF;border:1px solid #E5E2DC;padding:10px 16px;display:flex;gap:12px;align-items:baseline"><span style="font-family:Georgia,serif;font-size:14px;color:#C9A87C">04</span><div><span style="font-size:12px;color:#17251D"><b>Company content</b></span><div style="font-size:10px;color:#5A5A5A">Murivest articles shared with personal commentary</div></div></div>
+  </div>
+  <div style="font-size:11px;color:#5A5A5A;font-style:italic;text-align:center;margin-top:16px">Two or more posts per week, rotating all four.</div>
+</div>`,
       },
       {
         stepNumber: 5,
         title: "Measure everything",
         description:
           "Record article reach, profile views and enquiries per platform in the weekly publishing annex. Content is a measured lead channel with your name on it — not vanity.",
-        imagePrompt:
-          "Square screenshot-style image of a simple metrics table on cream background: rows for reach, profile views, enquiries with platform columns, one cell highlighted in gold #8B6C2A, deep green #1C2B1E header. Style: analytics summary card.",
-        imageAltText: "A metrics table showing reach, views and enquiries per platform.",
+        illustration: `<div style="padding:28px;background:#F8F7F4;border:1px solid #E5E2DC;font-family:'Helvetica Neue',system-ui,sans-serif">
+  <div style="font-size:11px;letter-spacing:0.2em;text-transform:uppercase;color:#8B7355;margin-bottom:16px">THE WEEKLY MEASUREMENT TABLE</div>
+  <div style="background:#FFFFFF;border:1px solid #E5E2DC;max-width:480px;margin:0 auto">
+    <div style="display:flex;background:#17251D;color:#C9A87C;font-size:9px;letter-spacing:0.12em;text-transform:uppercase;padding:8px 14px"><span style="flex:1">Platform</span><span style="flex:1">Reach</span><span style="flex:1">Profile views</span><span style="flex:1">Enquiries</span></div>
+    <div style="display:flex;padding:9px 14px;border-bottom:1px solid #E5E2DC;font-size:11px;color:#17251D"><span style="flex:1">Website</span><span style="flex:1;color:#5A5A5A">logged</span><span style="flex:1;color:#5A5A5A">logged</span><span style="flex:1;font-family:Georgia,serif;color:#8B7355">counted</span></div>
+    <div style="display:flex;padding:9px 14px;border-bottom:1px solid #E5E2DC;font-size:11px;color:#17251D"><span style="flex:1">LinkedIn</span><span style="flex:1;color:#5A5A5A">logged</span><span style="flex:1;color:#5A5A5A">logged</span><span style="flex:1;font-family:Georgia,serif;color:#8B7355">counted</span></div>
+    <div style="display:flex;padding:9px 14px;font-size:11px;color:#17251D"><span style="flex:1">Instagram</span><span style="flex:1;color:#5A5A5A">logged</span><span style="flex:1;color:#5A5A5A">logged</span><span style="flex:1;font-family:Georgia,serif;color:#8B7355">counted</span></div>
+  </div>
+  <div style="font-size:11px;color:#5A5A5A;font-style:italic;text-align:center;margin-top:16px">A measured lead channel with your name on it — not vanity.</div>
+</div>`,
       },
       {
         stepNumber: 6,
         title: "Double down after ninety days",
         description:
           "Verifiable output. After ninety days of data, identify which of your channels produces the most qualified investors and concentrate effort there while maintaining the other channels.",
-        imagePrompt:
-          "Wide flat infographic on cream #F5F2ED, nine small channel tiles, one tile enlarged and outlined in gold #8B6C2A with a deep green #1C2B1E label. Style: portfolio emphasis card.",
-        imageAltText: "Nine channel tiles with one enlarged to show concentration of effort.",
+        illustration: `<div style="padding:28px;background:#F8F7F4;border:1px solid #E5E2DC;font-family:'Helvetica Neue',system-ui,sans-serif">
+  <div style="font-size:11px;letter-spacing:0.2em;text-transform:uppercase;color:#8B7355;margin-bottom:16px">NINE CHANNELS — ONE GETS THE EXTRA EFFORT</div>
+  <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-width:440px;margin:0 auto">
+    <div style="background:#FFFFFF;border:1px solid #E5E2DC;height:44px"></div>
+    <div style="background:#17251D;outline:2px solid #C9A87C;outline-offset:2px;height:52px;display:flex;align-items:center;justify-content:center"><span style="font-family:Georgia,serif;font-size:11px;color:#C9A87C">YOUR STRONGEST CHANNEL</span></div>
+    <div style="background:#FFFFFF;border:1px solid #E5E2DC;height:44px"></div>
+    <div style="background:#FFFFFF;border:1px solid #E5E2DC;height:44px"></div>
+    <div style="background:#FFFFFF;border:1px solid #E5E2DC;height:44px"></div>
+    <div style="background:#FFFFFF;border:1px solid #E5E2DC;height:44px"></div>
+    <div style="background:#FFFFFF;border:1px solid #E5E2DC;height:44px"></div>
+    <div style="background:#FFFFFF;border:1px solid #E5E2DC;height:44px"></div>
+    <div style="background:#FFFFFF;border:1px solid #E5E2DC;height:44px"></div>
+  </div>
+  <div style="font-size:11px;color:#5A5A5A;font-style:italic;text-align:center;margin-top:18px">After ninety days of data, concentrate effort where qualified investors arrive — maintain the rest.</div>
+</div>`,
       },
     ],
     lessons: [
@@ -1881,54 +2648,107 @@ When an investor you have never met reads your Nairobi office yield analysis and
         title: "File the daily evidence",
         description:
           "Trigger. Before the working day ends, file your activity evidence in the Master Folder — three minutes, non-negotiable. Untracked activity does not exist.",
-        imagePrompt:
-          "Square photograph of a cream #F5F2ED daily log sheet on a deep green #1C2B1E clipboard, four lines completed in dark ink, a gold #8B6C2A pen laid across the top, desk lamp light. Style: end-of-day still life.",
-        imageAltText: "A daily log sheet on a clipboard with a pen across the top.",
+        illustration: `<div style="padding:28px;background:#F8F7F4;border:1px solid #E5E2DC;font-family:'Helvetica Neue',system-ui,sans-serif">
+  <div style="font-size:11px;letter-spacing:0.2em;text-transform:uppercase;color:#8B7355;margin-bottom:16px">THE DAILY LOG — THREE MINUTES, NON-NEGOTIABLE</div>
+  <div style="background:#FFFFFF;border:1px solid #E5E2DC;padding:20px 26px;max-width:480px;margin:0 auto">
+    <div style="font-family:Georgia,serif;font-size:13px;color:#17251D;margin-bottom:12px">Daily activity — [date]</div>
+    <div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #E5E2DC;font-size:12px;color:#17251D"><span>Sourcing conversations</span><span style="font-family:Georgia,serif;color:#8B7355">logged</span></div>
+    <div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #E5E2DC;font-size:12px;color:#17251D"><span>Outreach messages</span><span style="font-family:Georgia,serif;color:#8B7355">logged</span></div>
+    <div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #E5E2DC;font-size:12px;color:#17251D"><span>CRM follow-ups</span><span style="font-family:Georgia,serif;color:#8B7355">logged</span></div>
+    <div style="display:flex;justify-content:space-between;padding:8px 0;font-size:12px;color:#17251D"><span>Publishing / property tasks</span><span style="font-family:Georgia,serif;color:#8B7355">logged</span></div>
+  </div>
+  <div style="font-size:11px;color:#5A5A5A;font-style:italic;text-align:center;margin-top:16px">Before the working day ends — untracked activity does not exist.</div>
+</div>`,
       },
       {
         stepNumber: 2,
         title: "Track the KPI targets",
         description:
           "Know the weekly numbers: twenty-plus sourcing calls, fifty-plus investor outreach messages, thirty-plus CRM follow-ups, three-plus meetings, five of five daily logs, two articles across nine channels, on-time report.",
-        imagePrompt:
-          "Wide flat infographic on cream #F5F2ED, seven KPI rows with gold #8B6C2A target numerals and deep green #1C2B1E serif labels, sand #C4B49A hairlines. Style: KPI card.",
-        imageAltText: "A card listing the weekly KPI targets.",
+        illustration: `<div style="padding:28px;background:#F8F7F4;border:1px solid #E5E2DC;font-family:'Helvetica Neue',system-ui,sans-serif">
+  <div style="font-size:11px;letter-spacing:0.2em;text-transform:uppercase;color:#8B7355;margin-bottom:16px">THE WEEKLY NUMBERS</div>
+  <div style="background:#FFFFFF;border:1px solid #E5E2DC;padding:8px 22px;max-width:480px;margin:0 auto">
+    <div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #E5E2DC;font-size:12px;color:#17251D"><span>Sourcing calls</span><span style="font-family:Georgia,serif;font-size:14px;color:#8B7355">20+</span></div>
+    <div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #E5E2DC;font-size:12px;color:#17251D"><span>Investor outreach messages</span><span style="font-family:Georgia,serif;font-size:14px;color:#8B7355">50+</span></div>
+    <div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #E5E2DC;font-size:12px;color:#17251D"><span>CRM follow-ups</span><span style="font-family:Georgia,serif;font-size:14px;color:#8B7355">30+</span></div>
+    <div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #E5E2DC;font-size:12px;color:#17251D"><span>Meetings booked</span><span style="font-family:Georgia,serif;font-size:14px;color:#8B7355">3+</span></div>
+    <div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #E5E2DC;font-size:12px;color:#17251D"><span>Daily logs filed</span><span style="font-family:Georgia,serif;font-size:14px;color:#8B7355">5 of 5</span></div>
+    <div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #E5E2DC;font-size:12px;color:#17251D"><span>Articles across nine channels</span><span style="font-family:Georgia,serif;font-size:14px;color:#8B7355">2</span></div>
+    <div style="display:flex;justify-content:space-between;padding:8px 0;font-size:12px;color:#17251D"><span>Weekly report on time</span><span style="font-family:Georgia,serif;font-size:14px;color:#8B7355">Fri 17:00</span></div>
+  </div>
+  <div style="font-size:11px;color:#5A5A5A;font-style:italic;text-align:center;margin-top:16px">Know the numbers before the week starts — score honestly at the end of it.</div>
+</div>`,
       },
       {
         stepNumber: 3,
         title: "Compile the weekly report",
         description:
           "Pipeline summary, buyer activity, seller activity, outreach numbers, KPI status, blockers, next week's top three priorities — plus the publishing annex with article links, PRT references and screenshots.",
-        imagePrompt:
-          "Square screenshot-style image of a structured report document on cream background, seven numbered section headings visible in deep green #1C2B1E serif, a gold #8B6C2A annex chip at the base. Style: document template preview.",
-        imageAltText: "A report preview showing seven numbered sections and an annex chip.",
+        illustration: `<div style="padding:28px;background:#F8F7F4;border:1px solid #E5E2DC;font-family:'Helvetica Neue',system-ui,sans-serif">
+  <div style="font-size:11px;letter-spacing:0.2em;text-transform:uppercase;color:#8B7355;margin-bottom:16px">SEVEN SECTIONS + THE PUBLISHING ANNEX</div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:3px 18px;max-width:540px;margin:0 auto;font-size:11px">
+    <div style="padding:5px 0;border-bottom:1px solid #E5E2DC;color:#17251D"><span style="font-family:Georgia,serif;color:#C9A87C">1</span> Pipeline summary</div>
+    <div style="padding:5px 0;border-bottom:1px solid #E5E2DC;color:#17251D"><span style="font-family:Georgia,serif;color:#C9A87C">5</span> KPI status</div>
+    <div style="padding:5px 0;border-bottom:1px solid #E5E2DC;color:#17251D"><span style="font-family:Georgia,serif;color:#C9A87C">2</span> Buyer activity</div>
+    <div style="padding:5px 0;border-bottom:1px solid #E5E2DC;color:#17251D"><span style="font-family:Georgia,serif;color:#C9A87C">6</span> Blockers</div>
+    <div style="padding:5px 0;border-bottom:1px solid #E5E2DC;color:#17251D"><span style="font-family:Georgia,serif;color:#C9A87C">3</span> Seller activity</div>
+    <div style="padding:5px 0;border-bottom:1px solid #E5E2DC;color:#17251D"><span style="font-family:Georgia,serif;color:#C9A87C">7</span> Next week's top three</div>
+    <div style="padding:5px 0;border-bottom:1px solid #E5E2DC;color:#17251D"><span style="font-family:Georgia,serif;color:#C9A87C">4</span> Outreach numbers</div>
+    <div style="padding:5px 0;background:#17251D;color:#F8F7F4"><span style="font-family:Georgia,serif;color:#C9A87C">+</span> Publishing annex</div>
+  </div>
+  <div style="font-size:11px;color:#5A5A5A;font-style:italic;text-align:center;margin-top:16px">Article links, PRT references and enquiry screenshots ride with the report.</div>
+</div>`,
       },
       {
         stepNumber: 4,
         title: "Score the traffic lights",
         description:
           "Green: at or above every target. Amber: below target. Red: under half. The scorecard is filed with the report — honest colours, every week.",
-        imagePrompt:
-          "Square flat infographic on cream #F5F2ED, three circles in muted green, sand and deep umber tones labelled Green, Amber, Red in deep green #1C2B1E serif with gold #8B6C2A definitions beneath. Style: status legend card.",
-        imageAltText: "A legend showing Green, Amber and Red status definitions.",
+        illustration: `<div style="padding:28px;background:#F8F7F4;border:1px solid #E5E2DC;font-family:'Helvetica Neue',system-ui,sans-serif">
+  <div style="font-size:11px;letter-spacing:0.2em;text-transform:uppercase;color:#8B7355;margin-bottom:18px">TRAFFIC LIGHTS — HONEST COLOURS, EVERY WEEK</div>
+  <div style="display:flex;gap:12px;max-width:520px;margin:0 auto">
+    <div style="flex:1;background:#FFFFFF;border:1px solid #E5E2DC;padding:16px 12px;text-align:center"><div style="width:26px;height:26px;border-radius:50%;background:#4B6B4E;margin:0 auto 10px auto"></div><div style="font-family:Georgia,serif;font-size:14px;color:#17251D">Green</div><div style="font-size:10px;color:#5A5A5A;margin-top:5px">At or above every target</div></div>
+    <div style="flex:1;background:#FFFFFF;border:1px solid #E5E2DC;padding:16px 12px;text-align:center"><div style="width:26px;height:26px;border-radius:50%;background:#B08D3F;margin:0 auto 10px auto"></div><div style="font-family:Georgia,serif;font-size:14px;color:#17251D">Amber</div><div style="font-size:10px;color:#5A5A5A;margin-top:5px">Below target</div></div>
+    <div style="flex:1;background:#FFFFFF;border:1px solid #E5E2DC;padding:16px 12px;text-align:center"><div style="width:26px;height:26px;border-radius:50%;background:#8C4A3F;margin:0 auto 10px auto"></div><div style="font-family:Georgia,serif;font-size:14px;color:#17251D">Red</div><div style="font-size:10px;color:#5A5A5A;margin-top:5px">Under half — triggers a structured conversation</div></div>
+  </div>
+  <div style="font-size:11px;color:#5A5A5A;font-style:italic;text-align:center;margin-top:18px">The scorecard is filed with the report — the colours protect your income.</div>
+</div>`,
       },
       {
         stepNumber: 5,
         title: "Submit by Friday 17:00",
         description:
           "The structured written report reaches the Principal every Friday by 17:00 by email or WhatsApp. Late reports are amber by definition; missing reports are red.",
-        imagePrompt:
-          "Square editorial photograph of a phone on a cream #F5F2ED desk showing a sent message with an attached document, clock face in soft focus showing five o'clock, deep green #1C2B1E mat. Style: deadline still life.",
-        imageAltText: "A phone showing a sent report beside a clock at five o'clock.",
+        illustration: `<div style="padding:28px;background:#F8F7F4;border:1px solid #E5E2DC;font-family:'Helvetica Neue',system-ui,sans-serif">
+  <div style="font-size:11px;letter-spacing:0.2em;text-transform:uppercase;color:#8B7355;margin-bottom:18px">THE DEADLINE</div>
+  <div style="display:flex;align-items:center;justify-content:center;gap:16px">
+    <div style="background:#17251D;padding:18px 28px;text-align:center"><div style="font-family:Georgia,serif;font-size:26px;color:#F8F7F4">17:00</div><div style="font-size:9px;letter-spacing:0.15em;text-transform:uppercase;color:#C9A87C;margin-top:6px">Friday</div></div>
+    <div style="max-width:260px">
+      <div style="font-size:12px;color:#17251D;line-height:1.8">On time → scored honestly<br/>Late → <span style="color:#8B7355;font-family:Georgia,serif">Amber by definition</span><br/>Missing → <span style="font-family:Georgia,serif">Red</span></div>
+    </div>
+  </div>
+  <div style="font-size:11px;color:#5A5A5A;font-style:italic;text-align:center;margin-top:18px">The structured written report reaches the Principal every Friday — email or WhatsApp.</div>
+</div>`,
       },
       {
         stepNumber: 6,
         title: "Present the monthly review",
         description:
           "Verifiable output. A thirty-minute pipeline review call each month: you present every deal, every buyer and every KPI; the Principal responds and priorities are set together.",
-        imagePrompt:
-          "Wide flat infographic on cream #F5F2ED, a two-column agenda — 'You present' and 'We decide' — in deep green #1C2B1E serif with gold #8B6C2A eyebrows, sand #C4B49A hairline between. Style: meeting agenda card.",
-        imageAltText: "A two-column agenda for the monthly pipeline review.",
+        illustration: `<div style="padding:28px;background:#F8F7F4;border:1px solid #E5E2DC;font-family:'Helvetica Neue',system-ui,sans-serif">
+  <div style="font-size:11px;letter-spacing:0.2em;text-transform:uppercase;color:#8B7355;margin-bottom:16px">THE MONTHLY PIPELINE REVIEW — 30 MINUTES</div>
+  <div style="display:flex;gap:14px;max-width:540px;margin:0 auto">
+    <div style="flex:1;background:#FFFFFF;border:1px solid #E5E2DC;padding:16px 18px">
+      <div style="font-size:9px;letter-spacing:0.16em;text-transform:uppercase;color:#8B7355;margin-bottom:10px">YOU PRESENT</div>
+      <div style="font-size:11px;color:#17251D;line-height:1.9">Every deal and its stage<br/>Every buyer and seller<br/>Every KPI for the month</div>
+    </div>
+    <div style="flex:1;background:#17251D;padding:16px 18px">
+      <div style="font-size:9px;letter-spacing:0.16em;text-transform:uppercase;color:#C9A87C;margin-bottom:10px">WE DECIDE</div>
+      <div style="font-size:11px;color:#F8F7F4;line-height:1.9">The Principal responds<br/>Blockers are removed<br/>Priorities are set together</div>
+    </div>
+  </div>
+  <div style="font-size:11px;color:#5A5A5A;font-style:italic;text-align:center;margin-top:16px">Reporting is what keeps a nine-month pipeline alive.</div>
+</div>`,
       },
     ],
     lessons: [
@@ -2005,54 +2825,96 @@ Deals run three to twelve months. Reporting is what keeps a nine-month pipeline 
         title: "Sign the NDA before access",
         description:
           "Trigger. No deal information, investor data or system access precedes the signed NDA. You retain a copy for the duration of your association.",
-        imagePrompt:
-          "Square editorial photograph of a signed NDA on cream #F5F2ED paper being placed into a deep green #1C2B1E document wallet, gold #8B6C2A clip, window light. Style: legal filing still life.",
-        imageAltText: "A signed NDA being placed into a green document wallet.",
+        illustration: `<div style="padding:28px;background:#F8F7F4;border:1px solid #E5E2DC;font-family:'Helvetica Neue',system-ui,sans-serif">
+  <div style="font-size:11px;letter-spacing:0.2em;text-transform:uppercase;color:#8B7355;margin-bottom:18px">THE ACCESS GATE</div>
+  <div style="display:flex;align-items:center;justify-content:center;gap:12px">
+    <div style="background:#FFFFFF;border:1px solid #E5E2DC;padding:16px 22px;text-align:center"><div style="font-family:Georgia,serif;font-size:13px;color:#17251D">NDA signed</div><div style="font-size:9px;color:#5A5A5A;margin-top:4px">copy retained</div></div>
+    <div style="color:#8B7355;font-size:16px">→</div>
+    <div style="background:#17251D;padding:16px 22px;text-align:center"><div style="font-family:Georgia,serif;font-size:13px;color:#F8F7F4">Access granted</div><div style="font-size:9px;color:#C9A87C;margin-top:4px">deals · data · systems</div></div>
+  </div>
+  <div style="font-size:11px;color:#5A5A5A;font-style:italic;text-align:center;margin-top:18px">No deal information, investor data or system access precedes the signed NDA.</div>
+</div>`,
       },
       {
         stepNumber: 2,
         title: "Learn what must never be shared",
         description:
           "Deal details, investor names, deal values and property situations never leave the transaction — not to family, friends or other agents. Nothing about active deals on social media without authorisation.",
-        imagePrompt:
-          "Portrait editorial photograph of a printed A5 card on deep green #1C2B1E leather, four numbered lines of serif text visible but not legible with gold #8B6C2A numerals, sand #C4B49A hairline under the header. Style: private bank card.",
-        imageAltText: "A card listing four numbered confidentiality rules.",
+        illustration: `<div style="padding:28px;background:#F8F7F4;border:1px solid #E5E2DC;font-family:'Helvetica Neue',system-ui,sans-serif">
+  <div style="font-size:11px;letter-spacing:0.2em;text-transform:uppercase;color:#8B7355;margin-bottom:16px">NEVER LEAVES THE TRANSACTION</div>
+  <div style="background:#FFFFFF;border:1px solid #E5E2DC;padding:16px 24px;max-width:460px;margin:0 auto">
+    <div style="display:flex;gap:10px;align-items:baseline;padding:7px 0;border-bottom:1px solid #E5E2DC"><span style="font-family:Georgia,serif;font-size:14px;color:#C9A87C">01</span><span style="font-size:12px;color:#17251D">Deal details</span></div>
+    <div style="display:flex;gap:10px;align-items:baseline;padding:7px 0;border-bottom:1px solid #E5E2DC"><span style="font-family:Georgia,serif;font-size:14px;color:#C9A87C">02</span><span style="font-size:12px;color:#17251D">Investor names</span></div>
+    <div style="display:flex;gap:10px;align-items:baseline;padding:7px 0;border-bottom:1px solid #E5E2DC"><span style="font-family:Georgia,serif;font-size:14px;color:#C9A87C">03</span><span style="font-size:12px;color:#17251D">Deal values</span></div>
+    <div style="display:flex;gap:10px;align-items:baseline;padding:7px 0"><span style="font-family:Georgia,serif;font-size:14px;color:#C9A87C">04</span><span style="font-size:12px;color:#17251D">Property situations</span></div>
+  </div>
+  <div style="font-size:11px;color:#5A5A5A;font-style:italic;text-align:center;margin-top:16px">Not to family, friends or other agents — and nothing about active deals on social media without authorisation.</div>
+</div>`,
       },
       {
         stepNumber: 3,
         title: "Apply publishing confidentiality",
         description:
           "Articles and listings may discuss markets, yields and trends. They must never name an off-market property, reveal an active mandate's exact terms, or identify a client without written clearance from the Principal.",
-        imagePrompt:
-          "Square split composition on cream #F5F2ED: left side a permitted market commentary paragraph in charcoal #5A5A5A serif, right side a crossed-out paragraph naming a building, a deep green #1C2B1E strike-through. Style: editorial contrast card.",
-        imageAltText: "A split card contrasting permitted market commentary with crossed-out deal specifics.",
+        illustration: `<div style="padding:28px;background:#F8F7F4;border:1px solid #E5E2DC;font-family:'Helvetica Neue',system-ui,sans-serif">
+  <div style="font-size:11px;letter-spacing:0.2em;text-transform:uppercase;color:#8B7355;margin-bottom:16px">PERMITTED VS PROHIBITED — IN PRINT</div>
+  <div style="display:flex;gap:12px;max-width:560px;margin:0 auto">
+    <div style="flex:1;background:#FFFFFF;border:1px solid #E5E2DC;padding:16px 18px"><div style="font-size:9px;letter-spacing:0.14em;text-transform:uppercase;color:#8B7355;margin-bottom:8px">PERMITTED</div><div style="font-family:Georgia,serif;font-size:12px;color:#17251D;line-height:1.7">"Grade A office yields in Westlands have tightened to 7.2% this quarter…"</div></div>
+    <div style="flex:1;background:#FFFFFF;border:1px solid #E5E2DC;padding:16px 18px"><div style="font-size:9px;letter-spacing:0.14em;text-transform:uppercase;color:#5A5A5A;margin-bottom:8px">PROHIBITED</div><div style="font-family:Georgia,serif;font-size:12px;color:#5A5A5A;line-height:1.7;text-decoration:line-through">"We are advising on the sale of Uchumi House at KES 450M…"</div><div style="font-size:10px;color:#8B7355;margin-top:8px">Names an off-market property — written clearance required.</div></div>
+  </div>
+  <div style="font-size:11px;color:#5A5A5A;font-style:italic;text-align:center;margin-top:16px">Markets, yields and trends — yes. Named properties and mandate terms — never without clearance.</div>
+</div>`,
       },
       {
         stepNumber: 4,
         title: "Confirm non-circumvention",
         description:
           "You do not transact around the firm. Leads from your published articles are Murivest leads with your credit attached — a private side deal is a breach of the associate agreement, and legal action follows.",
-        imagePrompt:
-          "Square flat infographic on cream #F5F2ED, a path from Lead to Firm to Deal in deep green #1C2B1E serif, with a struck-through bypass path labelled Side deal in charcoal #5A5A5A and a gold #8B6C2A warning rule. Style: compliance path card.",
-        imageAltText: "A diagram showing the sanctioned deal path with the side-deal bypass struck out.",
+        illustration: `<div style="padding:28px;background:#F8F7F4;border:1px solid #E5E2DC;font-family:'Helvetica Neue',system-ui,sans-serif">
+  <div style="font-size:11px;letter-spacing:0.2em;text-transform:uppercase;color:#8B7355;margin-bottom:18px">THE SANCTIONED PATH — NO BYPASS</div>
+  <div style="display:flex;align-items:center;justify-content:center;gap:10px">
+    <div style="background:#FFFFFF;border:1px solid #E5E2DC;padding:14px 20px;text-align:center"><div style="font-family:Georgia,serif;font-size:13px;color:#17251D">Lead</div><div style="font-size:9px;color:#5A5A5A;margin-top:3px">from your article</div></div>
+    <div style="color:#8B7355;font-size:16px">→</div>
+    <div style="background:#17251D;padding:14px 20px;text-align:center"><div style="font-family:Georgia,serif;font-size:13px;color:#F8F7F4">Murivest</div><div style="font-size:9px;color:#C9A87C;margin-top:3px">your credit attached</div></div>
+    <div style="color:#8B7355;font-size:16px">→</div>
+    <div style="background:#FFFFFF;border:1px solid #E5E2DC;padding:14px 20px;text-align:center"><div style="font-family:Georgia,serif;font-size:13px;color:#17251D">Deal</div><div style="font-size:9px;color:#5A5A5A;margin-top:3px">allocation record pays you</div></div>
+  </div>
+  <div style="display:flex;align-items:center;justify-content:center;gap:10px;margin-top:14px">
+    <div style="background:#F8F7F4;border:1px dashed #C9A87C;padding:10px 18px;text-align:center"><div style="font-family:Georgia,serif;font-size:12px;color:#5A5A5A;text-decoration:line-through">Side deal — around the firm</div></div>
+    <span style="font-size:10px;color:#8B7355;letter-spacing:0.12em">BREACH · LEGAL ACTION</span>
+  </div>
+  <div style="font-size:11px;color:#5A5A5A;font-style:italic;text-align:center;margin-top:16px">Article-generated leads are Murivest leads with your credit attached.</div>
+</div>`,
       },
       {
         stepNumber: 5,
         title: "Handle client data correctly",
         description:
           "Client data is handled under Kenya's Data Protection Act 2019: collect only what is needed, store it in the system, share it only inside the transaction, and delete it when the purpose ends.",
-        imagePrompt:
-          "Square photograph of a locked deep green #1C2B1E filing drawer with a small gold #8B6C2A padlock, a cream #F5F2ED folder edge visible, desk surface around it clear. Style: data protection still life.",
-        imageAltText: "A locked green filing drawer holding a cream folder.",
+        illustration: `<div style="padding:28px;background:#F8F7F4;border:1px solid #E5E2DC;font-family:'Helvetica Neue',system-ui,sans-serif">
+  <div style="font-size:11px;letter-spacing:0.2em;text-transform:uppercase;color:#8B7355;margin-bottom:16px">DATA PROTECTION ACT 2019 — FOUR RULES</div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;max-width:520px;margin:0 auto">
+    <div style="background:#FFFFFF;border:1px solid #E5E2DC;padding:12px 14px"><div style="font-family:Georgia,serif;font-size:13px;color:#C9A87C;margin-bottom:4px">01</div><div style="font-size:11px;color:#17251D">Collect only what is needed</div></div>
+    <div style="background:#FFFFFF;border:1px solid #E5E2DC;padding:12px 14px"><div style="font-family:Georgia,serif;font-size:13px;color:#C9A87C;margin-bottom:4px">02</div><div style="font-size:11px;color:#17251D">Store it in the system</div></div>
+    <div style="background:#FFFFFF;border:1px solid #E5E2DC;padding:12px 14px"><div style="font-family:Georgia,serif;font-size:13px;color:#C9A87C;margin-bottom:4px">03</div><div style="font-size:11px;color:#17251D">Share it only inside the transaction</div></div>
+    <div style="background:#FFFFFF;border:1px solid #E5E2DC;padding:12px 14px"><div style="font-family:Georgia,serif;font-size:13px;color:#C9A87C;margin-bottom:4px">04</div><div style="font-size:11px;color:#17251D">Delete it when the purpose ends</div></div>
+  </div>
+  <div style="font-size:11px;color:#5A5A5A;font-style:italic;text-align:center;margin-top:16px">Every piece of client data you touch is governed by the Act.</div>
+</div>`,
       },
       {
         stepNumber: 6,
         title: "When in doubt, ask",
         description:
           "Verifiable output. The decision rule: do not do anything you would not be comfortable explaining to the Principal or to a client. When in doubt — ask before acting, every time.",
-        imagePrompt:
-          "Square flat infographic on cream #F5F2ED, a single deep green #1C2B1E serif line — 'When in doubt, ask' — above a gold #8B6C2A rule and a small sand #C4B49A question mark. Style: closing principle card.",
-        imageAltText: "A principle card reading: when in doubt, ask.",
+        illustration: `<div style="padding:36px;background:#F8F7F4;border:1px solid #E5E2DC;font-family:'Helvetica Neue',system-ui,sans-serif">
+  <div style="max-width:420px;margin:0 auto;text-align:center;padding:26px 20px;background:#FFFFFF;border:1px solid #E5E2DC">
+    <div style="font-family:Georgia,serif;font-size:16px;color:#5A5A5A;margin-bottom:14px">?</div>
+    <div style="font-family:Georgia,serif;font-size:20px;color:#17251D;margin-bottom:14px">When in doubt, ask.</div>
+    <div style="width:44px;height:2px;background:#C9A87C;margin:0 auto 14px auto"></div>
+    <div style="font-size:11px;color:#5A5A5A;line-height:1.7">Do nothing you would not be comfortable explaining to the Principal or to a client — and ask before acting, every time.</div>
+  </div>
+</div>`,
       },
     ],
     lessons: [
