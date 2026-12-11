@@ -118,7 +118,7 @@ export const WELCOME_VIDEO = {
   description:
     "Watch this short introduction before you begin — it explains how the academy, points and the career ranks fit together.",
   /** e.g. "/training/welcome.mp4" or "https://www.youtube.com/embed/VIDEO_ID" */
-  url: "/training/welcome.mp4",
+  url: "/training/1.mp4",
 } as const;
 
 /* ------------------------------------------------------------------ */

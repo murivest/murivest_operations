@@ -2,9 +2,18 @@
 // Murivest Training Academy · module detail
 //
 // Renders the revised module structure: learning objectives, the numbered
-// process flow (with image-generation prompts for the design team), lessons,
-// key terms, the in-module assessment (auto-scored multiple choice), module
-// resources, completion badge and prev/next navigation.
+// process flow, lessons, key terms, the in-module assessment (auto-scored
+// multiple choice), module resources, completion badge and prev/next navigation.
+//
+// Step media — aligned with the revised trainingAcademy.ts (no AI image prompts):
+//   · `illustration` — self-contained inline HTML/CSS diagram, ships with the code
+//   · `imageUrl`     — real interface screenshot  (public/training/screens/*.png)
+//   · `videoUrl`     — recorded walkthrough       (public/training/videos/*.mp4
+//                                                     or a YouTube/Vimeo embed URL)
+// Each step plays its best available medium — video → screenshot → illustration —
+// so a missing placeholder file never renders as a broken image or video: the
+// step falls back down the chain automatically, and until a file is produced a
+// branded "media pending" note shows the exact path to fill in.
 //
 // Persistence: DB rows (training_progress + training_assessments via newTables)
 // when the module exists in Supabase; localStorage fallback otherwise, so the
@@ -25,12 +34,12 @@ import {
   FileDown,
   FileText,
   Folder,
-  Image as ImageIcon,
   Link2,
   ListChecks,
   Sparkles,
   Table2,
   Target,
+  Video,
 } from "lucide-react";
 
 import { useAuth } from "@/lib/auth";
@@ -44,6 +53,7 @@ import {
   type AcademyModule,
   type AcademyResource,
   type AssessmentQuestion,
+  type ProcessStep,
 } from "@/lib/trainingAcademy";
 import { PageHeader, Panel } from "@/components/app/ui-kit";
 import { Button } from "@/components/ui/button";
@@ -151,7 +161,115 @@ function ResourceRow({ resource }: { resource: AcademyResource }) {
   );
 }
 
-function ProcessStepCard({ step }: { step: AcademyModule["processFlow"][number] }) {
+// ── Step media ───────────────────────────────────────────────────
+// A step's best available medium plays: video → screenshot → illustration.
+// Local placeholder files that have not been produced yet fail to load and the
+// step silently falls down the chain, so no broken image or video ever renders.
+
+/** Returns an embed URL for YouTube/Vimeo links, or null for plain video files. */
+const embedSrc = (url: string | undefined): string | null => {
+  if (!url) return null;
+  if (/youtube(?:-nocookie)?\.com\/embed\//i.test(url) || /player\.vimeo\.com\/video\//i.test(url)) {
+    return url;
+  }
+  const yt = url.match(/(?:youtube\.com\/(?:watch\?v=|shorts\/)|youtu\.be\/)([\w-]{6,})/i);
+  return yt ? `https://www.youtube.com/embed/${yt[1]}` : null;
+};
+
+function StepMedia({ step }: { step: ProcessStep }) {
+  const [shotBroken, setShotBroken] = useState(false);
+  const [videoBroken, setVideoBroken] = useState(false);
+
+  const videoUrl = step.videoUrl;
+  const imageUrl = step.imageUrl;
+
+  // 1. Video walkthrough (file or embed) — the medium that does the teaching.
+  if (videoUrl && !videoBroken) {
+    const embed = embedSrc(videoUrl);
+    return (
+      <figure className="mt-3 overflow-hidden rounded-lg border border-border bg-muted/30">
+        {embed ? (
+          <div className="aspect-video w-full">
+            <iframe
+              src={embed}
+              title={step.videoCaption ?? step.title}
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen"
+              allowFullScreen
+              className="h-full w-full"
+            />
+          </div>
+        ) : (
+          <video
+            controls
+            preload="metadata"
+            src={videoUrl}
+            onError={() => setVideoBroken(true)}
+            className="aspect-video w-full bg-black/90"
+          />
+        )}
+        {step.videoCaption && (
+          <figcaption className="px-3 py-2 text-xs italic text-muted-foreground">
+            {step.videoCaption}
+          </figcaption>
+        )}
+      </figure>
+    );
+  }
+
+  // 2. Real interface screenshot.
+  if (imageUrl && !shotBroken) {
+    return (
+      <figure className="mt-3 overflow-hidden rounded-lg border border-border bg-muted/30">
+        <img
+          src={imageUrl}
+          alt={step.imageAltText ?? step.title}
+          loading="lazy"
+          onError={() => setShotBroken(true)}
+          className="h-auto w-full object-cover"
+        />
+        {step.imageAltText && (
+          <figcaption className="px-3 py-2 text-xs italic text-muted-foreground">
+            {step.imageAltText}
+          </figcaption>
+        )}
+      </figure>
+    );
+  }
+
+  // 3. Inline HTML/CSS illustration — ships with the code, always renders.
+  if (step.illustration) {
+    return (
+      <div
+        className="mt-3 overflow-hidden rounded-lg"
+        dangerouslySetInnerHTML={{ __html: step.illustration }}
+      />
+    );
+  }
+
+  // 4. Nothing has shipped yet — branded pending note with the path to fill in.
+  const pendingPath = videoUrl ?? imageUrl;
+  const pendingLabel = videoUrl
+    ? "Video walkthrough — recording pending"
+    : imageUrl
+      ? "Interface screenshot — capture pending"
+      : "Media pending";
+  const pendingNote = step.videoCaption ?? step.imageAltText ?? undefined;
+  return (
+    <div className="mt-3 rounded-lg border border-dashed border-border bg-muted/30 p-3">
+      <p className="flex items-center gap-1.5 text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
+        <Video className="h-3.5 w-3.5" /> {pendingLabel}
+      </p>
+      {pendingNote && <p className="mt-1 text-xs italic text-muted-foreground">{pendingNote}</p>}
+      {pendingPath && (
+        <p className="mt-2 font-mono text-[10px] leading-relaxed text-muted-foreground/80">
+          {pendingPath}
+        </p>
+      )}
+    </div>
+  );
+}
+
+function ProcessStepCard({ step }: { step: ProcessStep }) {
   return (
     <div className="flex gap-4">
       <div className="flex flex-col items-center">
@@ -163,29 +281,12 @@ function ProcessStepCard({ step }: { step: AcademyModule["processFlow"][number] 
       <div className="flex-1 pb-6">
         <h4 className="text-sm font-semibold">{step.title}</h4>
         <p className="mt-1 text-sm leading-relaxed text-muted-foreground">{step.description}</p>
-        {step.imageUrl ? (
-          <figure className="mt-3 overflow-hidden rounded-lg border border-border bg-muted/30">
-            <img
-              src={step.imageUrl}
-              alt={step.imageAltText}
-              loading="lazy"
-              className="h-auto w-full object-cover"
-            />
-            <figcaption className="px-3 py-2 text-xs italic text-muted-foreground">
-              {step.imageAltText}
-            </figcaption>
-          </figure>
-        ) : (
-          <div className="mt-3 rounded-lg border border-dashed border-border bg-muted/30 p-3">
-            <p className="flex items-center gap-1.5 text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
-              <ImageIcon className="h-3.5 w-3.5" /> Image placeholder
-            </p>
-            <p className="mt-1 text-xs italic text-muted-foreground">{step.imageAltText}</p>
-            <p className="mt-2 font-mono text-[10px] leading-relaxed text-muted-foreground/80">
-              {step.imagePrompt}
-            </p>
-          </div>
-        )}
+        {/* Keyed by media paths: remounts the renderer when the step's media
+            changes, so a "broken placeholder" state never carries over. */}
+        <StepMedia
+          key={`${step.videoUrl ?? ""}|${step.imageUrl ?? ""}`}
+          step={step}
+        />
       </div>
     </div>
   );
@@ -596,7 +697,10 @@ function ModulePage() {
       </Panel>
 
       {/* Process flow */}
-      <Panel title="Process flow" description="The module's core teaching sequence — each step has a placeholder image prompt for the design team">
+      <Panel
+        title="Process flow"
+        description="The module's core teaching sequence — each step plays a video walkthrough, a real interface screenshot, or a branded inline illustration"
+      >
         <div className="space-y-0">
           {mod.processFlow.map((step) => (
             <ProcessStepCard key={step.stepNumber} step={step} />
@@ -618,6 +722,16 @@ function ModulePage() {
                   </span>
                 </div>
                 <RichText content={lesson.content} />
+                {lesson.stepImages && lesson.stepImages.length > 0 && (
+                  <div className="mt-4 rounded-lg border border-border bg-muted/20 p-4">
+                    <p className="mb-3 text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
+                      In-lesson flow
+                    </p>
+                    {lesson.stepImages.map((s) => (
+                      <ProcessStepCard key={s.stepNumber} step={s} />
+                    ))}
+                  </div>
+                )}
                 {lesson.resources && lesson.resources.length > 0 && (
                   <div className="mt-3 flex flex-wrap gap-2">
                     {lesson.resources.map((r) => (
