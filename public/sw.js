@@ -28,8 +28,8 @@ self.addEventListener("push", (event) => {
   const url = payload.url || "/app/notifications";
   const options = {
     body: payload.body || "",
-    icon: payload.icon || "/icons/icon-192.png",
-    badge: payload.badge || "/icons/icon-192.png",
+    icon: payload.icon || "/icons/app-icon-192x192.png",
+    badge: payload.badge || "/icons/app-icon-192x192.png",
     tag: payload.tag || undefined,
     renotify: Boolean(payload.tag),
     timestamp: payload.timestamp || Date.now(),

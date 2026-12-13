@@ -24,8 +24,8 @@ export function useDesktopNotifications() {
 function showDesktopNotification(title: string, body?: string | null, tag?: string) {
   if (!("Notification" in window) || Notification.permission !== "granted") return;
   const options: NotificationOptions = {
-    icon: "/icons/icon-192.png",
-    badge: "/icons/icon-192.png",
+    icon: "/icons/app-icon-192x192.png",
+    badge: "/icons/app-icon-192x192.png",
   };
   if (body) options.body = body;
   if (tag) options.tag = tag;

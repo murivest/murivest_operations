@@ -88,8 +88,8 @@ serve(async (req) => {
         body: item.body ?? "",
         url: item.url || "/app/notifications",
         tag: item.tag || undefined,
-        icon: "/icons/icon-192.png",
-        badge: "/icons/icon-192.png",
+        icon: "/icons/app-icon-192x192.png",
+        badge: "/icons/app-icon-192x192.png",
       });
 
       let delivered = false;
