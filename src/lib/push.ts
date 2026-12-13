@@ -10,7 +10,15 @@
 
 import { newTables } from "./queries";
 
-const VAPID_PUBLIC_KEY = import.meta.env["VITE_VAPID_PUBLIC_KEY"] as string | undefined;
+function sanitizeVapidKey(raw: string | undefined): string | undefined {
+  if (!raw) return undefined;
+  // Env values sometimes arrive with surrounding quotes or whitespace when
+  // pasted into dashboards — strip them so atob() never chokes on the key.
+  const cleaned = raw.trim().replace(/^["']+|["']+$/g, "").replace(/\s+/g, "");
+  return cleaned || undefined;
+}
+
+const VAPID_PUBLIC_KEY = sanitizeVapidKey(import.meta.env["VITE_VAPID_PUBLIC_KEY"] as string | undefined);
 
 export function isPushSupported(): boolean {
   return (
@@ -37,7 +45,14 @@ export function isIOS(): boolean {
 function urlBase64ToUint8Array(base64String: string): Uint8Array {
   const padding = "=".repeat((4 - (base64String.length % 4)) % 4);
   const base64 = (base64String + padding).replace(/-/g, "+").replace(/_/g, "/");
-  const rawData = window.atob(base64);
+  let rawData: string;
+  try {
+    rawData = window.atob(base64);
+  } catch {
+    throw new Error(
+      "Device notifications are misconfigured on the server (the public key is invalid). Please tell your administrator.",
+    );
+  }
   const outputArray = new Uint8Array(rawData.length);
   for (let i = 0; i < rawData.length; i++) outputArray[i] = rawData.charCodeAt(i);
   return outputArray;
@@ -80,9 +95,15 @@ export async function subscribeToPush(userId: string): Promise<void> {
   const registration = await navigator.serviceWorker.ready;
   let subscription = await registration.pushManager.getSubscription();
   if (!subscription) {
+    const applicationServerKey = urlBase64ToUint8Array(VAPID_PUBLIC_KEY);
+    if (applicationServerKey.length !== 65) {
+      throw new Error(
+        "Device notifications are misconfigured on the server (the public key is invalid). Please tell your administrator.",
+      );
+    }
     subscription = await registration.pushManager.subscribe({
       userVisibleOnly: true,
-      applicationServerKey: urlBase64ToUint8Array(VAPID_PUBLIC_KEY) as BufferSource,
+      applicationServerKey: applicationServerKey as BufferSource,
     });
   }
 
@@ -100,6 +121,21 @@ export async function subscribeToPush(userId: string): Promise<void> {
     { onConflict: "endpoint" },
   );
   if (error) throw error;
+}
+
+/**
+ * Mandatory-start helper: when permission was already granted on this device
+ * (e.g. via the desktop-notification prompt) but no push subscription exists
+ * yet, subscribe silently — no extra tap needed. Returns true when this
+ * device ends up subscribed. Never prompts.
+ */
+export async function ensurePushSubscribed(userId: string): Promise<boolean> {
+  if (!isPushSupported() || !VAPID_PUBLIC_KEY) return false;
+  const status = await getPushStatus();
+  if (status.subscribed) return true;
+  if (status.permission !== "granted") return false;
+  await subscribeToPush(userId);
+  return true;
 }
 
 export async function unsubscribeFromPush(): Promise<void> {

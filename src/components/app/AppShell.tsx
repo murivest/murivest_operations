@@ -62,7 +62,7 @@ import {
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { useNotificationListener } from "@/hooks/use-desktop-notifications";
-import { getPushStatus, isIOS, isStandalone, subscribeToPush } from "@/lib/push";
+import { ensurePushSubscribed, getPushStatus, isIOS, isStandalone, subscribeToPush } from "@/lib/push";
 import { WebsiteActivityListener } from "@/components/app/WebsiteActivityListener";
 import { toast } from "sonner";
 
@@ -364,6 +364,17 @@ function DeviceActions() {
       .then((s) => {
         setSubscribed(s.subscribed);
         setPermissionDenied(s.permission === "denied");
+        // Mandatory start: if permission was already granted on this device
+        // but no push subscription exists yet, subscribe silently now.
+        if (s.permission === "granted" && !s.subscribed && profile?.id) {
+          ensurePushSubscribed(profile.id)
+            .then((ok) => {
+              if (ok) setSubscribed(true);
+            })
+            .catch(() => {
+              // Silent best-effort; the required banner still prompts.
+            });
+        }
       })
       .catch(() => setSubscribed(false));
     return () => window.removeEventListener("beforeinstallprompt", onBeforeInstall);
@@ -433,6 +444,70 @@ function DeviceActions() {
         </button>
       ) : null}
     </>
+  );
+}
+
+// Mandatory-start banner: device notifications are required for every staff
+// member, so this stays on screen (no dismiss) until this device is
+// subscribed — or the browser blocks them, in which case it explains how to
+// allow them. Browsers only show the permission prompt from a user gesture,
+// so the button is the one mandatory tap.
+function PushRequiredBanner() {
+  const { profile } = useAuth();
+  const [status, setStatus] = useState<Awaited<ReturnType<typeof getPushStatus>> | null>(null);
+  const [busy, setBusy] = useState(false);
+
+  useEffect(() => {
+    getPushStatus().then(setStatus).catch(() => setStatus(null));
+  }, []);
+
+  if (!profile?.id || !status || !status.supported || !status.configured || status.subscribed) {
+    return null;
+  }
+
+  const denied = status.permission === "denied";
+  const iosNeedsInstall = isIOS() && !isStandalone();
+
+  async function enable() {
+    if (!profile?.id || busy) return;
+    setBusy(true);
+    try {
+      await subscribeToPush(profile.id);
+      setStatus(await getPushStatus());
+      toast.success("Device notifications enabled — reminders will appear in your notification bar.");
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Unable to enable device notifications.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <div className="flex flex-wrap items-center gap-3 rounded-lg border border-primary/40 bg-primary/5 px-4 py-3">
+      <BellRing className="size-5 flex-none text-primary" />
+      <p className="min-w-0 flex-1 text-sm text-foreground">
+        <span className="font-semibold">Device notifications are required.</span>{" "}
+        {denied
+          ? "Notifications are blocked for Murivest in this browser — allow them in your browser's site settings, then reload this page so task, outcome and inquiry reminders reach this device."
+          : iosNeedsInstall
+            ? "Install Murivest on this iPhone/iPad first (Share → Add to Home Screen, then open it from the home screen), then enable notifications so reminders reach this device even when the app is closed."
+            : "Enable notifications on this device so task, outcome, inquiry and appointment reminders appear in your notification bar — even when Murivest is closed."}
+      </p>
+      {iosNeedsInstall && !denied ? (
+        <Button
+          size="sm"
+          variant="outline"
+          onClick={() =>
+            toast.info("On iPhone/iPad: tap Share → “Add to Home Screen”, open Murivest from the home screen, then tap Enable notifications.")
+          }
+        >
+          How to install
+        </Button>
+      ) : null}
+      <Button size="sm" onClick={enable} disabled={busy || denied || iosNeedsInstall}>
+        {busy ? "Enabling…" : "Enable device notifications"}
+      </Button>
+    </div>
   );
 }
 
@@ -838,6 +913,7 @@ export function AppShell({
         </header>
         <main className="mx-auto w-full max-w-[1400px] flex-1 space-y-6 px-4 py-6 lg:px-8">
           <LoginBanner />
+          <PushRequiredBanner />
           {children}
         </main>
       </div>
