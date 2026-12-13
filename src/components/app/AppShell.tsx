@@ -63,6 +63,7 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { useNotificationListener } from "@/hooks/use-desktop-notifications";
 import { getPushStatus, isIOS, isStandalone, subscribeToPush } from "@/lib/push";
+import { WebsiteActivityListener } from "@/components/app/WebsiteActivityListener";
 import { toast } from "sonner";
 
 type NavItem = {
@@ -784,6 +785,7 @@ export function AppShell({
               <Compass className="size-5" />
             </button>
             <DeviceActions />
+            <WebsiteActivityListener />
             <NotificationBell />
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
