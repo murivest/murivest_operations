@@ -62,7 +62,7 @@ import {
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { useNotificationListener } from "@/hooks/use-desktop-notifications";
-import { ensurePushSubscribed, getPushStatus, isIOS, isStandalone, subscribeToPush } from "@/lib/push";
+import { ensurePushSubscribed, flushPushQueue, getPushStatus, isIOS, isStandalone, subscribeToPush } from "@/lib/push";
 import { WebsiteActivityListener } from "@/components/app/WebsiteActivityListener";
 import { toast } from "sonner";
 
@@ -378,6 +378,16 @@ function DeviceActions() {
       })
       .catch(() => setSubscribed(false));
     return () => window.removeEventListener("beforeinstallprompt", onBeforeInstall);
+  }, []);
+
+  // Drain queued device pushes promptly while any staff client is open, so
+  // delivery does not depend solely on the cron schedule.
+  useEffect(() => {
+    void flushPushQueue();
+    const timer = window.setInterval(() => {
+      void flushPushQueue();
+    }, 60_000);
+    return () => window.clearInterval(timer);
   }, []);
 
   async function handleInstall() {

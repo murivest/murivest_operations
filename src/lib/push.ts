@@ -147,3 +147,38 @@ export async function unsubscribeFromPush(): Promise<void> {
   await subscription.unsubscribe();
   await newTables.from("push_subscriptions").delete().eq("endpoint", endpoint);
 }
+
+/** Send an immediate test push to this user's devices via send-push
+ *  (direct mode). Throws with the server's message on failure so the UI can
+ *  show exactly what went wrong (missing subscription, VAPID mismatch…). */
+export async function sendTestPush(userId: string): Promise<void> {
+  const { data, error } = await newTables.functions.invoke("send-push", {
+    body: {
+      user_id: userId,
+      title: "Murivest test notification",
+      body: "Device notifications are working on this device.",
+      url: "/app/dashboard",
+    },
+  });
+  if (error) {
+    const message =
+      (data as { error?: string } | null)?.error ??
+      (error as { message?: string })?.message ??
+      "Test push failed.";
+    throw new Error(message);
+  }
+  if ((data as { error?: string } | null)?.error) {
+    throw new Error((data as { error: string }).error);
+  }
+}
+
+/** Flush the queued device pushes now (drain mode). Best-effort: the cron
+ *  also does this every 2 minutes; calling from any open staff client keeps
+ *  delivery working even if the cron schedule is missing. */
+export async function flushPushQueue(): Promise<void> {
+  try {
+    await newTables.functions.invoke("send-push", { body: {} });
+  } catch {
+    // Function may not be deployed yet — cron will drain when it is.
+  }
+}

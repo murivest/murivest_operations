@@ -7,7 +7,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/lib/auth";
 import { COMPANY, ROLE_LABEL } from "@/lib/constants";
 import { friendlyError, initials, text } from "@/lib/format";
-import { getPushStatus, subscribeToPush, unsubscribeFromPush, type PushStatus } from "@/lib/push";
+import { getPushStatus, sendTestPush, subscribeToPush, unsubscribeFromPush, type PushStatus } from "@/lib/push";
 import { DetailItem, Field, PageHeader, Panel } from "@/components/app/ui-kit";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -88,6 +88,18 @@ function SettingsPage() {
       toast.success("Device notifications disabled on this device.");
     } catch {
       toast.error("Unable to disable device notifications.");
+    } finally {
+      setPushBusy(false);
+    }
+  }
+  async function testDeviceNotifications() {
+    if (!profile?.id) return;
+    setPushBusy(true);
+    try {
+      await sendTestPush(profile.id);
+      toast.success("Test notification sent — check your notification bar/shade.");
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Test notification failed.");
     } finally {
       setPushBusy(false);
     }
@@ -191,9 +203,14 @@ function SettingsPage() {
             </p>
             {pushStatus?.supported && pushStatus.configured ? (
               pushStatus.subscribed ? (
-                <Button variant="outline" size="sm" onClick={disableDeviceNotifications} disabled={pushBusy}>
-                  {pushBusy ? "Disabling…" : "Disable on this device"}
-                </Button>
+                <>
+                  <Button size="sm" onClick={testDeviceNotifications} disabled={pushBusy}>
+                    {pushBusy ? "Sending…" : "Send test notification"}
+                  </Button>
+                  <Button variant="outline" size="sm" onClick={disableDeviceNotifications} disabled={pushBusy}>
+                    Disable on this device
+                  </Button>
+                </>
               ) : (
                 <Button size="sm" onClick={enableDeviceNotifications} disabled={pushBusy || pushStatus.permission === "denied"}>
                   {pushBusy ? "Enabling…" : "Enable on this device"}

@@ -44,6 +44,9 @@ project_id = "xbpxwykdxjbzfjvhqmnz"
     verify_jwt = false,
     import_map = "./functions/notification-cron/import_map.json"
   }
+  send-push = {
+    verify_jwt = false
+  }
 
 [cron]
   # Run every 15 minutes during business hours (8am-6pm EAT)

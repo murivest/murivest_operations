@@ -1,19 +1,21 @@
 // supabase/functions/send-push/index.ts
 // Murivest Operations — Web Push sender.
 //
-// Drains public.push_queue (every row queued by the notifications trigger in
-// migration 20261212000011) and delivers each one to the recipient's installed
-// devices via VAPID Web Push — the OS notification bar/shade on phones and
-// computers, even when the app is closed. Called by notification-cron next to
-// send-email; can also be invoked directly (service role) to flush on demand.
+// Two modes:
+//   1. Drain (default, called by notification-cron): delivers every queued
+//      row in public.push_queue to the recipient's installed devices via
+//      VAPID Web Push — the OS notification bar/shade, app closed or not.
+//   2. Direct test: body { user_id, title?, body?, url? } sends one push to
+//      that user's devices immediately. The caller's JWT must belong to
+//      user_id (used by Settings → "Send test notification to this device").
 //
-// Required secrets (Supabase dashboard → Edge Functions →Secrets, or
+// Required secrets (Supabase dashboard → Edge Functions → Secrets, or
 // `supabase secrets set ...`):
-//   VAPID_PUBLIC_KEY   — same key exposed to the app as VITE_VAPID_PUBLIC_KEY
-//   VAPID_PRIVATE_KEY  — generate once (see README in this folder's history /
-//                        `npx web-push generate-vapid-keys`), keep secret
-//   VAPID_SUBJECT      — e.g. mailto:ops@murivest.com (optional, defaults below)
-// SUPABASE_URL / SUPABASE_SERVICE_ROLE_KEY are injected automatically.
+//   VAPID_PUBLIC_KEY   — must be the SAME key the app uses as
+//                        VITE_VAPID_PUBLIC_KEY (a mismatched pair fails delivery)
+//   VAPID_PRIVATE_KEY  — keep secret
+//   VAPID_SUBJECT      — e.g. mailto:ops@murivest.com (optional)
+// SUPABASE_URL / SUPABASE_SERVICE_ROLE_KEY / SUPABASE_ANON_KEY are injected.
 
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
@@ -23,7 +25,54 @@ import webPush from "npm:web-push@3.6.7";
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+  "Access-Control-Allow-Methods": "POST, OPTIONS",
 };
+
+type PushPayload = {
+  title: string;
+  body: string;
+  url: string;
+  tag?: string;
+};
+
+async function deliver(
+  supabase: any,
+  subs: any[],
+  payload: PushPayload,
+): Promise<{ delivered: boolean; deadIds: string[]; error?: string }> {
+  const deadIds: string[] = [];
+  let delivered = false;
+  let lastError = "";
+  const body = JSON.stringify({
+    title: payload.title,
+    body: payload.body ?? "",
+    url: payload.url || "/app/notifications",
+    tag: payload.tag || undefined,
+    icon: "/icons/app-icon-192x192.png",
+    badge: "/icons/app-icon-192x192.png",
+  });
+
+  for (const sub of subs) {
+    try {
+      await (webPush as any).sendNotification(
+        { endpoint: sub.endpoint, keys: { p256dh: sub.p256dh, auth: sub.auth } },
+        body,
+        { TTL: 60 * 60 * 24, urgency: "high" },
+      );
+      delivered = true;
+    } catch (err: any) {
+      const status = err?.statusCode;
+      lastError = `${status ?? "?"} ${err?.message ?? err}`;
+      console.error("Web Push failed:", status, err?.message);
+      if (status === 404 || status === 410) deadIds.push(sub.id);
+    }
+  }
+
+  if (deadIds.length) {
+    await supabase.from("push_subscriptions").delete().in("id", deadIds);
+  }
+  return { delivered, deadIds, error: delivered ? undefined : lastError };
+}
 
 serve(async (req) => {
   if (req.method === "OPTIONS") {
@@ -43,7 +92,58 @@ serve(async (req) => {
 
     (webPush as any).setVapidDetails(vapidSubject, vapidPublic, vapidPrivate);
     const supabase = createClient(supabaseUrl, serviceKey);
+    const requestBody = await req.json().catch(() => ({}));
 
+    // ── Direct test mode (single user, caller must be that user) ──────
+    if (requestBody.user_id) {
+      const anonKey = Deno.env.get("SUPABASE_ANON_KEY") ?? serviceKey;
+      const authHeader = req.headers.get("Authorization") ?? "";
+      const userClient = createClient(supabaseUrl, anonKey, {
+        global: { headers: { Authorization: authHeader } },
+      });
+      const { data: { user } } = await userClient.auth.getUser();
+      if (!user || user.id !== requestBody.user_id) {
+        return json({ error: "unauthorized" }, 401);
+      }
+
+      const { data: subs } = await supabase
+        .from("push_subscriptions")
+        .select("id, endpoint, p256dh, auth")
+        .eq("user_id", requestBody.user_id);
+
+      if (!subs?.length) {
+        return json({ error: "No device subscription found for this user — enable device notifications first." }, 404);
+      }
+
+      const result = await deliver(supabase, subs, {
+        title: requestBody.title || "Murivest test notification",
+        body: requestBody.body || "Device notifications are working on this device.",
+        url: requestBody.url || "/app/dashboard",
+        tag: `test-${Date.now()}`,
+      });
+      return json(
+        result.delivered
+          ? { sent: subs.length, failed: 0 }
+          : { error: `Push delivery failed: ${result.error}` },
+        result.delivered ? 200 : 502,
+      );
+    }
+
+    // ── Drain-mode auth ─────────────────────────────────────────────────
+    // verify_jwt=false at the gateway (so CORS preflight passes), so enforce
+    // auth here: the service-role key (notification-cron) or any signed-in
+    // staff user (browser flush from AppShell). Anonymous callers are refused.
+    const bearer = (req.headers.get("Authorization") ?? "").replace(/^Bearer\s+/i, "");
+    if (bearer !== serviceKey) {
+      const anonKey = Deno.env.get("SUPABASE_ANON_KEY") ?? serviceKey;
+      const userClient = createClient(supabaseUrl, anonKey, {
+        global: { headers: { Authorization: req.headers.get("Authorization") ?? "" } },
+      });
+      const { data: { user } } = await userClient.auth.getUser();
+      if (!user) return json({ error: "unauthorized" }, 401);
+    }
+
+    // ── Drain mode: deliver the queue ──────────────────────────────────
     const { data: queue, error: qErr } = await supabase
       .from("push_queue")
       .select("id, recipient_id, title, body, url, tag")
@@ -72,7 +172,6 @@ serve(async (req) => {
     let sent = 0;
     let failed = 0;
     let skipped = 0;
-    const deadSubIds: string[] = [];
     const doneIds: string[] = [];
 
     for (const item of queue) {
@@ -82,44 +181,17 @@ serve(async (req) => {
         doneIds.push(item.id);
         continue;
       }
-
-      const payload = JSON.stringify({
+      const result = await deliver(supabase, userSubs, {
         title: item.title,
         body: item.body ?? "",
         url: item.url || "/app/notifications",
-        tag: item.tag || undefined,
-        icon: "/icons/app-icon-192x192.png",
-        badge: "/icons/app-icon-192x192.png",
+        tag: item.tag,
       });
-
-      let delivered = false;
-      for (const sub of userSubs) {
-        try {
-          await (webPush as any).sendNotification(
-            { endpoint: sub.endpoint, keys: { p256dh: sub.p256dh, auth: sub.auth } },
-            payload,
-            { TTL: 60 * 60 * 24, urgency: "high" },
-          );
-          delivered = true;
-        } catch (err: any) {
-          const status = err?.statusCode;
-          if (status === 404 || status === 410) {
-            // Subscription is gone (uninstalled / browser reset) — prune it.
-            deadSubIds.push(sub.id);
-          } else {
-            console.error("Web Push failed:", status, err?.message);
-          }
-        }
-      }
-
-      if (delivered) sent++;
+      if (result.delivered) sent++;
       else failed++;
       doneIds.push(item.id);
     }
 
-    if (deadSubIds.length) {
-      await supabase.from("push_subscriptions").delete().in("id", deadSubIds);
-    }
     if (doneIds.length) {
       await supabase
         .from("push_queue")

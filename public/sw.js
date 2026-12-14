@@ -13,7 +13,11 @@ self.addEventListener("activate", (event) => {
 
 self.addEventListener("fetch", (event) => {
   // Network passthrough (required for installability); no stale caching.
-  event.respondWith(fetch(event.request));
+  // Swallow network failures (e.g. a CORS-blocked background call) so they
+  // surface as a plain 503 response instead of uncaught promise noise.
+  event.respondWith(
+    fetch(event.request).catch(() => new Response("", { status: 503 })),
+  );
 });
 
 self.addEventListener("push", (event) => {
