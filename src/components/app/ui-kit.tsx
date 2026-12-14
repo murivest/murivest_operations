@@ -1,8 +1,40 @@
-import type { ReactNode } from "react";
-import { Loader2, Search } from "lucide-react";
+import { useState, type ReactNode } from "react";
+import { useQueryClient } from "@tanstack/react-query";
+import { Loader2, RefreshCw, Search } from "lucide-react";
 
 import { cn } from "@/lib/utils";
 import { Input } from "@/components/ui/input";
+
+export function CardRefreshButton({ className }: { className?: string }) {
+  const queryClient = useQueryClient();
+  const [refreshing, setRefreshing] = useState(false);
+
+  async function handleRefresh() {
+    if (refreshing) return;
+    setRefreshing(true);
+    try {
+      await queryClient.invalidateQueries();
+    } finally {
+      setRefreshing(false);
+    }
+  }
+
+  return (
+    <button
+      type="button"
+      onClick={handleRefresh}
+      disabled={refreshing}
+      title="Refresh data"
+      aria-label="Refresh data"
+      className={cn(
+        "inline-flex size-7 shrink-0 items-center justify-center rounded-sm text-muted-foreground transition-colors hover:bg-accent hover:text-foreground disabled:opacity-60",
+        className,
+      )}
+    >
+      <RefreshCw className={cn("size-3.5", refreshing && "animate-spin")} />
+    </button>
+  );
+}
 
 export function PageHeader({
   title,
@@ -51,7 +83,8 @@ export function StatCard({
   return (
     <div className="surface relative overflow-hidden rounded-md p-4">
       <span className={cn("absolute inset-y-0 left-0 w-[3px]", accent)} />
-      <p className="label-caps">{label}</p>
+      <CardRefreshButton className="absolute right-2 top-2" />
+      <p className="label-caps pr-8">{label}</p>
       <p className="mt-2 text-2xl font-semibold tabular-nums text-foreground">{value}</p>
       {hint ? <p className="mt-1 text-xs text-muted-foreground">{hint}</p> : null}
     </div>
@@ -72,7 +105,7 @@ export function Panel({
   className?: string;
 }) {
   return (
-    <section className={cn("surface rounded-md", className)}>
+    <section className={cn("surface relative rounded-md", className)}>
       {title ? (
         <header className="flex items-center justify-between gap-3 border-b border-border px-4 py-3">
           <div>
@@ -81,9 +114,14 @@ export function Panel({
               <p className="text-xs text-muted-foreground">{description}</p>
             ) : null}
           </div>
-          {actions}
+          <div className="flex items-center gap-1">
+            {actions}
+            <CardRefreshButton />
+          </div>
         </header>
-      ) : null}
+      ) : (
+        <CardRefreshButton className="absolute right-2 top-2 z-10 bg-background/60 backdrop-blur-sm" />
+      )}
       <div className={cn(title ? "p-4" : "p-4")}>{children}</div>
     </section>
   );

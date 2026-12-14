@@ -18,7 +18,12 @@ function sanitizeVapidKey(raw: string | undefined): string | undefined {
   return cleaned || undefined;
 }
 
-const VAPID_PUBLIC_KEY = sanitizeVapidKey(import.meta.env["VITE_VAPID_PUBLIC_KEY"] as string | undefined);
+// Fallback public key (VAPID public keys are public by design; the env var
+// takes precedence when set). Keeps device notifications working on hosts
+// whose build env lacks VITE_VAPID_PUBLIC_KEY.
+const VAPID_PUBLIC_KEY =
+  sanitizeVapidKey(import.meta.env["VITE_VAPID_PUBLIC_KEY"] as string | undefined) ??
+  "BGgE9WQnJE5LDP6XN1jWRyFtqECQ0a3VH-pHjxwJzsxVvxSuYJXgRyIGr_ImnnkExCCPRuf83E8Gd2zkdTUuiqo";
 
 export function isPushSupported(): boolean {
   return (
@@ -161,10 +166,21 @@ export async function sendTestPush(userId: string): Promise<void> {
     },
   });
   if (error) {
-    const message =
+    // functions.invoke collapses non-2xx responses into a generic
+    // FunctionsHttpError — read the server's JSON body for the real reason.
+    let message =
       (data as { error?: string } | null)?.error ??
       (error as { message?: string })?.message ??
       "Test push failed.";
+    const context = (error as { context?: Response })?.context;
+    if (context?.clone) {
+      try {
+        const body = (await context.clone().json()) as { error?: string };
+        if (body?.error) message = body.error;
+      } catch {
+        // Non-JSON error body — keep the generic message.
+      }
+    }
     throw new Error(message);
   }
   if ((data as { error?: string } | null)?.error) {

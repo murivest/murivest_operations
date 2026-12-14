@@ -98,19 +98,25 @@ serve(async (req) => {
     if (requestBody.user_id) {
       const anonKey = Deno.env.get("SUPABASE_ANON_KEY") ?? serviceKey;
       const authHeader = req.headers.get("Authorization") ?? "";
+      const bearer = authHeader.replace(/^Bearer\s+/i, "");
       const userClient = createClient(supabaseUrl, anonKey, {
         global: { headers: { Authorization: authHeader } },
       });
-      const { data: { user } } = await userClient.auth.getUser();
+      // Pass the token explicitly — there is no stored session in an Edge
+      // Function, so getUser() without an argument would always fail.
+      const { data: { user } } = await userClient.auth.getUser(bearer);
       if (!user || user.id !== requestBody.user_id) {
         return json({ error: "unauthorized" }, 401);
       }
 
-      const { data: subs } = await supabase
+      const { data: subs, error: subsErr } = await supabase
         .from("push_subscriptions")
         .select("id, endpoint, p256dh, auth")
         .eq("user_id", requestBody.user_id);
 
+      if (subsErr) {
+        return json({ error: `Could not read device subscriptions: ${subsErr.message}` }, 500);
+      }
       if (!subs?.length) {
         return json({ error: "No device subscription found for this user — enable device notifications first." }, 404);
       }
@@ -139,7 +145,7 @@ serve(async (req) => {
       const userClient = createClient(supabaseUrl, anonKey, {
         global: { headers: { Authorization: req.headers.get("Authorization") ?? "" } },
       });
-      const { data: { user } } = await userClient.auth.getUser();
+      const { data: { user } } = await userClient.auth.getUser(bearer);
       if (!user) return json({ error: "unauthorized" }, 401);
     }
 
@@ -157,10 +163,13 @@ serve(async (req) => {
     }
 
     const recipientIds = [...new Set(queue.map((q: any) => q.recipient_id))];
-    const { data: subs } = await supabase
+    const { data: subs, error: subsErr } = await supabase
       .from("push_subscriptions")
       .select("id, user_id, endpoint, p256dh, auth")
       .in("user_id", recipientIds);
+    // Never mark queue rows sent when the subscription lookup failed —
+    // they'd be lost without ever being delivered.
+    if (subsErr) throw subsErr;
 
     const subsByUser = new Map<string, any[]>();
     for (const s of subs ?? []) {
