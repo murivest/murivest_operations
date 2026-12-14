@@ -1,0 +1,11 @@
+[build]
+  command = "npm run build"
+  # Nitro's Netlify preset writes the static site to dist/ (the server code goes
+  # to .netlify/functions-internal), so .output/public is never created.
+  publish = "dist"
+
+[build.environment]
+  # OPS_INGEST_SECRET is only read by the Supabase edge function, not by this
+  # site. Its current value is part of the public Supabase project ref, so it
+  # shows up in the Supabase URL in the built code and fails secrets scanning.
+  SECRETS_SCAN_OMIT_KEYS = "OPS_INGEST_SECRET"
