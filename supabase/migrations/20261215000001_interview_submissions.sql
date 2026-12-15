@@ -82,11 +82,21 @@ CREATE INDEX IF NOT EXISTS idx_interview_submissions_percentage
   ON public.interview_submissions (percentage DESC);
 CREATE INDEX IF NOT EXISTS idx_interview_submissions_status
   ON public.interview_submissions (status, created_at DESC);
-CREATE UNIQUE INDEX IF NOT EXISTS uq_interview_submissions_email
-  ON public.interview_submissions (lower(email));
-CREATE UNIQUE INDEX IF NOT EXISTS uq_interview_submissions_phone
-  ON public.interview_submissions (phone_normalized)
-  WHERE phone_normalized IS NOT NULL AND phone_normalized <> '';
+DO $$
+BEGIN
+  CREATE UNIQUE INDEX IF NOT EXISTS uq_interview_submissions_email
+    ON public.interview_submissions (lower(email));
+EXCEPTION WHEN unique_violation THEN
+  RAISE NOTICE 'uq_interview_submissions_email skipped (duplicate emails exist): %', SQLERRM;
+END $$;
+DO $$
+BEGIN
+  CREATE UNIQUE INDEX IF NOT EXISTS uq_interview_submissions_phone
+    ON public.interview_submissions (phone_normalized)
+    WHERE phone_normalized IS NOT NULL AND phone_normalized <> '';
+EXCEPTION WHEN unique_violation THEN
+  RAISE NOTICE 'uq_interview_submissions_phone skipped (duplicate phones exist): %', SQLERRM;
+END $$;
 CREATE INDEX IF NOT EXISTS idx_interview_submissions_ip
   ON public.interview_submissions (ip_address) WHERE ip_address IS NOT NULL;
 CREATE INDEX IF NOT EXISTS idx_interview_submissions_fingerprint
@@ -98,6 +108,9 @@ ALTER TABLE public.interview_submissions ENABLE ROW LEVEL SECURITY;
 
 REVOKE ALL ON public.interview_submissions FROM anon;
 GRANT SELECT, UPDATE, DELETE ON public.interview_submissions TO authenticated;
+-- The interview-access / submit-interview edge functions use the service
+-- role; without this grant every submission fails with permission denied.
+GRANT ALL ON public.interview_submissions TO service_role;
 
 -- No anon access: submissions are created only by the submit-interview edge
 -- function (service role) after the one-attempt duplicate check, so the

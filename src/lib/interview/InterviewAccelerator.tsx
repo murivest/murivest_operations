@@ -923,11 +923,12 @@ export function InterviewAccelerator() {
         return `<tr><td style="padding:8px 10px;border-bottom:1px solid #e2e8f0;color:#1e293b;">S${idx + 2} · ${esc(s.title)}</td><td style="padding:8px 10px;border-bottom:1px solid #e2e8f0;color:#1e293b;text-align:right;">${s.correct} / ${s.total}</td><td style="padding:8px 10px;border-bottom:1px solid #e2e8f0;width:110px;"><div style="height:6px;background:#e2e8f0;border-radius:3px;"><div style="height:6px;width:${pct}%;background:#2563eb;border-radius:3px;"></div></div></td></tr>`;
       })
       .join("");
+    const resultViolations = result.violations ?? [];
     const violationsHtml =
-      result.violations.length > 0
+      resultViolations.length > 0
         ? `<div style="background:#fef2f2;border-left:4px solid #dc2626;border-radius:0 8px 8px 0;padding:16px 18px;margin:20px 0;">
             <p style="margin:0 0 8px;font-weight:700;color:#991b1b;font-size:14px;">Examination rule violations recorded</p>
-            <p style="margin:0;color:#7f1d1d;font-size:14px;line-height:1.6;">${result.violations
+            <p style="margin:0;color:#7f1d1d;font-size:14px;line-height:1.6;">${resultViolations
               .map((v) => `${esc(v.type.replace(/_/g, " "))} (${esc(new Date(v.at).toLocaleString())})`)
               .join("<br>")}</p>
           </div>`
@@ -1431,14 +1432,14 @@ export function InterviewAccelerator() {
             </div>
           )}
 
-          {result.violations.length > 0 && (
+          {(result.violations ?? []).length > 0 && (
             <div className="mt-8 border border-red-300 bg-red-50 p-5">
               <p className="text-[11px] font-medium uppercase tracking-[0.2em] text-red-700">
                 Examination rule violation recorded
               </p>
               <p className="tnr mt-2 text-[14px] leading-[1.8] text-red-700">
                 Your attempt was submitted automatically after a prohibited action was detected (
-                {result.violations.map((v) => v.type.replace(/_/g, " ")).join(", ")}). This was
+                {(result.violations ?? []).map((v) => v.type.replace(/_/g, " ")).join(", ")}). This was
                 your only attempt and cannot be reopened.
               </p>
             </div>

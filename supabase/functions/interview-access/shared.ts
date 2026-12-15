@@ -29,12 +29,17 @@ export async function findExistingAttempt(
   if (id.ip) checks.push({ reason: 'network', column: 'ip_address', value: id.ip })
 
   for (const c of checks) {
-    const { data } = await supabase
+    const { data, error } = await supabase
       .from('interview_submissions')
       .select('id, reference, created_at')
       .eq(c.column, c.value)
       .limit(1)
       .maybeSingle()
+    if (error) {
+      // Never fail silently: a missing grant/column must be visible in logs.
+      console.error(`findExistingAttempt: ${c.column} lookup failed`, error)
+      continue
+    }
     if (data) return { reason: c.reason, id: data.id, reference: data.reference, created_at: data.created_at }
   }
   return null

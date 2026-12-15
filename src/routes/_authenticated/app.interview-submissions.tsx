@@ -89,7 +89,8 @@ function answerText(value: unknown): string {
 }
 
 function InterviewSubmissionsPage() {
-  const { profile } = useAuth();
+  const { profile, can } = useAuth();
+  const canViewSubmissions = can("onboarding.manage");
   const queryClient = useQueryClient();
   const [statusFilter, setStatusFilter] = useState("all");
   const [search, setSearch] = useState("");
@@ -363,15 +364,27 @@ function InterviewSubmissionsPage() {
           </Select>
         </div>
 
-        {submissionsQ.isLoading ? (
+        {!canViewSubmissions ? (
+          <EmptyState
+            message="You do not have permission to view interview submissions."
+            hint="This page requires the onboarding.manage permission (Managing Director / Operations Administrator). Ask an administrator to grant it, then refresh."
+          />
+        ) : submissionsQ.isLoading ? (
           <LoadingState label="Loading submissions…" />
         ) : submissionsQ.isError ? (
           <EmptyState
             message="Could not load submissions."
-            hint="Only onboarding administrators can view this page. If you are one, use the refresh button on this card."
+            hint={`${friendlyError(submissionsQ.error, "The submissions table could not be read.")} If this persists, check that migration 20261215000001 has been applied in the Supabase SQL Editor, then use the refresh button on this card.`}
           />
         ) : filtered.length === 0 ? (
-          <EmptyState message="No submissions match." />
+          submissions.length === 0 ? (
+            <EmptyState
+              message="No interview submissions yet."
+              hint="Candidates submit at /interview-accelerator. New results are also emailed to onboarding administrators and appear as in-app notifications."
+            />
+          ) : (
+            <EmptyState message="No submissions match this filter or search." />
+          )
         ) : (
           <ul className="divide-y divide-border">
             {filtered.map((sub) => (
