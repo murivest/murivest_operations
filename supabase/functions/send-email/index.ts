@@ -337,7 +337,7 @@ function buildEmailText({ recipientName, title, body, module, type, systemUrl }:
   return lines.join('\n').split('\n').map((l) => l.trim()).join('\n')
 }
 
-function buildEmailHtml({ recipientName, title, body, module, type, systemUrl, logoUrl }: EmailHtmlParams): string {
+function buildEmailHtml({ recipientName, title, body, module, type, systemUrl }: EmailHtmlParams): string {
   const moduleLabel = moduleLabelFor(module)
   const typeLabel = typeLabelFor(type)
   const settingsUrl = systemUrl.includes('/app/')
@@ -346,7 +346,7 @@ function buildEmailHtml({ recipientName, title, body, module, type, systemUrl, l
   const isHrWarning = type === 'hr_login_warning' || type === 'hr_login_warning_staff'
   const isLoginAlert = isHrWarning || type.startsWith('login_reminder')
   const alertStrip = isLoginAlert
-    ? `<tr><td style="background-color: ${isHrWarning ? '#fee2e2' : '#dbeafe'}; color: ${isHrWarning ? '#991b1b' : '#1e40af'}; padding: 12px 32px; text-align: center; font-size: 13px; font-weight: 700; letter-spacing: 0.03em;">${
+    ? `<tr><td style="background-color: ${isHrWarning ? '#fbe9e9' : '#faf0dd'}; color: ${isHrWarning ? '#8f1d1d' : '#7c5c15'}; border-bottom: 1px solid ${isHrWarning ? '#eec9c9' : '#e8d5ae'}; padding: 12px 36px; text-align: center; font-family: Arial, Helvetica, sans-serif; font-size: 12px; font-weight: 700; letter-spacing: 0.04em;">${
         isHrWarning
           ? 'HR DEPARTMENT — FORMAL WARNING: PLEASE LOG IN TO MURIVEST INTERNAL OPERATIONS IMMEDIATELY'
           : 'MURIVEST INTERNAL OPERATIONS — PLEASE LOG IN AND STAY UPDATED'
@@ -357,61 +357,43 @@ function buildEmailHtml({ recipientName, title, body, module, type, systemUrl, l
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>${escapeHtml(title)}</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<title>Murivest</title>
 </head>
-<body style="margin: 0; padding: 0; background-color: #e8eef5; font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Arial, sans-serif; color: #1e293b;">
-  <div style="display: none; max-height: 0; overflow: hidden; opacity: 0;">${escapeHtml(title)} — Murivest Internal Operations</div>
-  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background-color: #e8eef5; padding: 24px 12px;">
-    <tr><td align="center">
-      <table role="presentation" width="600" cellpadding="0" cellspacing="0" style="width: 600px; max-width: 100%; background-color: #ffffff; border: 1px solid #d7e1ee; border-radius: 10px; overflow: hidden;">
-        <!-- Header -->
-        <tr><td style="background-color: #eff6ff; border-bottom: 3px solid #2563eb; padding: 26px 32px; text-align: center;">
-          <img src="${escapeHtml(logoUrl)}" width="52" height="52" alt="Murivest" style="display: block; margin: 0 auto 10px; width: 52px; height: 52px; border: 0;">
-          <div style="font-size: 20px; font-weight: 700; letter-spacing: 0.22em; color: #1e3a8a;">MURIVEST</div>
-          <div style="margin-top: 4px; font-size: 11px; letter-spacing: 0.18em; text-transform: uppercase; color: #5b8cc4;">Internal Operations</div>
-        </td></tr>
-        ${alertStrip}
-        <!-- Content -->
-        <tr><td style="padding: 30px 34px 0;">
-          <p style="margin: 0 0 18px; font-size: 16px; line-height: 1.5; color: #334155;">Dear ${escapeHtml(recipientName)},</p>
-          <table role="presentation" width="100%" cellpadding="0" cellspacing="0">
-            <tr><td style="background-color: #eff6ff; border-left: 4px solid #2563eb; border-radius: 0 8px 8px 0; padding: 20px 22px;">
-              <h2 style="margin: 0 0 10px; font-size: 19px; line-height: 1.35; font-weight: 700; color: #1e3a8a;">${escapeHtml(title)}</h2>
-              ${body ? `<p style="margin: 0; font-size: 15px; line-height: 1.65; color: #334155;">${escapeHtml(body).replace(/\n/g, '<br>')}</p>` : ''}
-            </td></tr>
-          </table>
-          <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin-top: 22px; font-size: 13px;">
-            <tr>
-              <td style="padding: 9px 0; border-bottom: 1px solid #e2e8f0; color: #64748b; text-transform: uppercase; letter-spacing: 0.08em; font-size: 11px; font-weight: 600; width: 130px;">Module</td>
-              <td style="padding: 9px 0; border-bottom: 1px solid #e2e8f0; color: #1e293b; font-weight: 600;">${escapeHtml(moduleLabel)}</td>
-            </tr>
-            <tr>
-              <td style="padding: 9px 0; color: #64748b; text-transform: uppercase; letter-spacing: 0.08em; font-size: 11px; font-weight: 600;">Type</td>
-              <td style="padding: 9px 0; color: #1e293b; font-weight: 600;">${escapeHtml(typeLabel)}</td>
-            </tr>
-          </table>
-        </td></tr>
-        <!-- Call to action -->
-        <tr><td align="center" style="padding: 28px 34px 4px;">
-          <table role="presentation" cellpadding="0" cellspacing="0"><tr><td style="border-radius: 8px; background-color: #2563eb;">
-            <a href="${escapeHtml(systemUrl)}" style="display: inline-block; padding: 14px 34px; font-size: 15px; font-weight: 600; color: #ffffff; text-decoration: none; border-radius: 8px;">View in Murivest System</a>
-          </td></tr></table>
-        </td></tr>
-        <tr><td style="padding: 18px 34px 30px; text-align: center;">
-          <p style="margin: 0; font-size: 12px; line-height: 1.6; color: #64748b;">
-            This is an automated notification from Murivest Internal Operations.<br>
-            <a href="${escapeHtml(settingsUrl)}" style="color: #2563eb; text-decoration: underline;">Manage your notification preferences</a>
-          </p>
-        </td></tr>
-        <!-- Footer -->
-        <tr><td style="background-color: #f1f5f9; border-top: 1px solid #dbe4f0; padding: 16px 32px; text-align: center;">
-          <p style="margin: 0; font-size: 11px; line-height: 1.6; letter-spacing: 0.06em; color: #64748b;">MURIVEST GROUP LTD &mdash; CONFIDENTIAL<br>Internal use only. Do not forward without authorization.</p>
-        </td></tr>
-      </table>
-    </td></tr>
-  </table>
+<body style="margin:0;padding:0;background-color:#F2F1EC;-webkit-text-size-adjust:100%;">
+<div style="display:none;max-height:0;overflow:hidden;opacity:0;">${escapeHtml(title)} — Murivest Internal Operations</div>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#F2F1EC;">
+<tr><td align="center" style="padding:32px 16px;">
+<table role="presentation" width="560" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:560px;background-color:#FAF9F6;border:1px solid #E3E0D8;">
+<tr><td style="background-color:#0E2A1C;padding:26px 36px;">
+<div style="font-family:Georgia,'Times New Roman',serif;font-size:19px;letter-spacing:5px;color:#FAF9F6;">MURIVEST</div>
+<div style="margin-top:7px;width:40px;height:2px;background-color:#B8956B;"></div>
+<div style="margin-top:10px;font-family:Arial,Helvetica,sans-serif;font-size:10px;letter-spacing:2px;text-transform:uppercase;color:#8FA295;">Internal Operations</div>
+</td></tr>
+${alertStrip}
+<tr><td style="padding:36px;">
+<h1 style="margin:0 0 18px;font-family:Georgia,'Times New Roman',serif;font-size:21px;line-height:1.4;color:#1B4332;font-weight:normal;">${escapeHtml(title)}</h1>
+<div style="font-family:Arial,Helvetica,sans-serif;font-size:14px;line-height:1.8;color:#33322D;"><p style="margin:0 0 16px;">${escapeHtml(recipientName)},</p>${body ? `<p style="margin:0 0 16px;">${escapeHtml(body).replace(/\n/g, '<br>')}</p>` : ''}</div>
+<p style="margin:0;font-family:Arial,Helvetica,sans-serif;font-size:11px;letter-spacing:1px;text-transform:uppercase;color:#6B6B60;">${escapeHtml(moduleLabel)} &middot; ${escapeHtml(typeLabel)}</p>
+<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:30px 0 10px;">
+<tr><td style="background-color:#1B4332;">
+<a href="${escapeHtml(systemUrl)}" style="display:inline-block;padding:14px 34px;font-family:Arial,Helvetica,sans-serif;font-size:11px;letter-spacing:2px;text-transform:uppercase;color:#FAF9F6;text-decoration:none;border:1px solid #1B4332;">Open Murivest Operations</a>
+</td></tr>
+</table>
+<p style="margin:4px 0 0;font-family:Arial,Helvetica,sans-serif;font-size:11px;line-height:1.7;color:#6B6B60;">This is an automated notification from Murivest Internal Operations.</p>
+</td></tr>
+<tr><td style="background-color:#F4F2EC;border-top:1px solid #E3E0D8;padding:24px 36px;">
+<p style="margin:0;font-family:Arial,Helvetica,sans-serif;font-size:11px;line-height:1.75;color:#6B6B60;">
+Murivest Group Ltd &middot; 4th Avenue Parklands, Diamond Plaza, Nairobi &middot; Principal offices: Nairobi &middot; London<br>
+This message and any attachments are confidential and intended solely for the named recipient. If you have received it in error, please notify office@murivest.com and delete it; you must not disclose or use its contents.<br>
+<a href="${escapeHtml(settingsUrl)}" style="color:#1B4332;text-decoration:underline;">Manage your notification preferences</a>
+</p>
+</td></tr>
+</table>
+</td></tr>
+</table>
 </body>
 </html>
   `.trim()

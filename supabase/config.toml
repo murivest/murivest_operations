@@ -2,6 +2,13 @@ project_id = "xbpxwykdxjbzfjvhqmnz"
 
 [auth]
   enable_signup = true
+  site_url = "https://operations.murivest.com"
+  additional_redirect_urls = [
+    "https://operations.murivest.com/**",
+    "http://localhost:8080/**",
+    "http://localhost:3000/**",
+    "http://127.0.0.1:3000/**"
+  ]
 
 [auth.email]
   enable_signup = true
