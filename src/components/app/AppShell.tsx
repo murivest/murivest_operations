@@ -42,6 +42,8 @@ import {
   Search,
   Briefcase,
   Users,
+  Megaphone,
+  FileCheck,
 } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
 
@@ -136,6 +138,7 @@ const NAV: NavGroup[] = [
       { to: "/app/escalations", label: "Escalations", icon: AlertTriangle, permission: "escalations.view" },
       { to: "/app/reports", label: "Daily reports", icon: ChartNoAxesCombined, permission: "reports.view" },
       { to: "/app/work-log", label: "Work log", icon: ClipboardCheck, permission: "worklog.view" },
+      { to: "/app/social-posting", label: "Social posting", icon: Megaphone, permission: "social_posting.view" },
     ],
   },
   {
@@ -152,6 +155,7 @@ const NAV: NavGroup[] = [
     icon: ShieldCheck,
     items: [
       { to: "/app/users", label: "Staff & roles", icon: UserRound, permission: "users.view" },
+      { to: "/app/interview-submissions", label: "Interview submissions", icon: FileCheck, permission: "onboarding.manage" },
       { to: "/app/admin/countries", label: "Countries & markets", icon: Globe, permission: "countries.manage" },
       { to: "/app/email-requests", label: "Company email request", icon: MailOpen, permission: "email_requests.create" },
       { to: "/app/admin/email-requests", label: "Email requests", icon: MailOpen, permission: "email_requests.manage" },

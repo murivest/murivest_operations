@@ -17,6 +17,23 @@ serve(async (req) => {
     
     const supabase = createClient(supabaseUrl, supabaseServiceKey)
 
+    // Auth: the hosted schedule calls with the service-role key; the
+    // operations app also triggers this opportunistically on open (throttled)
+    // with the signed-in user's JWT. Anything else is rejected.
+    const authHeader = req.headers.get('Authorization') ?? ''
+    const bearer = authHeader.startsWith('Bearer ') ? authHeader.slice(7) : ''
+    let authorized = bearer.length > 0 && bearer === supabaseServiceKey
+    if (!authorized && bearer) {
+      const { data: { user } } = await supabase.auth.getUser(bearer)
+      authorized = Boolean(user)
+    }
+    if (!authorized) {
+      return new Response(JSON.stringify({ error: 'unauthorized' }), {
+        status: 401,
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' }
+      })
+    }
+
     const results: Record<string, number> = {}
 
     // 1. Check overdue tasks
@@ -43,6 +60,13 @@ serve(async (req) => {
     const { error: loginError } = await supabase.rpc('run_staff_login_checks')
     if (loginError) console.error('Staff login checks failed:', loginError.message)
     else results.staffLoginChecks = 1
+
+    // 4b. Social posting: morning reminder to the assigned associate listing
+    //     platforms still missing this week (deduped to once per day in SQL;
+    //     also queues the email + device push via notifications/push_queue).
+    const { error: socialError } = await supabase.rpc('run_social_posting_reminders')
+    if (socialError) console.error('Social posting reminders failed:', socialError.message)
+    else results.socialPostingReminders = 1
 
     // 5. Process email queue (trigger send-email function)
     // We'll call the send-email function via HTTP

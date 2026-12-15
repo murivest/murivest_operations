@@ -12,7 +12,11 @@ const corsHeaders = {
 
 interface EmailQueueItem {
   id: string
-  recipient_id: string
+  recipient_id: string | null
+  // External recipients (e.g. interview candidates without an account yet):
+  // when recipient_email is set it wins over the profile lookup.
+  recipient_email: string | null
+  recipient_name: string | null
   type: string
   title: string
   body: string | null
@@ -58,8 +62,9 @@ serve(async (req: Request) => {
     const smtpPass = getEnv('SMTP_PASS')
     const smtpSecure = getEnv('SMTP_SECURE')
     const senderName = getEnv('SMTP_SENDER_NAME') ?? 'Murivest Admin Operations'
-    const appUrl = getEnv('APP_URL') || 'https://app.murivest.com'
-    const logoUrl = `${appUrl}/logo.webp`
+    const appUrl = getEnv('APP_URL') || 'https://operations.murivest.com'
+    // PNG (not WebP): Outlook desktop clients do not render WebP images.
+    const logoUrl = `${appUrl}/icons/app-icon-192x192.png`
 
     if (!smtpHost || !smtpUser || !smtpPass) {
       console.error('SMTP_HOST / SMTP_USER / SMTP_PASS not configured')
@@ -82,6 +87,22 @@ serve(async (req: Request) => {
 
     const supabase = createClient(supabaseUrl, supabaseServiceKey)
 
+    // Auth: notification-cron calls with the service-role key; app clients
+    // flush the queue with the signed-in user's JWT. Reject anything else.
+    const authHeader = req.headers.get('Authorization') ?? ''
+    const bearer = authHeader.startsWith('Bearer ') ? authHeader.slice(7) : ''
+    let authorized = bearer.length > 0 && bearer === supabaseServiceKey
+    if (!authorized && bearer) {
+      const { data: { user } } = await supabase.auth.getUser(bearer)
+      authorized = Boolean(user)
+    }
+    if (!authorized) {
+      return new Response(JSON.stringify({ error: 'unauthorized' }), {
+        status: 401,
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' }
+      })
+    }
+
     // Get pending emails from queue
     const { data: queueItems, error: queueError } = await supabase
       .from('email_queue')
@@ -102,6 +123,42 @@ serve(async (req: Request) => {
 
     for (const item of queueItems as EmailQueueItem[]) {
       try {
+        // External recipient (candidate emails): deliver directly to the
+        // queued address without a profile/preference lookup.
+        if (item.recipient_email) {
+          const emailHtml = buildEmailHtml({
+            recipientName: item.recipient_name || 'Candidate',
+            title: item.title,
+            body: item.body,
+            module: item.module,
+            recordId: item.record_id,
+            type: item.type,
+            systemUrl: `${appUrl}/app/${item.module}`,
+            logoUrl
+          })
+          const emailText = buildEmailText({
+            recipientName: item.recipient_name || 'Candidate',
+            title: item.title,
+            body: item.body,
+            module: item.module,
+            recordId: item.record_id,
+            type: item.type,
+            systemUrl: `${appUrl}/app/${item.module}`,
+            logoUrl
+          })
+          await smtp.send({
+            from: `${senderName} <${smtpUser}>`,
+            to: item.recipient_email,
+            subject: `[Murivest] ${item.title}`,
+            html: emailHtml,
+            content: emailText,
+          })
+          await supabase.from('email_queue').update({ sent_at: new Date().toISOString() }).eq('id', item.id)
+          sentCount++
+          await new Promise(r => setTimeout(r, 100))
+          continue
+        }
+
         // Get recipient profile
         const { data: profile, error: profileError } = await supabase
           .from('profiles')
@@ -134,6 +191,16 @@ serve(async (req: Request) => {
           systemUrl: `${appUrl}/app/${item.module}`,
           logoUrl
         })
+        const emailText = buildEmailText({
+          recipientName,
+          title: item.title,
+          body: item.body,
+          module: item.module,
+          recordId: item.record_id,
+          type: item.type,
+          systemUrl: `${appUrl}/app/${item.module}`,
+          logoUrl
+        })
 
         // Send via SMTP
         await smtp.send({
@@ -141,7 +208,7 @@ serve(async (req: Request) => {
           to: recipientEmail,
           subject: `[Murivest] ${item.title}`,
           html: emailHtml,
-          content: 'auto',
+          content: emailText,
         })
 
         // Mark as sent
@@ -184,7 +251,7 @@ function escapeHtml(value: string): string {
     .replace(/'/g, '&#39;')
 }
 
-function buildEmailHtml({ recipientName, title, body, module, recordId, type, systemUrl, logoUrl }: EmailHtmlParams): string {
+function moduleLabelFor(module: string | null): string {
   const moduleLabels: Record<string, string> = {
     inquiries: 'Inquiries',
     calls: 'Call Log',
@@ -201,7 +268,10 @@ function buildEmailHtml({ recipientName, title, body, module, recordId, type, sy
     notifications: 'Notifications',
     settings: 'Settings'
   }
+  return module ? moduleLabels[module] || module : 'System'
+}
 
+function typeLabelFor(type: string): string {
   const typeLabels: Record<string, string> = {
     new_inquiry: 'New Inquiry Received',
     task_assigned: 'Task Assigned',
@@ -238,92 +308,114 @@ function buildEmailHtml({ recipientName, title, body, module, recordId, type, sy
     md_audit_create: 'Record Created',
     md_audit_edit: 'Record Updated',
     md_audit_archive: 'Record Archived',
-    md_audit_delete: 'Deletion Requested'
+    md_audit_delete: 'Deletion Requested',
+    interview_received: 'Application Received — Assessment Result',
+    interview_submission: 'New Interview Accelerator Result',
+    interview_rejected: 'Interview Outcome',
+    interview_accepted: 'Interview Outcome — Account Setup'
   }
+  return typeLabels[type] || type.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase())
+}
 
-  const moduleLabel = module ? moduleLabels[module] || module : 'System'
-  const typeLabel = typeLabels[type] || type.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase())
+function buildEmailText({ recipientName, title, body, module, type, systemUrl }: EmailHtmlParams): string {
+  const lines = [
+    `Dear ${recipientName},`,
+    '',
+    title,
+    body ? `\n${body}` : '',
+    '',
+    `Module: ${moduleLabelFor(module)}`,
+    `Type: ${typeLabelFor(type)}`,
+    '',
+    'Open in Murivest Internal Operations:',
+    systemUrl,
+    '',
+    '— Murivest Group Ltd (confidential, internal use only)',
+  ]
+  // Quoted-printable transports encode leading/trailing spaces as "=20",
+  // which some mail clients display literally — strip line-edge whitespace.
+  return lines.join('\n').split('\n').map((l) => l.trim()).join('\n')
+}
+
+function buildEmailHtml({ recipientName, title, body, module, type, systemUrl, logoUrl }: EmailHtmlParams): string {
+  const moduleLabel = moduleLabelFor(module)
+  const typeLabel = typeLabelFor(type)
   const settingsUrl = systemUrl.includes('/app/')
     ? systemUrl.split('/app/')[0] + '/app/settings'
     : systemUrl
   const isHrWarning = type === 'hr_login_warning' || type === 'hr_login_warning_staff'
   const isLoginAlert = isHrWarning || type.startsWith('login_reminder')
   const alertStrip = isLoginAlert
-    ? `<div style="background: ${isHrWarning ? '#7f1d1d' : '#92400e'}; color: #ffffff; padding: 12px 24px; text-align: center; font-size: 13px; font-weight: 600; letter-spacing: 0.04em;">${
+    ? `<tr><td style="background-color: ${isHrWarning ? '#fee2e2' : '#dbeafe'}; color: ${isHrWarning ? '#991b1b' : '#1e40af'}; padding: 12px 32px; text-align: center; font-size: 13px; font-weight: 700; letter-spacing: 0.03em;">${
         isHrWarning
-          ? 'HR DEPARTMENT — FORMAL WARNING: LOG IN TO MURIVEST INTERNAL OPERATIONS IMMEDIATELY'
+          ? 'HR DEPARTMENT — FORMAL WARNING: PLEASE LOG IN TO MURIVEST INTERNAL OPERATIONS IMMEDIATELY'
           : 'MURIVEST INTERNAL OPERATIONS — PLEASE LOG IN AND STAY UPDATED'
-      }</div>`
+      }</td></tr>`
     : ''
 
-  return `
+  const html = `
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>${escapeHtml(title)}</title>
 </head>
-<body style="font-family: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; line-height: 1.6; color: #1a1a2e; max-width: 600px; margin: 0 auto; padding: 20px;">
-  <div style="background: #0f172a; border-radius: 8px; overflow: hidden;">
-    <!-- Header -->
-    <div style="background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%); padding: 30px 24px; text-align: center; border-bottom: 3px solid #c9a84c;">
-      <img src="${logoUrl}" width="56" alt="Murivest" style="display: block; margin: 0 auto 16px; width: 56px; height: auto; border: 0;">
-      <div style="display: inline-block; background: #c9a84c; color: #0f172a; padding: 8px 16px; border-radius: 4px; font-weight: 600; font-size: 14px; letter-spacing: 0.1em; text-transform: uppercase;">MURIVEST</div>
-      <p style="margin: 12px 0 0; color: #94a3b8; font-size: 12px; letter-spacing: 0.15em; text-transform: uppercase;">Internal Operations System</p>
-    </div>
-    
-    ${alertStrip}
-    <!-- Content -->
-    <div style="padding: 32px 24px;">
-      <p style="margin: 0 0 16px; font-size: 16px;">Dear ${escapeHtml(recipientName)},</p>
-
-      <div style="background: #f8fafc; border-left: 4px solid #c9a84c; padding: 20px; margin: 24px 0; border-radius: 0 8px 8px 0;">
-        <h2 style="margin: 0 0 12px; font-size: 18px; font-weight: 600; color: #0f172a;">${escapeHtml(title)}</h2>
-        ${body ? `<p style="margin: 0; font-size: 15px; color: #334155;">${escapeHtml(body).replace(/\n/g, '<br>')}</p>` : ''}
-      </div>
-      
-      <table style="width: 100%; border-collapse: collapse; margin: 24px 0; font-size: 14px; color: #475569;">
-        <tr>
-          <td style="padding: 8px 0; color: #94a3b8; width: 120px;">Module:</td>
-          <td style="padding: 8px 0; font-weight: 500;">${moduleLabel}</td>
-        </tr>
-        <tr>
-          <td style="padding: 8px 0; color: #94a3b8;">Type:</td>
-          <td style="padding: 8px 0; font-weight: 500;">${typeLabel}</td>
-        </tr>
-        ${recordId ? `
-        <tr>
-          <td style="padding: 8px 0; color: #94a3b8;">Record ID:</td>
-          <td style="padding: 8px 0; font-family: monospace; font-size: 13px;">${recordId}</td>
-        </tr>
-        ` : ''}
+<body style="margin: 0; padding: 0; background-color: #e8eef5; font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Arial, sans-serif; color: #1e293b;">
+  <div style="display: none; max-height: 0; overflow: hidden; opacity: 0;">${escapeHtml(title)} — Murivest Internal Operations</div>
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background-color: #e8eef5; padding: 24px 12px;">
+    <tr><td align="center">
+      <table role="presentation" width="600" cellpadding="0" cellspacing="0" style="width: 600px; max-width: 100%; background-color: #ffffff; border: 1px solid #d7e1ee; border-radius: 10px; overflow: hidden;">
+        <!-- Header -->
+        <tr><td style="background-color: #eff6ff; border-bottom: 3px solid #2563eb; padding: 26px 32px; text-align: center;">
+          <img src="${escapeHtml(logoUrl)}" width="52" height="52" alt="Murivest" style="display: block; margin: 0 auto 10px; width: 52px; height: 52px; border: 0;">
+          <div style="font-size: 20px; font-weight: 700; letter-spacing: 0.22em; color: #1e3a8a;">MURIVEST</div>
+          <div style="margin-top: 4px; font-size: 11px; letter-spacing: 0.18em; text-transform: uppercase; color: #5b8cc4;">Internal Operations</div>
+        </td></tr>
+        ${alertStrip}
+        <!-- Content -->
+        <tr><td style="padding: 30px 34px 0;">
+          <p style="margin: 0 0 18px; font-size: 16px; line-height: 1.5; color: #334155;">Dear ${escapeHtml(recipientName)},</p>
+          <table role="presentation" width="100%" cellpadding="0" cellspacing="0">
+            <tr><td style="background-color: #eff6ff; border-left: 4px solid #2563eb; border-radius: 0 8px 8px 0; padding: 20px 22px;">
+              <h2 style="margin: 0 0 10px; font-size: 19px; line-height: 1.35; font-weight: 700; color: #1e3a8a;">${escapeHtml(title)}</h2>
+              ${body ? `<p style="margin: 0; font-size: 15px; line-height: 1.65; color: #334155;">${escapeHtml(body).replace(/\n/g, '<br>')}</p>` : ''}
+            </td></tr>
+          </table>
+          <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin-top: 22px; font-size: 13px;">
+            <tr>
+              <td style="padding: 9px 0; border-bottom: 1px solid #e2e8f0; color: #64748b; text-transform: uppercase; letter-spacing: 0.08em; font-size: 11px; font-weight: 600; width: 130px;">Module</td>
+              <td style="padding: 9px 0; border-bottom: 1px solid #e2e8f0; color: #1e293b; font-weight: 600;">${escapeHtml(moduleLabel)}</td>
+            </tr>
+            <tr>
+              <td style="padding: 9px 0; color: #64748b; text-transform: uppercase; letter-spacing: 0.08em; font-size: 11px; font-weight: 600;">Type</td>
+              <td style="padding: 9px 0; color: #1e293b; font-weight: 600;">${escapeHtml(typeLabel)}</td>
+            </tr>
+          </table>
+        </td></tr>
+        <!-- Call to action -->
+        <tr><td align="center" style="padding: 28px 34px 4px;">
+          <table role="presentation" cellpadding="0" cellspacing="0"><tr><td style="border-radius: 8px; background-color: #2563eb;">
+            <a href="${escapeHtml(systemUrl)}" style="display: inline-block; padding: 14px 34px; font-size: 15px; font-weight: 600; color: #ffffff; text-decoration: none; border-radius: 8px;">View in Murivest System</a>
+          </td></tr></table>
+        </td></tr>
+        <tr><td style="padding: 18px 34px 30px; text-align: center;">
+          <p style="margin: 0; font-size: 12px; line-height: 1.6; color: #64748b;">
+            This is an automated notification from Murivest Internal Operations.<br>
+            <a href="${escapeHtml(settingsUrl)}" style="color: #2563eb; text-decoration: underline;">Manage your notification preferences</a>
+          </p>
+        </td></tr>
+        <!-- Footer -->
+        <tr><td style="background-color: #f1f5f9; border-top: 1px solid #dbe4f0; padding: 16px 32px; text-align: center;">
+          <p style="margin: 0; font-size: 11px; line-height: 1.6; letter-spacing: 0.06em; color: #64748b;">MURIVEST GROUP LTD &mdash; CONFIDENTIAL<br>Internal use only. Do not forward without authorization.</p>
+        </td></tr>
       </table>
-      
-      <div style="text-align: center; margin: 32px 0;">
-        <a href="${systemUrl}" style="display: inline-block; background: #0f172a; color: #ffffff; padding: 14px 28px; border-radius: 6px; text-decoration: none; font-weight: 500; font-size: 15px; transition: background 0.2s;">
-          View in Murivest System
-        </a>
-      </div>
-      
-      <hr style="border: none; border-top: 1px solid #e2e8f0; margin: 32px 0;">
-      
-      <p style="margin: 0; font-size: 12px; color: #94a3b8; text-align: center;">
-        This is an automated notification from the Murivest Operations System.<br>
-        You received this because you have email notifications enabled for this event type.<br>
-        <a href="${settingsUrl}" style="color: #c9a84c;">Manage notification preferences</a>
-      </p>
-    </div>
-    
-    <!-- Footer -->
-    <div style="background: #0f172a; padding: 20px 24px; text-align: center; border-top: 1px solid #1e293b;">
-      <p style="margin: 0; font-size: 11px; color: #64748b; letter-spacing: 0.05em;">
-        MURIVEST GROUP LTD. &mdash; CONFIDENTIAL<br>
-        Internal use only. Do not forward without authorization.
-      </p>
-    </div>
-  </div>
+    </td></tr>
+  </table>
 </body>
 </html>
   `.trim()
+  // Strip per-line leading/trailing whitespace: quoted-printable transports
+  // encode those spaces as "=20", which some mail clients display literally.
+  return html.split('\n').map((l) => l.trim()).filter(Boolean).join('')
 }

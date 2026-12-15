@@ -47,6 +47,12 @@ project_id = "xbpxwykdxjbzfjvhqmnz"
   send-push = {
     verify_jwt = false
   }
+  interview-access = {
+    verify_jwt = false
+  }
+  submit-interview = {
+    verify_jwt = false
+  }
 
 [cron]
   # Run every 15 minutes during business hours (8am-6pm EAT)

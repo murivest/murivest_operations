@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
+import { Route as InterviewAcceleratorRouteImport } from './routes/interview-accelerator'
 import { Route as AuthenticatedAppRouteImport } from './routes/_authenticated/app'
 import { Route as AuthLoginRouteImport } from './routes/auth.login'
 import { Route as AuthResetPasswordRouteImport } from './routes/auth.reset-password'
@@ -27,6 +28,7 @@ import { Route as AuthenticatedAppDashboardRouteImport } from './routes/_authent
 import { Route as AuthenticatedAppEmailRequestsRouteImport } from './routes/_authenticated/app.email-requests'
 import { Route as AuthenticatedAppEscalationsRouteImport } from './routes/_authenticated/app.escalations'
 import { Route as AuthenticatedAppFollowupsRouteImport } from './routes/_authenticated/app.followups'
+import { Route as AuthenticatedAppInterviewSubmissionsRouteImport } from './routes/_authenticated/app.interview-submissions'
 import { Route as AuthenticatedAppKnowledgeRouteImport } from './routes/_authenticated/app.knowledge'
 import { Route as AuthenticatedAppLettingsRouteImport } from './routes/_authenticated/app.lettings'
 import { Route as AuthenticatedAppNotificationsRouteImport } from './routes/_authenticated/app.notifications'
@@ -35,6 +37,7 @@ import { Route as AuthenticatedAppOutcomesRouteImport } from './routes/_authenti
 import { Route as AuthenticatedAppReportsRouteImport } from './routes/_authenticated/app.reports'
 import { Route as AuthenticatedAppScriptsRouteImport } from './routes/_authenticated/app.scripts'
 import { Route as AuthenticatedAppSettingsRouteImport } from './routes/_authenticated/app.settings'
+import { Route as AuthenticatedAppSocialPostingRouteImport } from './routes/_authenticated/app.social-posting'
 import { Route as AuthenticatedAppTasksRouteImport } from './routes/_authenticated/app.tasks'
 import { Route as AuthenticatedAppTrainingRouteImport } from './routes/_authenticated/app.training'
 import { Route as AuthenticatedAppUsersRouteImport } from './routes/_authenticated/app.users'
@@ -79,6 +82,11 @@ const IndexRoute = IndexRouteImport.update({
 } as any)
 const AuthenticatedRouteRoute = AuthenticatedRouteRouteImport.update({
   id: '/_authenticated',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const InterviewAcceleratorRoute = InterviewAcceleratorRouteImport.update({
+  id: '/interview-accelerator',
+  path: '/interview-accelerator',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AuthenticatedAppRoute = AuthenticatedAppRouteImport.update({
@@ -172,6 +180,12 @@ const AuthenticatedAppFollowupsRoute =
     path: '/followups',
     getParentRoute: () => AuthenticatedAppRoute,
   } as any)
+const AuthenticatedAppInterviewSubmissionsRoute =
+  AuthenticatedAppInterviewSubmissionsRouteImport.update({
+    id: '/interview-submissions',
+    path: '/interview-submissions',
+    getParentRoute: () => AuthenticatedAppRoute,
+  } as any)
 const AuthenticatedAppKnowledgeRoute =
   AuthenticatedAppKnowledgeRouteImport.update({
     id: '/knowledge',
@@ -216,6 +230,12 @@ const AuthenticatedAppSettingsRoute =
   AuthenticatedAppSettingsRouteImport.update({
     id: '/settings',
     path: '/settings',
+    getParentRoute: () => AuthenticatedAppRoute,
+  } as any)
+const AuthenticatedAppSocialPostingRoute =
+  AuthenticatedAppSocialPostingRouteImport.update({
+    id: '/social-posting',
+    path: '/social-posting',
     getParentRoute: () => AuthenticatedAppRoute,
   } as any)
 const AuthenticatedAppTasksRoute = AuthenticatedAppTasksRouteImport.update({
@@ -433,6 +453,7 @@ const AuthenticatedAppWebsiteInquiriesCountryRoute =
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/interview-accelerator': typeof InterviewAcceleratorRoute
   '/app': typeof AuthenticatedAppRouteWithChildren
   '/auth/login': typeof AuthLoginRoute
   '/auth/reset-password': typeof AuthResetPasswordRoute
@@ -448,6 +469,7 @@ export interface FileRoutesByFullPath {
   '/app/email-requests': typeof AuthenticatedAppEmailRequestsRoute
   '/app/escalations': typeof AuthenticatedAppEscalationsRoute
   '/app/followups': typeof AuthenticatedAppFollowupsRoute
+  '/app/interview-submissions': typeof AuthenticatedAppInterviewSubmissionsRoute
   '/app/knowledge': typeof AuthenticatedAppKnowledgeRoute
   '/app/lettings': typeof AuthenticatedAppLettingsRoute
   '/app/notifications': typeof AuthenticatedAppNotificationsRoute
@@ -456,6 +478,7 @@ export interface FileRoutesByFullPath {
   '/app/reports': typeof AuthenticatedAppReportsRoute
   '/app/scripts': typeof AuthenticatedAppScriptsRoute
   '/app/settings': typeof AuthenticatedAppSettingsRoute
+  '/app/social-posting': typeof AuthenticatedAppSocialPostingRoute
   '/app/tasks': typeof AuthenticatedAppTasksRouteWithChildren
   '/app/training': typeof AuthenticatedAppTrainingRouteWithChildren
   '/app/users': typeof AuthenticatedAppUsersRoute
@@ -496,6 +519,7 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/interview-accelerator': typeof InterviewAcceleratorRoute
   '/auth/login': typeof AuthLoginRoute
   '/auth/reset-password': typeof AuthResetPasswordRoute
   '/app/appointments': typeof AuthenticatedAppAppointmentsRouteWithChildren
@@ -510,6 +534,7 @@ export interface FileRoutesByTo {
   '/app/email-requests': typeof AuthenticatedAppEmailRequestsRoute
   '/app/escalations': typeof AuthenticatedAppEscalationsRoute
   '/app/followups': typeof AuthenticatedAppFollowupsRoute
+  '/app/interview-submissions': typeof AuthenticatedAppInterviewSubmissionsRoute
   '/app/knowledge': typeof AuthenticatedAppKnowledgeRoute
   '/app/lettings': typeof AuthenticatedAppLettingsRoute
   '/app/notifications': typeof AuthenticatedAppNotificationsRoute
@@ -518,6 +543,7 @@ export interface FileRoutesByTo {
   '/app/reports': typeof AuthenticatedAppReportsRoute
   '/app/scripts': typeof AuthenticatedAppScriptsRoute
   '/app/settings': typeof AuthenticatedAppSettingsRoute
+  '/app/social-posting': typeof AuthenticatedAppSocialPostingRoute
   '/app/tasks': typeof AuthenticatedAppTasksRouteWithChildren
   '/app/training': typeof AuthenticatedAppTrainingRouteWithChildren
   '/app/users': typeof AuthenticatedAppUsersRoute
@@ -560,6 +586,7 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
+  '/interview-accelerator': typeof InterviewAcceleratorRoute
   '/_authenticated/app': typeof AuthenticatedAppRouteWithChildren
   '/auth/login': typeof AuthLoginRoute
   '/auth/reset-password': typeof AuthResetPasswordRoute
@@ -575,6 +602,7 @@ export interface FileRoutesById {
   '/_authenticated/app/email-requests': typeof AuthenticatedAppEmailRequestsRoute
   '/_authenticated/app/escalations': typeof AuthenticatedAppEscalationsRoute
   '/_authenticated/app/followups': typeof AuthenticatedAppFollowupsRoute
+  '/_authenticated/app/interview-submissions': typeof AuthenticatedAppInterviewSubmissionsRoute
   '/_authenticated/app/knowledge': typeof AuthenticatedAppKnowledgeRoute
   '/_authenticated/app/lettings': typeof AuthenticatedAppLettingsRoute
   '/_authenticated/app/notifications': typeof AuthenticatedAppNotificationsRoute
@@ -583,6 +611,7 @@ export interface FileRoutesById {
   '/_authenticated/app/reports': typeof AuthenticatedAppReportsRoute
   '/_authenticated/app/scripts': typeof AuthenticatedAppScriptsRoute
   '/_authenticated/app/settings': typeof AuthenticatedAppSettingsRoute
+  '/_authenticated/app/social-posting': typeof AuthenticatedAppSocialPostingRoute
   '/_authenticated/app/tasks': typeof AuthenticatedAppTasksRouteWithChildren
   '/_authenticated/app/training': typeof AuthenticatedAppTrainingRouteWithChildren
   '/_authenticated/app/users': typeof AuthenticatedAppUsersRoute
@@ -625,6 +654,7 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/interview-accelerator'
     | '/app'
     | '/auth/login'
     | '/auth/reset-password'
@@ -640,6 +670,7 @@ export interface FileRouteTypes {
     | '/app/email-requests'
     | '/app/escalations'
     | '/app/followups'
+    | '/app/interview-submissions'
     | '/app/knowledge'
     | '/app/lettings'
     | '/app/notifications'
@@ -648,6 +679,7 @@ export interface FileRouteTypes {
     | '/app/reports'
     | '/app/scripts'
     | '/app/settings'
+    | '/app/social-posting'
     | '/app/tasks'
     | '/app/training'
     | '/app/users'
@@ -688,6 +720,7 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/interview-accelerator'
     | '/auth/login'
     | '/auth/reset-password'
     | '/app/appointments'
@@ -702,6 +735,7 @@ export interface FileRouteTypes {
     | '/app/email-requests'
     | '/app/escalations'
     | '/app/followups'
+    | '/app/interview-submissions'
     | '/app/knowledge'
     | '/app/lettings'
     | '/app/notifications'
@@ -710,6 +744,7 @@ export interface FileRouteTypes {
     | '/app/reports'
     | '/app/scripts'
     | '/app/settings'
+    | '/app/social-posting'
     | '/app/tasks'
     | '/app/training'
     | '/app/users'
@@ -751,6 +786,7 @@ export interface FileRouteTypes {
     | '__root__'
     | '/'
     | '/_authenticated'
+    | '/interview-accelerator'
     | '/_authenticated/app'
     | '/auth/login'
     | '/auth/reset-password'
@@ -766,6 +802,7 @@ export interface FileRouteTypes {
     | '/_authenticated/app/email-requests'
     | '/_authenticated/app/escalations'
     | '/_authenticated/app/followups'
+    | '/_authenticated/app/interview-submissions'
     | '/_authenticated/app/knowledge'
     | '/_authenticated/app/lettings'
     | '/_authenticated/app/notifications'
@@ -774,6 +811,7 @@ export interface FileRouteTypes {
     | '/_authenticated/app/reports'
     | '/_authenticated/app/scripts'
     | '/_authenticated/app/settings'
+    | '/_authenticated/app/social-posting'
     | '/_authenticated/app/tasks'
     | '/_authenticated/app/training'
     | '/_authenticated/app/users'
@@ -816,6 +854,7 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
+  InterviewAcceleratorRoute: typeof InterviewAcceleratorRoute
   AuthLoginRoute: typeof AuthLoginRoute
   AuthResetPasswordRoute: typeof AuthResetPasswordRoute
 }
@@ -834,6 +873,13 @@ declare module '@tanstack/react-router' {
       path: ''
       fullPath: '/'
       preLoaderRoute: typeof AuthenticatedRouteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/interview-accelerator': {
+      id: '/interview-accelerator'
+      path: '/interview-accelerator'
+      fullPath: '/interview-accelerator'
+      preLoaderRoute: typeof InterviewAcceleratorRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_authenticated/app': {
@@ -948,6 +994,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAppFollowupsRouteImport
       parentRoute: typeof AuthenticatedAppRoute
     }
+    '/_authenticated/app/interview-submissions': {
+      id: '/_authenticated/app/interview-submissions'
+      path: '/interview-submissions'
+      fullPath: '/app/interview-submissions'
+      preLoaderRoute: typeof AuthenticatedAppInterviewSubmissionsRouteImport
+      parentRoute: typeof AuthenticatedAppRoute
+    }
     '/_authenticated/app/knowledge': {
       id: '/_authenticated/app/knowledge'
       path: '/knowledge'
@@ -1002,6 +1055,13 @@ declare module '@tanstack/react-router' {
       path: '/settings'
       fullPath: '/app/settings'
       preLoaderRoute: typeof AuthenticatedAppSettingsRouteImport
+      parentRoute: typeof AuthenticatedAppRoute
+    }
+    '/_authenticated/app/social-posting': {
+      id: '/_authenticated/app/social-posting'
+      path: '/social-posting'
+      fullPath: '/app/social-posting'
+      preLoaderRoute: typeof AuthenticatedAppSocialPostingRouteImport
       parentRoute: typeof AuthenticatedAppRoute
     }
     '/_authenticated/app/tasks': {
@@ -1338,6 +1398,7 @@ interface AuthenticatedAppRouteChildren {
   AuthenticatedAppEmailRequestsRoute: typeof AuthenticatedAppEmailRequestsRoute
   AuthenticatedAppEscalationsRoute: typeof AuthenticatedAppEscalationsRoute
   AuthenticatedAppFollowupsRoute: typeof AuthenticatedAppFollowupsRoute
+  AuthenticatedAppInterviewSubmissionsRoute: typeof AuthenticatedAppInterviewSubmissionsRoute
   AuthenticatedAppKnowledgeRoute: typeof AuthenticatedAppKnowledgeRoute
   AuthenticatedAppLettingsRoute: typeof AuthenticatedAppLettingsRoute
   AuthenticatedAppNotificationsRoute: typeof AuthenticatedAppNotificationsRoute
@@ -1346,6 +1407,7 @@ interface AuthenticatedAppRouteChildren {
   AuthenticatedAppReportsRoute: typeof AuthenticatedAppReportsRoute
   AuthenticatedAppScriptsRoute: typeof AuthenticatedAppScriptsRoute
   AuthenticatedAppSettingsRoute: typeof AuthenticatedAppSettingsRoute
+  AuthenticatedAppSocialPostingRoute: typeof AuthenticatedAppSocialPostingRoute
   AuthenticatedAppTasksRoute: typeof AuthenticatedAppTasksRouteWithChildren
   AuthenticatedAppTrainingRoute: typeof AuthenticatedAppTrainingRouteWithChildren
   AuthenticatedAppUsersRoute: typeof AuthenticatedAppUsersRoute
@@ -1392,6 +1454,8 @@ const AuthenticatedAppRouteChildren: AuthenticatedAppRouteChildren = {
   AuthenticatedAppEmailRequestsRoute: AuthenticatedAppEmailRequestsRoute,
   AuthenticatedAppEscalationsRoute: AuthenticatedAppEscalationsRoute,
   AuthenticatedAppFollowupsRoute: AuthenticatedAppFollowupsRoute,
+  AuthenticatedAppInterviewSubmissionsRoute:
+    AuthenticatedAppInterviewSubmissionsRoute,
   AuthenticatedAppKnowledgeRoute: AuthenticatedAppKnowledgeRoute,
   AuthenticatedAppLettingsRoute: AuthenticatedAppLettingsRoute,
   AuthenticatedAppNotificationsRoute: AuthenticatedAppNotificationsRoute,
@@ -1400,6 +1464,7 @@ const AuthenticatedAppRouteChildren: AuthenticatedAppRouteChildren = {
   AuthenticatedAppReportsRoute: AuthenticatedAppReportsRoute,
   AuthenticatedAppScriptsRoute: AuthenticatedAppScriptsRoute,
   AuthenticatedAppSettingsRoute: AuthenticatedAppSettingsRoute,
+  AuthenticatedAppSocialPostingRoute: AuthenticatedAppSocialPostingRoute,
   AuthenticatedAppTasksRoute: AuthenticatedAppTasksRouteWithChildren,
   AuthenticatedAppTrainingRoute: AuthenticatedAppTrainingRouteWithChildren,
   AuthenticatedAppUsersRoute: AuthenticatedAppUsersRoute,
@@ -1463,6 +1528,7 @@ const AuthenticatedRouteRouteWithChildren =
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
+  InterviewAcceleratorRoute: InterviewAcceleratorRoute,
   AuthLoginRoute: AuthLoginRoute,
   AuthResetPasswordRoute: AuthResetPasswordRoute,
 }

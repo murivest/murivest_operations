@@ -20,3 +20,22 @@ export async function flushEmailQueue(): Promise<void> {
     console.warn("[email-dispatch]", err instanceof Error ? err.message : err);
   }
 }
+
+/**
+ * Triggers the `notification-cron` edge function: runs the scheduled checks
+ * (staff login reminders incl. the 3-week HR warning, overdue tasks,
+ * follow-ups, appointment reminders, social-posting reminders), then drains
+ * the email and device-push queues. The operations layout calls this on app
+ * open, throttled per browser, so time-based reminders send reliably even if
+ * the hosted cron schedule is delayed.
+ */
+export async function runNotificationCron(): Promise<void> {
+  try {
+    const { error } = await supabase.functions.invoke("notification-cron");
+    if (error) {
+      console.warn("[notification-cron]", error.message);
+    }
+  } catch (err) {
+    console.warn("[notification-cron]", err instanceof Error ? err.message : err);
+  }
+}

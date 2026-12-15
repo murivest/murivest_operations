@@ -7,6 +7,7 @@ import { SiteGuide } from "@/components/app/SiteGuide";
 import { LoadingState } from "@/components/app/ui-kit";
 import { useAuth } from "@/lib/auth";
 import { missingEngagementFields, type EngagementFormCompletenessInput } from "@/lib/engagementForm";
+import { runNotificationCron } from "@/lib/email-dispatch";
 import {
   getActivePopup,
   releasePopup,
@@ -167,6 +168,29 @@ function AppLayout() {
         if (!error) queryClient.invalidateQueries({ queryKey: ["identity"] });
       });
   }, [session?.user.id, profile, queryClient]);
+
+  // Trigger the scheduled notification pipeline (staff login reminders, email
+  // + push drains) on app open, throttled to once per 50 minutes per browser,
+  // so time-based alerts send even if the hosted cron schedule is delayed.
+  const cronTriggeredRef = useRef(false);
+  useEffect(() => {
+    if (!session?.user.id || cronTriggeredRef.current) return;
+    cronTriggeredRef.current = true;
+    const KEY = "mv-notification-cron-at";
+    let last = 0;
+    try {
+      last = Number(window.localStorage.getItem(KEY) ?? 0) || 0;
+    } catch {
+      /* storage unavailable */
+    }
+    if (Date.now() - last < 50 * 60 * 1000) return;
+    try {
+      window.localStorage.setItem(KEY, String(Date.now()));
+    } catch {
+      /* storage unavailable */
+    }
+    void runNotificationCron();
+  }, [session?.user.id]);
 
   const loginKey = session
     ? `${session.user.id}:${session.user.last_sign_in_at ?? session.user.created_at}`
