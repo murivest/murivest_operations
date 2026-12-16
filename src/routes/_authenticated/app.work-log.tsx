@@ -355,11 +355,12 @@ function StudioAccessPanel() {
 }
 
 function WorkLogPage() {
-  const { session, can } = useAuth();
+  const { session, can, profile } = useAuth();
   const queryClient = useQueryClient();
   const [search, setSearch] = useState("");
   const [status, setStatus] = useState(ALL);
-  const [scope, setScope] = useState<"mine" | "all">(can("worklog.view_all") ? "all" : "mine");
+  const hasRateCardAccess = can("worklog.view_all") || profile?.rate_card_approved === true;
+  const [scope, setScope] = useState<"mine" | "all">(hasRateCardAccess && can("worklog.view_all") ? "all" : "mine");
 
   const { data: rateCard = [] } = useQuery({ queryKey: ["rate-card"], queryFn: () => listRateCard() });
   const { data: staff } = useQuery({ queryKey: ["staff"], queryFn: listStaff });
@@ -418,6 +419,22 @@ function WorkLogPage() {
     },
     { units: 0, value: 0, pending: 0 },
   );
+
+  // Check rate card access for non-admin users
+  if (!can("worklog.view_all") && !hasRateCardAccess) {
+    return (
+      <div className="space-y-5">
+        <PageHeader
+          title="Work Log & Upload Tracker"
+          description="Log published properties and completed tasks to track your earnings."
+        />
+        <EmptyState
+          message="Rate card access required"
+          hint="Your account is not approved for the pay-per-upload rate card program. Contact the Managing Director or Operations Administrator to request access."
+        />
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-5">

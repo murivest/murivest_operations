@@ -170,7 +170,7 @@ const ACKNOWLEDGEMENTS = [
   "I have read and understood this document.",
   "I have had an opportunity to ask questions and seek independent advice.",
   "I understand the responsibilities and professional standards associated with the position stated above.",
-  "I understand the applicable retainer and commission arrangements stated in the selected engagement option.",
+  "I understand the applicable commission arrangements stated in the selected engagement option.",
   "I understand that commission is calculated on eligible Murivest fee revenue and is subject to the stated successful-sale conditions.",
   "I agree to comply with the confidentiality, conduct, client-protection and data-protection obligations applicable to my engagement.",
   "I understand that promotion is subject to performance, management assessment and formal approval.",
@@ -807,7 +807,7 @@ function OnboardingPage() {
                 contracting.
               </p>
               <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-muted-foreground">
-                <li>Proposed monthly retainer: KES 2,000.</li>
+                <li>Commission-only engagement: no retainer or salary is payable.</li>
                 <li>
                   Success commission: 1% of eligible Murivest fee revenue, subject to the
                   successful-sale conditions in Part E.
@@ -881,9 +881,9 @@ function OnboardingPage() {
           )}
 
           <div className="mt-4 rounded-md border border-amber-500/40 bg-amber-500/10 p-3 text-sm text-foreground">
-            <strong>Important:</strong> The KES 2,000 retainer in Option 1 is not an alternative
-            employee salary. The parties must not select Option 1 merely to avoid statutory
-            employment obligations.
+            <strong>Important:</strong> Option 1 is commission-only — no retainer or salary is
+            payable. The parties must not select Option 1 merely to avoid statutory employment
+            obligations.
           </div>
 
           {/* PART C */}
@@ -917,7 +917,7 @@ function OnboardingPage() {
           </p>
 
           {/* PART E */}
-          <PartHeading>Part E — Retainer and commission</PartHeading>
+          <PartHeading>Part E — Commission</PartHeading>
           <div
             className={`mt-3 rounded-md border p-4 ${
               form.engagementOption === "independent_referral"
@@ -926,21 +926,12 @@ function OnboardingPage() {
             }`}
           >
             <p className="text-sm font-semibold text-foreground">
-              E1. Independent Associate Retainer — Option 1 only
-            </p>
-            <p className={`${BODY_CLS} mt-2`}>The proposed monthly retainer is:</p>
-            <p className="mt-1 text-sm font-semibold text-foreground">KES 2,000 per month.</p>
-            <p className={`${BODY_CLS} mt-1`}>
-              The agreed payment date is the <strong>27th day of each month</strong>.
+              E1. Commission-only basis — Option 1 only
             </p>
             <p className={`${BODY_CLS} mt-2`}>
-              The retainer is payable under the independent referral agreement. Any proposed
-              change to the payment date must be communicated in writing and agreed in accordance
-              with that agreement.
-            </p>
-            <p className={`${BODY_CLS} mt-2`}>
-              Company cash-flow difficulties do not automatically cancel an accrued payment
-              obligation.
+              No monthly retainer or salary is payable under Option 1. The associate's earnings
+              are success commission only, calculated and payable in accordance with E2 below
+              and the independent referral agreement.
             </p>
           </div>
           <div className="mt-4 rounded-md border border-border p-4">

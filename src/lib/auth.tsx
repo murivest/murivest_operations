@@ -29,6 +29,7 @@ type Profile = {
   notify_training?: boolean | null;
   notify_outcomes?: boolean | null;
   active: boolean;
+  rate_card_approved?: boolean | null;
 };
 
 type AuthValue = {

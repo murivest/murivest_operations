@@ -240,9 +240,10 @@ function RateCardPanel() {
 }
 
 function WalletPage() {
-  const { session, can } = useAuth();
+  const { session, can, profile } = useAuth();
   const userId = session?.user.id ?? "";
   const viewAll = can("wallet.view_all");
+  const hasRateCardAccess = viewAll || profile?.rate_card_approved === true;
   const [selectedStaff, setSelectedStaff] = useState(userId);
 
   const { data: staff } = useQuery({ queryKey: ["staff"], queryFn: listStaff });
@@ -254,6 +255,22 @@ function WalletPage() {
 
   const activeStaffId = viewAll ? selectedStaff : userId;
   const wallet = (summaries ?? []).find((s) => s.staff_id === activeStaffId);
+
+  // Check rate card access for non-admin users
+  if (!viewAll && !hasRateCardAccess) {
+    return (
+      <div className="space-y-5">
+        <PageHeader
+          title="Wallet"
+          description="Your earnings wallet: balances, payouts and history."
+        />
+        <EmptyState
+          message="Rate card access required"
+          hint="Your account is not approved for the pay-per-upload rate card program. Contact the Managing Director or Operations Administrator to request access."
+        />
+      </div>
+    );
+  }
 
   const { data: entries } = useQuery({
     queryKey: ["work-log", "wallet", activeStaffId],

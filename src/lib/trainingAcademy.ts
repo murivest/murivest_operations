@@ -124,21 +124,21 @@ export const WELCOME_VIDEO = {
 /* ------------------------------------------------------------------ */
 /* Career ranks and leaderboard configuration                           */
 /*                                                                      */
-/* Aligned with the Career & Compensation Framework v3.1 (Dec 2026):     */
+/* Aligned with the Career & Compensation Framework v3.2 (Dec 2026):     */
 /*   · Rank 1 is a genuine independent referral engagement — a written,  */
-/*     non-exclusive agreement with a contractual KES 2,000 monthly      */
-/*     retainer (not salary, not a wage) plus a GUARANTEED 1% commission */
-/*     on eligible fee revenue, payable when the qualifying sale         */
-/*     completes and Murivest receives the fee in cleared funds.         */
+/*     non-exclusive, commission-only agreement: no retainer and no      */
+/*     salary are payable; earnings are a GUARANTEED 1% commission on    */
+/*     eligible fee revenue, payable when the qualifying sale completes  */
+/*     and Murivest receives the fee in cleared funds. Annual revenue    */
+/*     target for promotion review: KES 2.5M.                           */
 /*   · Formal employment begins at Rank 2 (proposed basic salaries       */
-/*     KES 55,000 / 75,000 / 100,000 / 130,000; Principal negotiated).   */
-/*   · Commission is a percentage of eligible fee revenue Murivest       */
-/*     retains — never a percentage of the property's transaction value. */
+/*     KES 55,000 / 100,000 / 130,000 / 150,000; Principal negotiated).   */
+/*   · Commission share of Murivest eligible fee revenue by rank:        */
+/*     1% / 3% / 5% / 8% / 10% / 15% (Principal).                        */
+/*   · Annual verified revenue gates for promotion review:               */
+/*     2.5M / 5M / 10M / 25M / 50M / 100M+.                              */
 /*   · Promotion requires 24 months in rank, an 80%+ assessment and a    */
 /*     clean compliance record; Principal is appointed, never automatic. */
-/*   · revenueMin below is the platform's promotion gate — reconcile     */
-/*     with the framework's cumulative eligible-revenue gates            */
-/*     (KES 20M / 60M / 150M / 250M) before enabling auto-promotion.     */
 /* ------------------------------------------------------------------ */
 
 export interface CareerRank {
@@ -162,7 +162,7 @@ export const RANKS: CareerRank[] = [
     pointsMin: 0,
     pointsMax: 499,
     revenueMin: 0,
-    employmentBasis: "Independent referral engagement — KES 2,000 contractual retainer + 1% guaranteed commission on eligible fee revenue",
+    employmentBasis: "Independent referral engagement — commission-only (no retainer or salary): 1% guaranteed commission on eligible fee revenue",
   },
   {
     rank: 2,
@@ -179,8 +179,8 @@ export const RANKS: CareerRank[] = [
     icon: "📗",
     pointsMin: 1500,
     pointsMax: 2999,
-    revenueMin: 10_000_000,
-    employmentBasis: "Formal employment — proposed KES 75,000 basic salary + 5% commission on eligible fee revenue",
+    revenueMin: 5_000_000,
+    employmentBasis: "Formal employment — proposed KES 100,000 basic salary + 5% commission on eligible fee revenue",
   },
   {
     rank: 4,
@@ -188,8 +188,8 @@ export const RANKS: CareerRank[] = [
     icon: "🏆",
     pointsMin: 3000,
     pointsMax: 5999,
-    revenueMin: 25_000_000,
-    employmentBasis: "Formal employment — proposed KES 100,000 basic salary + 8% commission on eligible fee revenue",
+    revenueMin: 10_000_000,
+    employmentBasis: "Formal employment — proposed KES 130,000 basic salary + 8% commission on eligible fee revenue",
   },
   {
     rank: 5,
@@ -197,8 +197,8 @@ export const RANKS: CareerRank[] = [
     icon: "👑",
     pointsMin: 6000,
     pointsMax: 9999,
-    revenueMin: 50_000_000,
-    employmentBasis: "Formal employment — proposed KES 130,000 basic salary + 10% commission on eligible fee revenue",
+    revenueMin: 25_000_000,
+    employmentBasis: "Formal employment — proposed KES 150,000 basic salary + 10% commission on eligible fee revenue",
   },
   {
     rank: 6,
@@ -206,7 +206,7 @@ export const RANKS: CareerRank[] = [
     icon: "💎",
     pointsMin: 10_000,
     pointsMax: null,
-    revenueMin: 250_000_000,
+    revenueMin: 50_000_000,
     employmentBasis: "Executive appointment — proposed KES 180,000 negotiable + 15% negotiated commission",
     appointmentOnly: true,
   },
@@ -219,7 +219,7 @@ export const LEADERBOARD_CONFIG = {
   /** KSh of verified company revenue attributed to an analyst per leaderboard point. */
   revenuePerPoint: 10_000,
   /** Principal, Capital & Investments is an appointment — thresholds mark eligibility only. */
-  principalEligibility: { points: 10_000, revenue: 5_000_000 },
+  principalEligibility: { points: 10_000, revenue: 100_000_000 },
 } as const;
 
 export interface RankProgress {
@@ -498,9 +498,9 @@ Your commission structure is set out in your signed schedule — for Rank 1, the
 
 **The career path.** The five analyst ranks are Associate Capital Analyst → Capital Analyst → Senior Capital Analyst → Capital Manager → Senior Capital Manager. Principal, Capital & Investments is an executive appointment, not an analyst career rank.
 
-**Two engagement tracks — know yours.** Rank 1 is a genuine independent referral engagement under a written referral agreement — not salaried employment. It carries a contractual retainer of KES 2,000 per month (support for airtime and transport — not salary, not a wage, and never deducted from commission) plus the guaranteed 1% commission above. From Rank 2 upward you are a formal employee under a written employment contract, with proposed basic salaries of KES 55,000 (Rank 2), KES 75,000 (Rank 3), KES 100,000 (Rank 4) and KES 130,000 (Rank 5) and rank commission rates of 3%, 5%, 8% and 10% on eligible fee revenue. Principal is appointed at executive level on negotiated terms. Proposed salaries are subject to statutory minimums and management approval.
+**Two engagement tracks — know yours.** Rank 1 is a genuine independent referral engagement under a written referral agreement — not salaried employment. It carries no retainer and no salary — earnings are solely the guaranteed 1% commission above. From Rank 2 upward you are a formal employee under a written employment contract, with proposed basic salaries of KES 55,000 (Rank 2), KES 100,000 (Rank 3), KES 130,000 (Rank 4) and KES 150,000 (Rank 5) and rank commission rates of 3%, 5%, 8% and 10% on eligible fee revenue. Principal is appointed at executive level on negotiated terms with a proposed KES 180,000 negotiable salary and 15% commission. Proposed salaries are subject to statutory minimums and management approval.
 
-**Points and revenue move analysts up — on a 24-month rhythm.** Analysts earn points for verified work — completing modules, publishing, sourcing and closing — and the firm records the verified revenue they generate. Both count: points open the promotion review, and **verified revenue generated is required to move up the analyst ranks**. Every promotion also requires a minimum of **24 months in the current rank**, an assessment score of 80% or higher, and a clean compliance record — so the fastest possible path reaches Principal eligibility at the start of Year 11. Rank 1 → Rank 2 is a conversion: the referral agreement ends and your employment contract is signed before your first day in the employee role. The firm leaderboard ranks analysts on a combined score, refreshed continuously. Points establish eligibility; they never replace competence, conduct or management approval.`,
+**Points and revenue move analysts up — on a 24-month rhythm.** Analysts earn points for verified work — completing modules, publishing, sourcing and closing — and the firm records the verified revenue they generate. Both count: points open the promotion review, and **verified revenue generated is required to move up the analyst ranks**. Annual verified revenue gates for promotion review are KES 2.5M (Rank 1→2), 5M (2→3), 10M (3→4), 25M (4→5), 50M (5→6), and 100M+ (Principal eligibility). Every promotion also requires a minimum of **24 months in the current rank**, an assessment score of 80% or higher, and a clean compliance record — so the fastest possible path reaches Principal eligibility at the start of Year 11. Rank 1 → Rank 2 is a conversion: the referral agreement ends and your employment contract is signed before your first day in the employee role. The firm leaderboard ranks analysts on a combined score, refreshed continuously. Points establish eligibility; they never replace competence, conduct or management approval.`,
         resources: [DOCS.kpiScorecard, DOCS.dailyWorkflow, DOCS.commissionCard, DOCS.careerFramework],
       },
     ],
@@ -514,7 +514,7 @@ Your commission structure is set out in your signed schedule — for Rank 1, the
       { term: "Commission allocation record", definition: "The per-transaction record recognising each contribution — origination, investor acquisition, client conversion, deal execution, negotiation and closing — from which personal commission shares are approved." },
       { term: "Origination", definition: "The contribution of logging a new lead or introducing the property or investment opportunity; the first contribution recognised in the allocation record." },
       { term: "Referral engagement", definition: "The Rank 1 engagement model: a written, non-exclusive agreement with a genuinely independent partner — no fixed hours, attendance or employee-style supervision." },
-      { term: "Retainer (Rank 1)", definition: "The contractual KES 2,000 monthly payment under the referral agreement — support for basic operating costs; not salary, not a wage, and not deducted from commission." },
+      { term: "Commission-only (Rank 1)", definition: "The Rank 1 engagement basis: no retainer and no salary are payable — the associate earns solely the 1% guaranteed commission on eligible fee revenue from qualifying introductions." },
       { term: "Eligible fee revenue", definition: "The cash fee Murivest actually receives and retains from a completed mandate, excluding VAT, refunds, pass-throughs and co-broker shares — the base on which commission percentages are calculated." },
     ],
     assessmentQuestions: [
@@ -666,13 +666,13 @@ Your commission structure is set out in your signed schedule — for Rank 1, the
         id: "M1-Q13",
         question: "Under the Career & Compensation Framework v3.1, how is the Rank 1 Associate Capital Analyst engagement structured?",
         options: [
-          "As a full-time employee on a KES 2,000 monthly salary",
-          "As a genuine independent referral engagement — a contractual KES 2,000 retainer plus a 1% guaranteed commission on eligible fee revenue",
+          "As a full-time employee on a monthly salary",
+          "As a genuine independent referral engagement — commission-only, with a 1% guaranteed commission on eligible fee revenue and no retainer",
           "As a partner with equity in the firm",
-          "As a commission-only employee with no retainer",
+          "As an employee earning a 3% commission rate at Rank 1",
         ],
         correctIndex: 1,
-        explanation: "Rank 1 is a genuine independent referral engagement: the KES 2,000 retainer is a contractual payment (not salary or a wage) and the 1% on eligible fee revenue is guaranteed — payable when the qualifying sale completes and Murivest receives the fee in cleared funds. Formal employment begins at Rank 2.",
+        explanation: "Rank 1 is a genuine independent referral engagement: no retainer and no salary are payable — earnings are solely the 1% guaranteed commission on eligible fee revenue, payable when the qualifying sale completes and Murivest receives the fee in cleared funds. Formal employment begins at Rank 2.",
       },
       {
         id: "M1-Q14",

@@ -117,46 +117,46 @@ type AttentionItem = {
 };
 
 // Career ladder & remuneration reference — Murivest recruitment bulletin,
-// "Compensation & Career Progression". Selecting an approved role in the
-// verification dialog autofills the remuneration band and commission.
-const CAREER_LADDER = [
-  {
-    role: "Associate Capital Analyst",
-    salary: "2,000 (independent retainer/engagement)",
-    commission: "1%",
-    focus: "Generate quality leads and close deals",
-  },
-  {
-    role: "Capital Analyst",
-    salary: "55,000 – 70,000",
-    commission: "3%",
-    focus: "Grow client relationships and transactions",
-  },
-  {
-    role: "Senior Capital Analyst",
-    salary: "75,000 – 100,000",
-    commission: "5%",
-    focus: "Lead larger deals and deepen market presence",
-  },
-  {
-    role: "Capital Manager",
-    salary: "100,000 – 130,000",
-    commission: "8%",
-    focus: "Drive significant revenue and mentor junior staff",
-  },
-  {
-    role: "Senior Capital Manager",
-    salary: "130,000 – 180,000",
-    commission: "10%",
-    focus: "Manage a portfolio and build strategic client relationships",
-  },
-  {
-    role: "Principal, Capital & Investments",
-    salary: "180,000+ (negotiable)",
-    commission: "15%",
-    focus: "Lead the business and shape our investment strategy",
-  },
-];
+ // "Compensation & Career Progression". Selecting an approved role in the
+ // verification dialog autofills the remuneration band and commission.
+ const CAREER_LADDER = [
+   {
+     role: "Associate Capital Analyst",
+     salary: "None — commission-only (1%)",
+     commission: "1%",
+     focus: "Generate quality leads and close deals — KES 2.5M annual revenue target",
+   },
+   {
+     role: "Capital Analyst",
+     salary: "55,000 – 70,000",
+     commission: "3%",
+     focus: "Grow client relationships and transactions — KES 5M annual revenue target",
+   },
+   {
+     role: "Senior Capital Analyst",
+     salary: "100,000 – 120,000",
+     commission: "5%",
+     focus: "Lead larger deals and deepen market presence — KES 10M annual revenue target",
+   },
+   {
+     role: "Capital Manager",
+     salary: "130,000 – 150,000",
+     commission: "8%",
+     focus: "Drive significant revenue and mentor junior staff — KES 25M annual revenue target",
+   },
+   {
+     role: "Senior Capital Manager",
+     salary: "150,000 – 180,000",
+     commission: "10%",
+     focus: "Manage a portfolio and build strategic client relationships — KES 50M annual revenue target",
+   },
+   {
+     role: "Principal, Capital & Investments",
+     salary: "180,000+ (negotiable)",
+     commission: "15%",
+     focus: "Lead the business and shape our investment strategy — KES 100M+ annual revenue target",
+   },
+ ];
 
 const ROLE_LABELS: Record<string, string> = {
   applicant: "Applicant — role assignment pending",
@@ -345,6 +345,7 @@ function AdminOnboardingPage() {
     effectiveDate: "",
     managerName: "",
     notes: "",
+    rateCardAccess: false,
   });
 
   // ---------------------------------------------------------------------------
@@ -508,6 +509,11 @@ function AdminOnboardingPage() {
           "The form was not updated. You may not have permission to approve engagement forms (onboarding.manage / onboarding.approve).",
         );
       }
+      // Also update the profile's rate_card_approved flag
+      await newTables
+        .from("profiles")
+        .update({ rate_card_approved: verify.rateCardAccess })
+        .eq("id", viewedForm.user_id);
     },
     onSuccess: () => {
       toast.success("Engagement form approved and classification confirmed.");
@@ -772,12 +778,18 @@ function AdminOnboardingPage() {
   // Handlers
   // ---------------------------------------------------------------------------
   /** Opens the review dialog and hydrates the Part K fields with autofills. */
-  function openView(formRow: EngagementForm) {
+  async function openView(formRow: EngagementForm) {
     setProfileUserId(null);
     setViewUserId(formRow.user_id);
     const defaultRole =
       formRow.approved_role ??
       (formRow.engagement_option === "independent_referral" ? "Associate Capital Analyst" : "");
+    // Fetch current rate_card_approved from profile
+    const { data: prof } = await newTables
+      .from("profiles")
+      .select("rate_card_approved")
+      .eq("id", formRow.user_id)
+      .maybeSingle();
     setVerify({
       classification: formRow.classification_confirmed ?? formRow.engagement_option,
       approvedRole: defaultRole,
@@ -786,6 +798,7 @@ function AdminOnboardingPage() {
       effectiveDate: formRow.effective_date ?? "",
       managerName: formRow.manager_name || adminName,
       notes: formRow.review_notes ?? "",
+      rateCardAccess: prof?.rate_card_approved === true,
     });
   }
 
@@ -799,7 +812,7 @@ function AdminOnboardingPage() {
     }));
   }
 
-  /** Autofills the Option 1 retainer defaults for an independent referral. */
+  /** Autofills the Option 1 commission-only defaults for an independent referral. */
   function onClassificationChange(value: string) {
     setVerify((v) => ({
       ...v,
@@ -807,7 +820,7 @@ function AdminOnboardingPage() {
       remuneration:
         v.remuneration ||
         (value === "independent_referral"
-          ? "KES 2,000 monthly retainer, payable on the 27th day of each month"
+          ? "Commission-only — no retainer or salary payable"
           : ""),
       commission:
         v.commission ||
@@ -1679,7 +1692,7 @@ function AdminOnboardingPage() {
                     </div>
                     <div className="space-y-2">
                       <label className="text-sm font-medium text-foreground">
-                        Approved remuneration / retainer
+                        Approved remuneration
                       </label>
                       <input
                         className={INPUT_CLS}
@@ -1696,6 +1709,20 @@ function AdminOnboardingPage() {
                         value={verify.commission}
                         onChange={(e) => setVerify((v) => ({ ...v, commission: e.target.value }))}
                       />
+                    </div>
+                    <div className="space-y-2 sm:col-span-2">
+                      <label className="flex items-center gap-2 text-sm font-medium text-foreground">
+                        <input
+                          type="checkbox"
+                          checked={verify.rateCardAccess}
+                          onChange={(e) => setVerify((v) => ({ ...v, rateCardAccess: e.target.checked }))}
+                          className="h-4 w-4 rounded border-input"
+                        />
+                        Grant rate card / pay-per-upload access
+                      </label>
+                      <p className="text-xs text-muted-foreground ml-6">
+                        Enables the staff member to log work entries and earn via the rate card program.
+                      </p>
                     </div>
                     <div className="space-y-2">
                       <label className="text-sm font-medium text-foreground">Effective date</label>
@@ -1871,7 +1898,7 @@ function AdminOnboardingPage() {
                           ? profileForm.option2_basic_salary
                             ? `KES ${profileForm.option2_basic_salary.toLocaleString()}`
                             : "—"
-                          : "KES 2,000 monthly retainer"}
+                          : "Commission-only — no retainer"}
                       </p>
                       <p>
                         <span className="text-muted-foreground">Approved role:</span>{" "}
