@@ -379,7 +379,7 @@ ${alertStrip}
 <p style="margin:0;font-family:Arial,Helvetica,sans-serif;font-size:11px;letter-spacing:1px;text-transform:uppercase;color:#6B6B60;">${escapeHtml(moduleLabel)} &middot; ${escapeHtml(typeLabel)}</p>
 <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:30px 0 10px;">
 <tr><td style="background-color:#1B4332;">
-<a href="${escapeHtml(systemUrl)}" style="display:inline-block;padding:14px 34px;font-family:Arial,Helvetica,sans-serif;font-size:11px;letter-spacing:2px;text-transform:uppercase;color:#FAF9F6;text-decoration:none;border:1px solid #1B4332;">Open Murivest Operations</a>
+<a href="https://murivest.com" style="display:inline-block;padding:14px 34px;font-family:Arial,Helvetica,sans-serif;font-size:11px;letter-spacing:2px;text-transform:uppercase;color:#FAF9F6;text-decoration:none;border:1px solid #1B4332;">MURIVEST</a>
 </td></tr>
 </table>
 <p style="margin:4px 0 0;font-family:Arial,Helvetica,sans-serif;font-size:11px;line-height:1.7;color:#6B6B60;">This is an automated notification from Murivest Internal Operations.</p>
