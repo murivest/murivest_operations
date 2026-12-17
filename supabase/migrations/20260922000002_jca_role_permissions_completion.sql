@@ -1,5 +1,5 @@
 -- ============================================================================
--- MURIVEST — JUNIOR CAPITAL advisor PERMISSION COMPLETION
+-- MURIVEST — Capital Analyst PERMISSION COMPLETION
 -- Follow-up to 20260922000001_jca_onboarding_training_countries.sql.
 --
 -- Why this file exists
@@ -7,7 +7,7 @@
 -- The first JCA migration shipped the operational pages, but the Junior Capital
 -- advisor role was only granted a narrow permission set (dashboard, tasks,
 -- properties, inquiries, work log, wallet, knowledge, training, email requests
--- and commission). As a result the Junior Capital advisor portal showed no
+-- and commission). As a result the Capital Analyst portal showed no
 -- Calls module, no Appointments, no Follow-ups, no Contacts, no Call Scripts,
 -- no Correspondence, no Escalations, no Daily Reports and no Onboarding entry,
 -- and the user could not create or log calls.
@@ -17,7 +17,7 @@
 -- ============================================================================
 
 -- ---------------------------------------------------------------------------
--- 1. JUNIOR CAPITAL advisor — full operational permission set
+-- 1. Capital Analyst — full operational permission set
 -- ---------------------------------------------------------------------------
 INSERT INTO public.role_permissions (role, permission) VALUES
   -- Core portal (re-asserted so this migration is self-sufficient)
@@ -265,7 +265,7 @@ ON CONFLICT DO NOTHING;
 
 -- ---------------------------------------------------------------------------
 -- 7. SANITY CHECK
--- Lists the Junior Capital advisor permissions that are now active.
+-- Lists the Capital Analyst permissions that are now active.
 -- ---------------------------------------------------------------------------
 SELECT role, count(*) AS permission_count
 FROM public.role_permissions

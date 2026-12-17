@@ -273,7 +273,7 @@ function InterviewSubmissionsPage() {
         "",
         "Congratulations — you passed the Murivest Interview Accelerator" +
           (sub.reference ? ` (reference ${sub.reference}, ${sub.score}/${sub.total_possible} — ${sub.band ?? ""})` : "") +
-          ". We would like to offer you a place on the Murivest Junior Capital Advisor programme.",
+          ". We would like to offer you a place on the Murivest Capital Analyst programme.",
         "",
         "Your staff account has been created with this email address. Please follow these steps to continue:",
         "",

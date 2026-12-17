@@ -3,7 +3,7 @@
 --
 -- Every staff member must submit the Candidate Engagement & Acceptance Form
 -- from their own onboarding page (/app/onboarding), not only applicants and
--- Junior Capital advisors. The sidebar entry was gated on
+-- Capital Analysts. The sidebar entry was gated on
 -- 'onboarding.view.own', which was only seeded for those two roles, so all
 -- other staff (Managing Director, Secretariat, Capital Analysts, Senior
 -- Capital Analyst, Capital Manager, Operations Administrator) could not see

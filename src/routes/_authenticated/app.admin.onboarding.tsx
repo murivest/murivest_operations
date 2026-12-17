@@ -160,7 +160,7 @@ type AttentionItem = {
 
 const ROLE_LABELS: Record<string, string> = {
   applicant: "Applicant — role assignment pending",
-  junior_capital_advisor: "Associate Capital Analyst (Junior Capital advisor)",
+  junior_capital_advisor: "Associate Capital Analyst (Capital Analyst)",
 };
 
 function roleTitle(role: string | null | undefined): string {

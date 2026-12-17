@@ -108,7 +108,7 @@ const BODY_CLS = "text-sm leading-relaxed text-muted-foreground";
 
 const ROLE_LABELS: Record<string, string> = {
   applicant: "Applicant — role assignment pending",
-  junior_capital_advisor: "Associate Capital Analyst (Junior Capital advisor)",
+  junior_capital_advisor: "Associate Capital Analyst (Capital Analyst)",
 };
 
 function roleTitle(role: string | null | undefined): string {
@@ -335,7 +335,7 @@ function OnboardingPage() {
   const approved = !!onboarding?.approved_at;
   const operational = !!onboarding?.operational_access_granted_at;
 
-  // Only the Junior Capital advisor and Applicant roles go through the
+  // Only the Capital Analyst and Applicant roles go through the
   // programme stages (terms, approval, country assignment). Everyone else
   // must never be offered the decline action, because declining deletes
   // the signed-in account. The engagement form itself applies to all
@@ -497,7 +497,7 @@ function OnboardingPage() {
       if (error) throw error;
 
       // Submitting the engagement form doubles as the terms acceptance for
-      // the Junior Capital advisor programme.
+      // the Capital Analyst programme.
       if (isOnboardingRole && !accepted) {
         const { error: rpcError } = await callRpc("accept_role_terms", {
           _user_id: uid,
@@ -656,7 +656,7 @@ function OnboardingPage() {
       {!isOnboardingRole && (
         <Panel title="Administrator-provisioned account">
           <p className="text-sm text-muted-foreground">
-            The Junior Capital advisor onboarding programme applies to applicants and Junior
+            The Capital Analyst onboarding programme applies to applicants and Junior
             Capital advisors. Your account is provisioned directly by an administrator. The
             engagement form below is still required — it is the first point of contact for every
             newly registered staff member, and management confirms your engagement classification
@@ -1424,7 +1424,7 @@ function OnboardingPage() {
           <DialogHeader>
             <DialogTitle>Withdraw your application?</DialogTitle>
             <DialogDescription>
-              Declining the Junior Capital advisor terms and conditions permanently withdraws
+              Declining the Capital Analyst terms and conditions permanently withdraws
               your application. This cannot be undone.
             </DialogDescription>
           </DialogHeader>

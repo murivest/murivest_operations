@@ -110,7 +110,7 @@ function AppLayout() {
   });
 
   // The engagement & acceptance form is required from every staff member, not
-  // only the Junior Capital advisor programme roles, so the login reminder
+  // only the Capital Analyst programme roles, so the login reminder
   // below also checks whether this user still owes a (complete) form — a form
   // submitted with missing details must be completed and re-submitted.
   const {
@@ -332,7 +332,7 @@ function AppLayout() {
     );
   }
 
-  // Access gate: the Junior Capital advisor and Applicant roles must complete
+  // Access gate: the Capital Analyst and Applicant roles must complete
   // onboarding and mandatory training before accessing operational tools.
   // The gate lifts once an advisor is approved or operational access is granted.
   const onboardingStatus = onboarding?.status ?? null;

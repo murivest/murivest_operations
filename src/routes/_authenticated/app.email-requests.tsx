@@ -265,7 +265,7 @@ function EmailRequestsPage() {
               <label className="text-sm font-medium text-foreground">Role</label>
               <input
                 name="role"
-                defaultValue="Junior Capital advisor"
+                defaultValue="Capital Analyst"
                 className="border border-border rounded-md px-3 py-2 bg-background text-sm focus:outline-none"
               />
             </div>
