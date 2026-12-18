@@ -1,19 +1,3 @@
-// src/lib/popupCoordinator.ts
-// Murivest · Popup sequencing
-//
-// The site guide tour and the onboarding reminder dialog can both want to
-// appear at login (first dashboard visit + outstanding onboarding). Showing
-// them at the same time overlaps unreadable popups, so they take turns
-// through this tiny coordinator:
-//
-//   requestPopup(kind) — acquires immediately when nothing else is showing;
-//                        otherwise queues the popup as "pending" (latest
-//                        request wins) and returns false.
-//   releasePopup(kind) — called when the showing popup is finished/skipped/
-//                        closed; hands the slot to the pending popup, if any.
-//   subscribeActivePopup — React bridge (useSyncExternalStore): components
-//                        watch for their kind becoming active and open then.
-//
 // Manual starts (e.g. the compass button re-opening the guide while the
 // onboarding reminder is up) queue the same way, so a popup only ever
 // appears after the previous one has been completed or dismissed.
