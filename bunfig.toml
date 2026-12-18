@@ -2,5 +2,7 @@
 minimumReleaseAge = 86400
 minimumReleaseAgeExcludes = [
   "@cloudflare/vite-plugin",
-  "wrangler"
+  "wrangler",
+  "miniflare",
+  "@cloudflare/workers-utils"
 ]
