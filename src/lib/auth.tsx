@@ -21,6 +21,7 @@ type Profile = {
   id: string;
   full_name: string;
   email: string;
+  secondary_email: string | null;
   job_title: string;
   phone: string | null;
   avatar_url?: string | null;

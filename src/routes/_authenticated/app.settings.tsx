@@ -43,6 +43,7 @@ function SettingsPage() {
   const [fullName, setFullName] = useState(profile?.full_name ?? "");
   const [jobTitle, setJobTitle] = useState(profile?.job_title ?? "");
   const [phone, setPhone] = useState(profile?.phone ?? "");
+  const [secondaryEmail, setSecondaryEmail] = useState(profileWithNotifications?.secondary_email ?? "");
   const [emailNotifications, setEmailNotifications] = useState(profileWithNotifications?.email_notifications ?? true);
   const [desktopNotifications, setDesktopNotifications] = useState(profileWithNotifications?.desktop_notifications ?? true);
   const [inAppNotifications, setInAppNotifications] = useState(profileWithNotifications?.in_app_notifications ?? true);
@@ -113,6 +114,7 @@ function SettingsPage() {
           full_name: fullName,
           job_title: jobTitle,
           phone: phone || null,
+          secondary_email: secondaryEmail || null,
           email_notifications: emailNotifications,
           desktop_notifications: desktopNotifications,
           in_app_notifications: inAppNotifications,
@@ -176,7 +178,20 @@ function SettingsPage() {
             <Field label="Phone">
               <Input value={phone} onChange={(e) => setPhone(e.target.value)} />
             </Field>
-            <DetailItem label="Email" value={text(profile?.email)} />
+            <Field label="Secondary email (login + notifications copy)">
+              <Input
+                type="email"
+                value={secondaryEmail}
+                onChange={(e) => setSecondaryEmail(e.target.value)}
+                placeholder="you@gmail.com"
+              />
+              <p className="text-xs text-muted-foreground">
+                Optional second email (e.g. Gmail). You can sign in with either
+                this or your work email using the same password. All alerts are
+                sent to both addresses.
+              </p>
+            </Field>
+            <DetailItem label="Primary email (auth)" value={text(profile?.email)} />
             <Button onClick={() => save.mutate()} disabled={save.isPending} className="w-fit">
               {save.isPending ? "Saving…" : "Save profile"}
             </Button>

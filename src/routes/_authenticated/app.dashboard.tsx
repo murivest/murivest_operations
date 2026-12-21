@@ -3,7 +3,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/lib/auth";
-import { ROLE_LABEL, INQUIRY_STATUS, INQUIRY_SOURCE, PROPERTY_STATUS, TASK_STATUS, PRIORITY, type TaskStatus } from "@/lib/constants";
+import { ROLE_LABEL, INQUIRY_STATUS, INQUIRY_SOURCE, PROPERTY_STATUS, TASK_STATUS, PRIORITY, type TaskStatus, type AppRole } from "@/lib/constants";
 import {
   endOfTodayISO,
   formatDate,
@@ -196,6 +196,156 @@ function useDashboardData(isManagingDirector: boolean) {
       };
     },
   });
+}
+
+function useStaffTargets(role: AppRole | null, userId: string | null) {
+  return useQuery({
+    queryKey: ["staff-targets", role, userId],
+    enabled: !!userId && !!role,
+    queryFn: async () => {
+      const today = todayISO();
+      // Active targets for this role that cover today
+      const [targetsResult, progressResult] = await Promise.all([
+        supabase
+          .from("staff_targets")
+          .select("*")
+          .eq("role", role)
+          .eq("is_active", true)
+          .lte("period_start", today)
+          .gte("period_end", today)
+          .order("kpi_category"),
+        supabase
+          .from("staff_target_progress")
+          .select("*")
+          .eq("staff_id", userId)
+          .gte("period_end", today)
+          .order("period_start", { ascending: false }),
+      ]);
+      if (targetsResult.error) throw targetsResult.error;
+      if (progressResult.error) throw progressResult.error;
+      return { targets: targetsResult.data ?? [], progress: progressResult.data ?? [] };
+    },
+  });
+}
+
+type StaffTargetRow = {
+  id: string;
+  kpi_category: string;
+  kpi_label: string;
+  target_value: number;
+  unit: string;
+  period_type: string;
+  period_start: string;
+  period_end: string;
+};
+type StaffTargetProgressRow = {
+  target_id: string;
+  actual_value: number;
+  met: boolean;
+  period_start: string;
+  period_end: string;
+};
+
+function StaffTargetsSection() {
+  const { role, profile, can } = useAuth();
+  const userId = profile?.id ?? null;
+  const { data, isLoading, isError, error } = useStaffTargets(role, userId);
+
+  if (isLoading) return <LoadingState label="Loading targets…" />;
+  if (isError) {
+    return <EmptyState message="Could not load your performance targets." hint={error instanceof Error ? error.message : "Try refreshing the dashboard."} />;
+  }
+  if (!data) return null;
+
+  // Match progress to targets by period overlap (same period_start)
+  const progressByPeriod = new Map<string, StaffTargetProgressRow[]>();
+  for (const p of data.progress) {
+    const existing = progressByPeriod.get(p.period_start) ?? [];
+    existing.push(p);
+    progressByPeriod.set(p.period_start, existing);
+  }
+
+  const rows: {
+    label: string;
+    category: string;
+    target: number;
+    actual: number;
+    unit: string;
+    met: boolean;
+    progress: number;
+  }[] = [];
+
+  for (const t of data.targets) {
+    const periodProg = progressByPeriod.get(t.period_start) ?? [];
+    const prog = periodProg.find((p) => p.target_id === t.id) ?? null;
+    const actual = prog?.actual_value ?? 0;
+    const met = prog?.met ?? actual >= t.target_value;
+    const progress = Math.min(1, t.target_value > 0 ? actual / t.target_value : 0);
+    rows.push({
+      label: t.kpi_label,
+      category: t.kpi_category,
+      target: t.target_value,
+      actual,
+      unit: t.unit,
+      met,
+      progress,
+    });
+  }
+
+  const managementAction = can("targets.manage") ? (
+    <Button asChild size="sm" variant="outline"><Link to="/app/targets">Manage targets</Link></Button>
+  ) : undefined;
+
+  if (rows.length === 0) {
+    return (
+      <Panel
+        title="Your performance targets"
+        description="No active KPI target covers today for your role. Management can add one in Staff performance targets."
+        actions={managementAction}
+      />
+    );
+  }
+
+  return (
+    <Panel
+      title="Your performance targets"
+      description="Current-period KPIs assigned to your role. Actuals are recorded and verified by management."
+      actions={managementAction}
+    >
+      <div className="space-y-3">
+        {rows.map((r, i) => (
+          <div
+            key={i}
+            className="flex items-start justify-between gap-3 p-3 rounded border border-border/60 bg-muted/40"
+          >
+            <div className="flex-1 min-w-0">
+              <p className="text-sm font-medium text-foreground">{r.label}</p>
+              <p className="text-xs text-muted-foreground">
+                {r.category.replace(/_/g, " ")} · {r.period_type}
+              </p>
+            </div>
+            <div className="text-right">
+              <p className="text-sm font-semibold text-foreground">
+                {r.unit === "kes"
+                  ? `${formatKsh(r.actual)} / ${formatKsh(r.target)}`
+                  : `${r.actual} / ${r.target} ${r.unit}`}
+              </p>
+              <Progress
+                value={Math.round(r.progress * 100)}
+                className="h-2 w-full mt-1"
+              />
+            </div>
+            <StatusBadge
+              tone={r.met ? "success" : r.progress >= 0.8 ? "warning" : "danger"}
+              className="text-[10px]"
+            >
+              {r.met ? "Met" : `${Math.round(r.progress * 100)}% recorded`}
+            </StatusBadge>
+          </div>
+        ))}
+      </div>
+    </Panel>
+  );
 }
 
 function QuickActions() {
@@ -886,6 +1036,8 @@ function DashboardPage() {
       <EmployeeProgressSection />
 
       <NextRankTargetsSection />
+
+      <StaffTargetsSection />
 
       <div className="grid gap-4 xl:grid-cols-2">
         {can("appointments.view") ? <Panel title="Today's appointments" description="Scheduled for today">

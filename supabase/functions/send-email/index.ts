@@ -17,6 +17,7 @@ interface EmailQueueItem {
   // when recipient_email is set it wins over the profile lookup.
   recipient_email: string | null
   recipient_name: string | null
+  recipient_kind: 'external' | 'staff_account' | null
   type: string
   title: string
   body: string | null
@@ -124,8 +125,10 @@ serve(async (req: Request) => {
     for (const item of queueItems as EmailQueueItem[]) {
       try {
         // External recipient (candidate emails): deliver directly to the
-        // queued address without a profile/preference lookup.
-        if (item.recipient_email) {
+        // queued address without a profile/preference lookup. Staff aliases
+        // deliberately stay in the profile-aware branch below so disabling
+        // email notifications also stops copies to the second address.
+        if (item.recipient_email && (item.recipient_kind === 'external' || !item.recipient_id)) {
           const emailHtml = buildEmailHtml({
             recipientName: item.recipient_name || 'Candidate',
             title: item.title,
@@ -177,8 +180,8 @@ serve(async (req: Request) => {
           continue
         }
 
-        const recipientEmail = (profile as Profile).email
-        const recipientName = (profile as Profile).full_name || 'Team Member'
+        const recipientEmail = item.recipient_email || (profile as Profile).email
+        const recipientName = item.recipient_name || (profile as Profile).full_name || 'Team Member'
 
         // Build email content
         const emailHtml = buildEmailHtml({

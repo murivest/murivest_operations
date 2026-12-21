@@ -19,31 +19,51 @@ import { Route as AuthenticatedAppIndexRouteImport } from './routes/_authenticat
 import { Route as AuthenticatedAppAppointmentsRouteImport } from './routes/_authenticated/app.appointments'
 import { Route as AuthenticatedAppAuctionsRouteImport } from './routes/_authenticated/app.auctions'
 import { Route as AuthenticatedAppAuditLogRouteImport } from './routes/_authenticated/app.audit-log'
+import { Route as AuthenticatedAppBoardMeetingsRouteImport } from './routes/_authenticated/app.board-meetings'
 import { Route as AuthenticatedAppCallsRouteImport } from './routes/_authenticated/app.calls'
 import { Route as AuthenticatedAppCommissionRouteImport } from './routes/_authenticated/app.commission'
 import { Route as AuthenticatedAppCompanyAccountsRouteImport } from './routes/_authenticated/app.company-accounts'
+import { Route as AuthenticatedAppCompanyFilesRouteImport } from './routes/_authenticated/app.company-files'
+import { Route as AuthenticatedAppComplianceRouteImport } from './routes/_authenticated/app.compliance'
 import { Route as AuthenticatedAppContactsRouteImport } from './routes/_authenticated/app.contacts'
+import { Route as AuthenticatedAppContractsRouteImport } from './routes/_authenticated/app.contracts'
 import { Route as AuthenticatedAppCorrespondenceRouteImport } from './routes/_authenticated/app.correspondence'
 import { Route as AuthenticatedAppDashboardRouteImport } from './routes/_authenticated/app.dashboard'
+import { Route as AuthenticatedAppDocumentsRouteImport } from './routes/_authenticated/app.documents'
 import { Route as AuthenticatedAppEmailRequestsRouteImport } from './routes/_authenticated/app.email-requests'
 import { Route as AuthenticatedAppEscalationsRouteImport } from './routes/_authenticated/app.escalations'
+import { Route as AuthenticatedAppExpensesRouteImport } from './routes/_authenticated/app.expenses'
 import { Route as AuthenticatedAppFollowupsRouteImport } from './routes/_authenticated/app.followups'
+import { Route as AuthenticatedAppHelpDeskRouteImport } from './routes/_authenticated/app.help-desk'
 import { Route as AuthenticatedAppInterviewSubmissionsRouteImport } from './routes/_authenticated/app.interview-submissions'
 import { Route as AuthenticatedAppKnowledgeRouteImport } from './routes/_authenticated/app.knowledge'
 import { Route as AuthenticatedAppLettingsRouteImport } from './routes/_authenticated/app.lettings'
 import { Route as AuthenticatedAppNotificationsRouteImport } from './routes/_authenticated/app.notifications'
 import { Route as AuthenticatedAppOnboardingRouteImport } from './routes/_authenticated/app.onboarding'
 import { Route as AuthenticatedAppOutcomesRouteImport } from './routes/_authenticated/app.outcomes'
+import { Route as AuthenticatedAppProjectsRouteImport } from './routes/_authenticated/app.projects'
+import { Route as AuthenticatedAppPurchaseOrdersRouteImport } from './routes/_authenticated/app.purchase-orders'
 import { Route as AuthenticatedAppReportsRouteImport } from './routes/_authenticated/app.reports'
 import { Route as AuthenticatedAppScriptsRouteImport } from './routes/_authenticated/app.scripts'
 import { Route as AuthenticatedAppSettingsRouteImport } from './routes/_authenticated/app.settings'
 import { Route as AuthenticatedAppSocialPostingRouteImport } from './routes/_authenticated/app.social-posting'
+import { Route as AuthenticatedAppTargetsRouteImport } from './routes/_authenticated/app.targets'
 import { Route as AuthenticatedAppTasksRouteImport } from './routes/_authenticated/app.tasks'
+import { Route as AuthenticatedAppTimeEntriesRouteImport } from './routes/_authenticated/app.time-entries'
 import { Route as AuthenticatedAppTrainingRouteImport } from './routes/_authenticated/app.training'
 import { Route as AuthenticatedAppUsersRouteImport } from './routes/_authenticated/app.users'
+import { Route as AuthenticatedAppVendorsRouteImport } from './routes/_authenticated/app.vendors'
 import { Route as AuthenticatedAppWalletRouteImport } from './routes/_authenticated/app.wallet'
 import { Route as AuthenticatedAppWebsiteInquiriesRouteImport } from './routes/_authenticated/app.website-inquiries'
 import { Route as AuthenticatedAppWorkLogRouteImport } from './routes/_authenticated/app.work-log'
+import { Route as ApiAuthAliasLoginRouteImport } from './routes/api/auth/alias-login'
+import { Route as ApiAuthAliasResetRouteImport } from './routes/api/auth/alias-reset'
+import { Route as ApiMicrosoftActivityRouteImport } from './routes/api/microsoft/activity'
+import { Route as ApiMicrosoftCallbackRouteImport } from './routes/api/microsoft/callback'
+import { Route as ApiMicrosoftConnectRouteImport } from './routes/api/microsoft/connect'
+import { Route as ApiMicrosoftPermissionsRouteImport } from './routes/api/microsoft/permissions'
+import { Route as ApiMicrosoftStatusRouteImport } from './routes/api/microsoft/status'
+import { Route as ApiPropertiesSyncRouteImport } from './routes/api/properties/sync'
 import { Route as AuthenticatedAppAdminCommissionRouteImport } from './routes/_authenticated/app.admin.commission'
 import { Route as AuthenticatedAppAdminCountriesRouteImport } from './routes/_authenticated/app.admin.countries'
 import { Route as AuthenticatedAppAdminEmailRequestsRouteImport } from './routes/_authenticated/app.admin.email-requests'
@@ -67,11 +87,15 @@ import { Route as AuthenticatedAppWebsiteInquiriesDetailIndexRouteImport } from 
 import { Route as AuthenticatedAppWebsiteAnalyticsRouteImport } from './routes/_authenticated/app.website.analytics'
 import { Route as AuthenticatedAppWebsiteInvestorsRouteImport } from './routes/_authenticated/app.website.investors'
 import { Route as AuthenticatedAppWebsiteSubscriptionsRouteImport } from './routes/_authenticated/app.website.subscriptions'
+import { Route as ApiMicrosoftFilesIndexRouteImport } from './routes/api/microsoft/files/index'
+import { Route as ApiMicrosoftFilesItemIdRouteImport } from './routes/api/microsoft/files/$itemId'
+import { Route as ApiPropertiesImportedIndexRouteImport } from './routes/api/properties/imported/index'
 import { Route as AuthenticatedAppAdminPortalActivityRouteImport } from './routes/_authenticated/app.admin.portal.activity'
 import { Route as AuthenticatedAppAdminPortalAnnouncementsRouteImport } from './routes/_authenticated/app.admin.portal.announcements'
 import { Route as AuthenticatedAppAdminPortalDocumentsRouteImport } from './routes/_authenticated/app.admin.portal.documents'
 import { Route as AuthenticatedAppAdminPortalPropertiesRouteImport } from './routes/_authenticated/app.admin.portal.properties'
 import { Route as AuthenticatedAppAdminPortalResourcesRouteImport } from './routes/_authenticated/app.admin.portal.resources'
+import { Route as AuthenticatedAppPropertiesImportedImportIdRouteImport } from './routes/_authenticated/app.properties.imported.$importId'
 import { Route as AuthenticatedAppTrainingCourseSlugRouteImport } from './routes/_authenticated/app.training.course.$slug'
 import { Route as AuthenticatedAppWebsiteInquiriesCountryRouteImport } from './routes/_authenticated/app.website.inquiries.$country'
 
@@ -127,6 +151,12 @@ const AuthenticatedAppAuditLogRoute =
     path: '/audit-log',
     getParentRoute: () => AuthenticatedAppRoute,
   } as any)
+const AuthenticatedAppBoardMeetingsRoute =
+  AuthenticatedAppBoardMeetingsRouteImport.update({
+    id: '/board-meetings',
+    path: '/board-meetings',
+    getParentRoute: () => AuthenticatedAppRoute,
+  } as any)
 const AuthenticatedAppCallsRoute = AuthenticatedAppCallsRouteImport.update({
   id: '/calls',
   path: '/calls',
@@ -144,10 +174,28 @@ const AuthenticatedAppCompanyAccountsRoute =
     path: '/company-accounts',
     getParentRoute: () => AuthenticatedAppRoute,
   } as any)
+const AuthenticatedAppCompanyFilesRoute =
+  AuthenticatedAppCompanyFilesRouteImport.update({
+    id: '/company-files',
+    path: '/company-files',
+    getParentRoute: () => AuthenticatedAppRoute,
+  } as any)
+const AuthenticatedAppComplianceRoute =
+  AuthenticatedAppComplianceRouteImport.update({
+    id: '/compliance',
+    path: '/compliance',
+    getParentRoute: () => AuthenticatedAppRoute,
+  } as any)
 const AuthenticatedAppContactsRoute =
   AuthenticatedAppContactsRouteImport.update({
     id: '/contacts',
     path: '/contacts',
+    getParentRoute: () => AuthenticatedAppRoute,
+  } as any)
+const AuthenticatedAppContractsRoute =
+  AuthenticatedAppContractsRouteImport.update({
+    id: '/contracts',
+    path: '/contracts',
     getParentRoute: () => AuthenticatedAppRoute,
   } as any)
 const AuthenticatedAppCorrespondenceRoute =
@@ -162,6 +210,12 @@ const AuthenticatedAppDashboardRoute =
     path: '/dashboard',
     getParentRoute: () => AuthenticatedAppRoute,
   } as any)
+const AuthenticatedAppDocumentsRoute =
+  AuthenticatedAppDocumentsRouteImport.update({
+    id: '/documents',
+    path: '/documents',
+    getParentRoute: () => AuthenticatedAppRoute,
+  } as any)
 const AuthenticatedAppEmailRequestsRoute =
   AuthenticatedAppEmailRequestsRouteImport.update({
     id: '/email-requests',
@@ -174,10 +228,22 @@ const AuthenticatedAppEscalationsRoute =
     path: '/escalations',
     getParentRoute: () => AuthenticatedAppRoute,
   } as any)
+const AuthenticatedAppExpensesRoute =
+  AuthenticatedAppExpensesRouteImport.update({
+    id: '/expenses',
+    path: '/expenses',
+    getParentRoute: () => AuthenticatedAppRoute,
+  } as any)
 const AuthenticatedAppFollowupsRoute =
   AuthenticatedAppFollowupsRouteImport.update({
     id: '/followups',
     path: '/followups',
+    getParentRoute: () => AuthenticatedAppRoute,
+  } as any)
+const AuthenticatedAppHelpDeskRoute =
+  AuthenticatedAppHelpDeskRouteImport.update({
+    id: '/help-desk',
+    path: '/help-desk',
     getParentRoute: () => AuthenticatedAppRoute,
   } as any)
 const AuthenticatedAppInterviewSubmissionsRoute =
@@ -216,6 +282,18 @@ const AuthenticatedAppOutcomesRoute =
     path: '/outcomes',
     getParentRoute: () => AuthenticatedAppRoute,
   } as any)
+const AuthenticatedAppProjectsRoute =
+  AuthenticatedAppProjectsRouteImport.update({
+    id: '/projects',
+    path: '/projects',
+    getParentRoute: () => AuthenticatedAppRoute,
+  } as any)
+const AuthenticatedAppPurchaseOrdersRoute =
+  AuthenticatedAppPurchaseOrdersRouteImport.update({
+    id: '/purchase-orders',
+    path: '/purchase-orders',
+    getParentRoute: () => AuthenticatedAppRoute,
+  } as any)
 const AuthenticatedAppReportsRoute = AuthenticatedAppReportsRouteImport.update({
   id: '/reports',
   path: '/reports',
@@ -238,11 +316,22 @@ const AuthenticatedAppSocialPostingRoute =
     path: '/social-posting',
     getParentRoute: () => AuthenticatedAppRoute,
   } as any)
+const AuthenticatedAppTargetsRoute = AuthenticatedAppTargetsRouteImport.update({
+  id: '/targets',
+  path: '/targets',
+  getParentRoute: () => AuthenticatedAppRoute,
+} as any)
 const AuthenticatedAppTasksRoute = AuthenticatedAppTasksRouteImport.update({
   id: '/tasks',
   path: '/tasks',
   getParentRoute: () => AuthenticatedAppRoute,
 } as any)
+const AuthenticatedAppTimeEntriesRoute =
+  AuthenticatedAppTimeEntriesRouteImport.update({
+    id: '/time-entries',
+    path: '/time-entries',
+    getParentRoute: () => AuthenticatedAppRoute,
+  } as any)
 const AuthenticatedAppTrainingRoute =
   AuthenticatedAppTrainingRouteImport.update({
     id: '/training',
@@ -252,6 +341,11 @@ const AuthenticatedAppTrainingRoute =
 const AuthenticatedAppUsersRoute = AuthenticatedAppUsersRouteImport.update({
   id: '/users',
   path: '/users',
+  getParentRoute: () => AuthenticatedAppRoute,
+} as any)
+const AuthenticatedAppVendorsRoute = AuthenticatedAppVendorsRouteImport.update({
+  id: '/vendors',
+  path: '/vendors',
   getParentRoute: () => AuthenticatedAppRoute,
 } as any)
 const AuthenticatedAppWalletRoute = AuthenticatedAppWalletRouteImport.update({
@@ -269,6 +363,46 @@ const AuthenticatedAppWorkLogRoute = AuthenticatedAppWorkLogRouteImport.update({
   id: '/work-log',
   path: '/work-log',
   getParentRoute: () => AuthenticatedAppRoute,
+} as any)
+const ApiAuthAliasLoginRoute = ApiAuthAliasLoginRouteImport.update({
+  id: '/api/auth/alias-login',
+  path: '/api/auth/alias-login',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiAuthAliasResetRoute = ApiAuthAliasResetRouteImport.update({
+  id: '/api/auth/alias-reset',
+  path: '/api/auth/alias-reset',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiMicrosoftActivityRoute = ApiMicrosoftActivityRouteImport.update({
+  id: '/api/microsoft/activity',
+  path: '/api/microsoft/activity',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiMicrosoftCallbackRoute = ApiMicrosoftCallbackRouteImport.update({
+  id: '/api/microsoft/callback',
+  path: '/api/microsoft/callback',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiMicrosoftConnectRoute = ApiMicrosoftConnectRouteImport.update({
+  id: '/api/microsoft/connect',
+  path: '/api/microsoft/connect',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiMicrosoftPermissionsRoute = ApiMicrosoftPermissionsRouteImport.update({
+  id: '/api/microsoft/permissions',
+  path: '/api/microsoft/permissions',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiMicrosoftStatusRoute = ApiMicrosoftStatusRouteImport.update({
+  id: '/api/microsoft/status',
+  path: '/api/microsoft/status',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPropertiesSyncRoute = ApiPropertiesSyncRouteImport.update({
+  id: '/api/properties/sync',
+  path: '/api/properties/sync',
+  getParentRoute: () => rootRouteImport,
 } as any)
 const AuthenticatedAppAdminCommissionRoute =
   AuthenticatedAppAdminCommissionRouteImport.update({
@@ -408,6 +542,22 @@ const AuthenticatedAppWebsiteSubscriptionsRoute =
     path: '/website/subscriptions',
     getParentRoute: () => AuthenticatedAppRoute,
   } as any)
+const ApiMicrosoftFilesIndexRoute = ApiMicrosoftFilesIndexRouteImport.update({
+  id: '/api/microsoft/files/',
+  path: '/api/microsoft/files/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiMicrosoftFilesItemIdRoute = ApiMicrosoftFilesItemIdRouteImport.update({
+  id: '/api/microsoft/files/$itemId',
+  path: '/api/microsoft/files/$itemId',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPropertiesImportedIndexRoute =
+  ApiPropertiesImportedIndexRouteImport.update({
+    id: '/api/properties/imported/',
+    path: '/api/properties/imported/',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const AuthenticatedAppAdminPortalActivityRoute =
   AuthenticatedAppAdminPortalActivityRouteImport.update({
     id: '/admin/portal/activity',
@@ -438,6 +588,12 @@ const AuthenticatedAppAdminPortalResourcesRoute =
     path: '/admin/portal/resources',
     getParentRoute: () => AuthenticatedAppRoute,
   } as any)
+const AuthenticatedAppPropertiesImportedImportIdRoute =
+  AuthenticatedAppPropertiesImportedImportIdRouteImport.update({
+    id: '/properties/imported/$importId',
+    path: '/properties/imported/$importId',
+    getParentRoute: () => AuthenticatedAppRoute,
+  } as any)
 const AuthenticatedAppTrainingCourseSlugRoute =
   AuthenticatedAppTrainingCourseSlugRouteImport.update({
     id: '/course/$slug',
@@ -460,31 +616,51 @@ export interface FileRoutesByFullPath {
   '/app/appointments': typeof AuthenticatedAppAppointmentsRouteWithChildren
   '/app/auctions': typeof AuthenticatedAppAuctionsRouteWithChildren
   '/app/audit-log': typeof AuthenticatedAppAuditLogRoute
+  '/app/board-meetings': typeof AuthenticatedAppBoardMeetingsRoute
   '/app/calls': typeof AuthenticatedAppCallsRoute
   '/app/commission': typeof AuthenticatedAppCommissionRoute
   '/app/company-accounts': typeof AuthenticatedAppCompanyAccountsRoute
+  '/app/company-files': typeof AuthenticatedAppCompanyFilesRoute
+  '/app/compliance': typeof AuthenticatedAppComplianceRoute
   '/app/contacts': typeof AuthenticatedAppContactsRoute
+  '/app/contracts': typeof AuthenticatedAppContractsRoute
   '/app/correspondence': typeof AuthenticatedAppCorrespondenceRoute
   '/app/dashboard': typeof AuthenticatedAppDashboardRoute
+  '/app/documents': typeof AuthenticatedAppDocumentsRoute
   '/app/email-requests': typeof AuthenticatedAppEmailRequestsRoute
   '/app/escalations': typeof AuthenticatedAppEscalationsRoute
+  '/app/expenses': typeof AuthenticatedAppExpensesRoute
   '/app/followups': typeof AuthenticatedAppFollowupsRoute
+  '/app/help-desk': typeof AuthenticatedAppHelpDeskRoute
   '/app/interview-submissions': typeof AuthenticatedAppInterviewSubmissionsRoute
   '/app/knowledge': typeof AuthenticatedAppKnowledgeRoute
   '/app/lettings': typeof AuthenticatedAppLettingsRoute
   '/app/notifications': typeof AuthenticatedAppNotificationsRoute
   '/app/onboarding': typeof AuthenticatedAppOnboardingRoute
   '/app/outcomes': typeof AuthenticatedAppOutcomesRoute
+  '/app/projects': typeof AuthenticatedAppProjectsRoute
+  '/app/purchase-orders': typeof AuthenticatedAppPurchaseOrdersRoute
   '/app/reports': typeof AuthenticatedAppReportsRoute
   '/app/scripts': typeof AuthenticatedAppScriptsRoute
   '/app/settings': typeof AuthenticatedAppSettingsRoute
   '/app/social-posting': typeof AuthenticatedAppSocialPostingRoute
+  '/app/targets': typeof AuthenticatedAppTargetsRoute
   '/app/tasks': typeof AuthenticatedAppTasksRouteWithChildren
+  '/app/time-entries': typeof AuthenticatedAppTimeEntriesRoute
   '/app/training': typeof AuthenticatedAppTrainingRouteWithChildren
   '/app/users': typeof AuthenticatedAppUsersRoute
+  '/app/vendors': typeof AuthenticatedAppVendorsRoute
   '/app/wallet': typeof AuthenticatedAppWalletRoute
   '/app/website-inquiries': typeof AuthenticatedAppWebsiteInquiriesRoute
   '/app/work-log': typeof AuthenticatedAppWorkLogRoute
+  '/api/auth/alias-login': typeof ApiAuthAliasLoginRoute
+  '/api/auth/alias-reset': typeof ApiAuthAliasResetRoute
+  '/api/microsoft/activity': typeof ApiMicrosoftActivityRoute
+  '/api/microsoft/callback': typeof ApiMicrosoftCallbackRoute
+  '/api/microsoft/connect': typeof ApiMicrosoftConnectRoute
+  '/api/microsoft/permissions': typeof ApiMicrosoftPermissionsRoute
+  '/api/microsoft/status': typeof ApiMicrosoftStatusRoute
+  '/api/properties/sync': typeof ApiPropertiesSyncRoute
   '/app/': typeof AuthenticatedAppIndexRoute
   '/app/admin/commission': typeof AuthenticatedAppAdminCommissionRoute
   '/app/admin/countries': typeof AuthenticatedAppAdminCountriesRoute
@@ -506,14 +682,18 @@ export interface FileRoutesByFullPath {
   '/app/website/analytics': typeof AuthenticatedAppWebsiteAnalyticsRoute
   '/app/website/investors': typeof AuthenticatedAppWebsiteInvestorsRoute
   '/app/website/subscriptions': typeof AuthenticatedAppWebsiteSubscriptionsRoute
+  '/api/microsoft/files/$itemId': typeof ApiMicrosoftFilesItemIdRoute
   '/app/inquiries/': typeof AuthenticatedAppInquiriesIndexRoute
   '/app/properties/': typeof AuthenticatedAppPropertiesIndexRoute
   '/app/website-inquiries-detail/': typeof AuthenticatedAppWebsiteInquiriesDetailIndexRoute
+  '/api/microsoft/files/': typeof ApiMicrosoftFilesIndexRoute
+  '/api/properties/imported/': typeof ApiPropertiesImportedIndexRoute
   '/app/admin/portal/activity': typeof AuthenticatedAppAdminPortalActivityRoute
   '/app/admin/portal/announcements': typeof AuthenticatedAppAdminPortalAnnouncementsRoute
   '/app/admin/portal/documents': typeof AuthenticatedAppAdminPortalDocumentsRoute
   '/app/admin/portal/properties': typeof AuthenticatedAppAdminPortalPropertiesRoute
   '/app/admin/portal/resources': typeof AuthenticatedAppAdminPortalResourcesRoute
+  '/app/properties/imported/$importId': typeof AuthenticatedAppPropertiesImportedImportIdRoute
   '/app/training/course/$slug': typeof AuthenticatedAppTrainingCourseSlugRoute
   '/app/website/inquiries/$country': typeof AuthenticatedAppWebsiteInquiriesCountryRoute
 }
@@ -525,31 +705,51 @@ export interface FileRoutesByTo {
   '/app/appointments': typeof AuthenticatedAppAppointmentsRouteWithChildren
   '/app/auctions': typeof AuthenticatedAppAuctionsRouteWithChildren
   '/app/audit-log': typeof AuthenticatedAppAuditLogRoute
+  '/app/board-meetings': typeof AuthenticatedAppBoardMeetingsRoute
   '/app/calls': typeof AuthenticatedAppCallsRoute
   '/app/commission': typeof AuthenticatedAppCommissionRoute
   '/app/company-accounts': typeof AuthenticatedAppCompanyAccountsRoute
+  '/app/company-files': typeof AuthenticatedAppCompanyFilesRoute
+  '/app/compliance': typeof AuthenticatedAppComplianceRoute
   '/app/contacts': typeof AuthenticatedAppContactsRoute
+  '/app/contracts': typeof AuthenticatedAppContractsRoute
   '/app/correspondence': typeof AuthenticatedAppCorrespondenceRoute
   '/app/dashboard': typeof AuthenticatedAppDashboardRoute
+  '/app/documents': typeof AuthenticatedAppDocumentsRoute
   '/app/email-requests': typeof AuthenticatedAppEmailRequestsRoute
   '/app/escalations': typeof AuthenticatedAppEscalationsRoute
+  '/app/expenses': typeof AuthenticatedAppExpensesRoute
   '/app/followups': typeof AuthenticatedAppFollowupsRoute
+  '/app/help-desk': typeof AuthenticatedAppHelpDeskRoute
   '/app/interview-submissions': typeof AuthenticatedAppInterviewSubmissionsRoute
   '/app/knowledge': typeof AuthenticatedAppKnowledgeRoute
   '/app/lettings': typeof AuthenticatedAppLettingsRoute
   '/app/notifications': typeof AuthenticatedAppNotificationsRoute
   '/app/onboarding': typeof AuthenticatedAppOnboardingRoute
   '/app/outcomes': typeof AuthenticatedAppOutcomesRoute
+  '/app/projects': typeof AuthenticatedAppProjectsRoute
+  '/app/purchase-orders': typeof AuthenticatedAppPurchaseOrdersRoute
   '/app/reports': typeof AuthenticatedAppReportsRoute
   '/app/scripts': typeof AuthenticatedAppScriptsRoute
   '/app/settings': typeof AuthenticatedAppSettingsRoute
   '/app/social-posting': typeof AuthenticatedAppSocialPostingRoute
+  '/app/targets': typeof AuthenticatedAppTargetsRoute
   '/app/tasks': typeof AuthenticatedAppTasksRouteWithChildren
+  '/app/time-entries': typeof AuthenticatedAppTimeEntriesRoute
   '/app/training': typeof AuthenticatedAppTrainingRouteWithChildren
   '/app/users': typeof AuthenticatedAppUsersRoute
+  '/app/vendors': typeof AuthenticatedAppVendorsRoute
   '/app/wallet': typeof AuthenticatedAppWalletRoute
   '/app/website-inquiries': typeof AuthenticatedAppWebsiteInquiriesRoute
   '/app/work-log': typeof AuthenticatedAppWorkLogRoute
+  '/api/auth/alias-login': typeof ApiAuthAliasLoginRoute
+  '/api/auth/alias-reset': typeof ApiAuthAliasResetRoute
+  '/api/microsoft/activity': typeof ApiMicrosoftActivityRoute
+  '/api/microsoft/callback': typeof ApiMicrosoftCallbackRoute
+  '/api/microsoft/connect': typeof ApiMicrosoftConnectRoute
+  '/api/microsoft/permissions': typeof ApiMicrosoftPermissionsRoute
+  '/api/microsoft/status': typeof ApiMicrosoftStatusRoute
+  '/api/properties/sync': typeof ApiPropertiesSyncRoute
   '/app': typeof AuthenticatedAppIndexRoute
   '/app/admin/commission': typeof AuthenticatedAppAdminCommissionRoute
   '/app/admin/countries': typeof AuthenticatedAppAdminCountriesRoute
@@ -571,14 +771,18 @@ export interface FileRoutesByTo {
   '/app/website/analytics': typeof AuthenticatedAppWebsiteAnalyticsRoute
   '/app/website/investors': typeof AuthenticatedAppWebsiteInvestorsRoute
   '/app/website/subscriptions': typeof AuthenticatedAppWebsiteSubscriptionsRoute
+  '/api/microsoft/files/$itemId': typeof ApiMicrosoftFilesItemIdRoute
   '/app/inquiries': typeof AuthenticatedAppInquiriesIndexRoute
   '/app/properties': typeof AuthenticatedAppPropertiesIndexRoute
   '/app/website-inquiries-detail': typeof AuthenticatedAppWebsiteInquiriesDetailIndexRoute
+  '/api/microsoft/files': typeof ApiMicrosoftFilesIndexRoute
+  '/api/properties/imported': typeof ApiPropertiesImportedIndexRoute
   '/app/admin/portal/activity': typeof AuthenticatedAppAdminPortalActivityRoute
   '/app/admin/portal/announcements': typeof AuthenticatedAppAdminPortalAnnouncementsRoute
   '/app/admin/portal/documents': typeof AuthenticatedAppAdminPortalDocumentsRoute
   '/app/admin/portal/properties': typeof AuthenticatedAppAdminPortalPropertiesRoute
   '/app/admin/portal/resources': typeof AuthenticatedAppAdminPortalResourcesRoute
+  '/app/properties/imported/$importId': typeof AuthenticatedAppPropertiesImportedImportIdRoute
   '/app/training/course/$slug': typeof AuthenticatedAppTrainingCourseSlugRoute
   '/app/website/inquiries/$country': typeof AuthenticatedAppWebsiteInquiriesCountryRoute
 }
@@ -593,31 +797,51 @@ export interface FileRoutesById {
   '/_authenticated/app/appointments': typeof AuthenticatedAppAppointmentsRouteWithChildren
   '/_authenticated/app/auctions': typeof AuthenticatedAppAuctionsRouteWithChildren
   '/_authenticated/app/audit-log': typeof AuthenticatedAppAuditLogRoute
+  '/_authenticated/app/board-meetings': typeof AuthenticatedAppBoardMeetingsRoute
   '/_authenticated/app/calls': typeof AuthenticatedAppCallsRoute
   '/_authenticated/app/commission': typeof AuthenticatedAppCommissionRoute
   '/_authenticated/app/company-accounts': typeof AuthenticatedAppCompanyAccountsRoute
+  '/_authenticated/app/company-files': typeof AuthenticatedAppCompanyFilesRoute
+  '/_authenticated/app/compliance': typeof AuthenticatedAppComplianceRoute
   '/_authenticated/app/contacts': typeof AuthenticatedAppContactsRoute
+  '/_authenticated/app/contracts': typeof AuthenticatedAppContractsRoute
   '/_authenticated/app/correspondence': typeof AuthenticatedAppCorrespondenceRoute
   '/_authenticated/app/dashboard': typeof AuthenticatedAppDashboardRoute
+  '/_authenticated/app/documents': typeof AuthenticatedAppDocumentsRoute
   '/_authenticated/app/email-requests': typeof AuthenticatedAppEmailRequestsRoute
   '/_authenticated/app/escalations': typeof AuthenticatedAppEscalationsRoute
+  '/_authenticated/app/expenses': typeof AuthenticatedAppExpensesRoute
   '/_authenticated/app/followups': typeof AuthenticatedAppFollowupsRoute
+  '/_authenticated/app/help-desk': typeof AuthenticatedAppHelpDeskRoute
   '/_authenticated/app/interview-submissions': typeof AuthenticatedAppInterviewSubmissionsRoute
   '/_authenticated/app/knowledge': typeof AuthenticatedAppKnowledgeRoute
   '/_authenticated/app/lettings': typeof AuthenticatedAppLettingsRoute
   '/_authenticated/app/notifications': typeof AuthenticatedAppNotificationsRoute
   '/_authenticated/app/onboarding': typeof AuthenticatedAppOnboardingRoute
   '/_authenticated/app/outcomes': typeof AuthenticatedAppOutcomesRoute
+  '/_authenticated/app/projects': typeof AuthenticatedAppProjectsRoute
+  '/_authenticated/app/purchase-orders': typeof AuthenticatedAppPurchaseOrdersRoute
   '/_authenticated/app/reports': typeof AuthenticatedAppReportsRoute
   '/_authenticated/app/scripts': typeof AuthenticatedAppScriptsRoute
   '/_authenticated/app/settings': typeof AuthenticatedAppSettingsRoute
   '/_authenticated/app/social-posting': typeof AuthenticatedAppSocialPostingRoute
+  '/_authenticated/app/targets': typeof AuthenticatedAppTargetsRoute
   '/_authenticated/app/tasks': typeof AuthenticatedAppTasksRouteWithChildren
+  '/_authenticated/app/time-entries': typeof AuthenticatedAppTimeEntriesRoute
   '/_authenticated/app/training': typeof AuthenticatedAppTrainingRouteWithChildren
   '/_authenticated/app/users': typeof AuthenticatedAppUsersRoute
+  '/_authenticated/app/vendors': typeof AuthenticatedAppVendorsRoute
   '/_authenticated/app/wallet': typeof AuthenticatedAppWalletRoute
   '/_authenticated/app/website-inquiries': typeof AuthenticatedAppWebsiteInquiriesRoute
   '/_authenticated/app/work-log': typeof AuthenticatedAppWorkLogRoute
+  '/api/auth/alias-login': typeof ApiAuthAliasLoginRoute
+  '/api/auth/alias-reset': typeof ApiAuthAliasResetRoute
+  '/api/microsoft/activity': typeof ApiMicrosoftActivityRoute
+  '/api/microsoft/callback': typeof ApiMicrosoftCallbackRoute
+  '/api/microsoft/connect': typeof ApiMicrosoftConnectRoute
+  '/api/microsoft/permissions': typeof ApiMicrosoftPermissionsRoute
+  '/api/microsoft/status': typeof ApiMicrosoftStatusRoute
+  '/api/properties/sync': typeof ApiPropertiesSyncRoute
   '/_authenticated/app/': typeof AuthenticatedAppIndexRoute
   '/_authenticated/app/admin/commission': typeof AuthenticatedAppAdminCommissionRoute
   '/_authenticated/app/admin/countries': typeof AuthenticatedAppAdminCountriesRoute
@@ -639,14 +863,18 @@ export interface FileRoutesById {
   '/_authenticated/app/website/analytics': typeof AuthenticatedAppWebsiteAnalyticsRoute
   '/_authenticated/app/website/investors': typeof AuthenticatedAppWebsiteInvestorsRoute
   '/_authenticated/app/website/subscriptions': typeof AuthenticatedAppWebsiteSubscriptionsRoute
+  '/api/microsoft/files/$itemId': typeof ApiMicrosoftFilesItemIdRoute
   '/_authenticated/app/inquiries/': typeof AuthenticatedAppInquiriesIndexRoute
   '/_authenticated/app/properties/': typeof AuthenticatedAppPropertiesIndexRoute
   '/_authenticated/app/website-inquiries-detail/': typeof AuthenticatedAppWebsiteInquiriesDetailIndexRoute
+  '/api/microsoft/files/': typeof ApiMicrosoftFilesIndexRoute
+  '/api/properties/imported/': typeof ApiPropertiesImportedIndexRoute
   '/_authenticated/app/admin/portal/activity': typeof AuthenticatedAppAdminPortalActivityRoute
   '/_authenticated/app/admin/portal/announcements': typeof AuthenticatedAppAdminPortalAnnouncementsRoute
   '/_authenticated/app/admin/portal/documents': typeof AuthenticatedAppAdminPortalDocumentsRoute
   '/_authenticated/app/admin/portal/properties': typeof AuthenticatedAppAdminPortalPropertiesRoute
   '/_authenticated/app/admin/portal/resources': typeof AuthenticatedAppAdminPortalResourcesRoute
+  '/_authenticated/app/properties/imported/$importId': typeof AuthenticatedAppPropertiesImportedImportIdRoute
   '/_authenticated/app/training/course/$slug': typeof AuthenticatedAppTrainingCourseSlugRoute
   '/_authenticated/app/website/inquiries/$country': typeof AuthenticatedAppWebsiteInquiriesCountryRoute
 }
@@ -661,31 +889,51 @@ export interface FileRouteTypes {
     | '/app/appointments'
     | '/app/auctions'
     | '/app/audit-log'
+    | '/app/board-meetings'
     | '/app/calls'
     | '/app/commission'
     | '/app/company-accounts'
+    | '/app/company-files'
+    | '/app/compliance'
     | '/app/contacts'
+    | '/app/contracts'
     | '/app/correspondence'
     | '/app/dashboard'
+    | '/app/documents'
     | '/app/email-requests'
     | '/app/escalations'
+    | '/app/expenses'
     | '/app/followups'
+    | '/app/help-desk'
     | '/app/interview-submissions'
     | '/app/knowledge'
     | '/app/lettings'
     | '/app/notifications'
     | '/app/onboarding'
     | '/app/outcomes'
+    | '/app/projects'
+    | '/app/purchase-orders'
     | '/app/reports'
     | '/app/scripts'
     | '/app/settings'
     | '/app/social-posting'
+    | '/app/targets'
     | '/app/tasks'
+    | '/app/time-entries'
     | '/app/training'
     | '/app/users'
+    | '/app/vendors'
     | '/app/wallet'
     | '/app/website-inquiries'
     | '/app/work-log'
+    | '/api/auth/alias-login'
+    | '/api/auth/alias-reset'
+    | '/api/microsoft/activity'
+    | '/api/microsoft/callback'
+    | '/api/microsoft/connect'
+    | '/api/microsoft/permissions'
+    | '/api/microsoft/status'
+    | '/api/properties/sync'
     | '/app/'
     | '/app/admin/commission'
     | '/app/admin/countries'
@@ -707,14 +955,18 @@ export interface FileRouteTypes {
     | '/app/website/analytics'
     | '/app/website/investors'
     | '/app/website/subscriptions'
+    | '/api/microsoft/files/$itemId'
     | '/app/inquiries/'
     | '/app/properties/'
     | '/app/website-inquiries-detail/'
+    | '/api/microsoft/files/'
+    | '/api/properties/imported/'
     | '/app/admin/portal/activity'
     | '/app/admin/portal/announcements'
     | '/app/admin/portal/documents'
     | '/app/admin/portal/properties'
     | '/app/admin/portal/resources'
+    | '/app/properties/imported/$importId'
     | '/app/training/course/$slug'
     | '/app/website/inquiries/$country'
   fileRoutesByTo: FileRoutesByTo
@@ -726,31 +978,51 @@ export interface FileRouteTypes {
     | '/app/appointments'
     | '/app/auctions'
     | '/app/audit-log'
+    | '/app/board-meetings'
     | '/app/calls'
     | '/app/commission'
     | '/app/company-accounts'
+    | '/app/company-files'
+    | '/app/compliance'
     | '/app/contacts'
+    | '/app/contracts'
     | '/app/correspondence'
     | '/app/dashboard'
+    | '/app/documents'
     | '/app/email-requests'
     | '/app/escalations'
+    | '/app/expenses'
     | '/app/followups'
+    | '/app/help-desk'
     | '/app/interview-submissions'
     | '/app/knowledge'
     | '/app/lettings'
     | '/app/notifications'
     | '/app/onboarding'
     | '/app/outcomes'
+    | '/app/projects'
+    | '/app/purchase-orders'
     | '/app/reports'
     | '/app/scripts'
     | '/app/settings'
     | '/app/social-posting'
+    | '/app/targets'
     | '/app/tasks'
+    | '/app/time-entries'
     | '/app/training'
     | '/app/users'
+    | '/app/vendors'
     | '/app/wallet'
     | '/app/website-inquiries'
     | '/app/work-log'
+    | '/api/auth/alias-login'
+    | '/api/auth/alias-reset'
+    | '/api/microsoft/activity'
+    | '/api/microsoft/callback'
+    | '/api/microsoft/connect'
+    | '/api/microsoft/permissions'
+    | '/api/microsoft/status'
+    | '/api/properties/sync'
     | '/app'
     | '/app/admin/commission'
     | '/app/admin/countries'
@@ -772,14 +1044,18 @@ export interface FileRouteTypes {
     | '/app/website/analytics'
     | '/app/website/investors'
     | '/app/website/subscriptions'
+    | '/api/microsoft/files/$itemId'
     | '/app/inquiries'
     | '/app/properties'
     | '/app/website-inquiries-detail'
+    | '/api/microsoft/files'
+    | '/api/properties/imported'
     | '/app/admin/portal/activity'
     | '/app/admin/portal/announcements'
     | '/app/admin/portal/documents'
     | '/app/admin/portal/properties'
     | '/app/admin/portal/resources'
+    | '/app/properties/imported/$importId'
     | '/app/training/course/$slug'
     | '/app/website/inquiries/$country'
   id:
@@ -793,31 +1069,51 @@ export interface FileRouteTypes {
     | '/_authenticated/app/appointments'
     | '/_authenticated/app/auctions'
     | '/_authenticated/app/audit-log'
+    | '/_authenticated/app/board-meetings'
     | '/_authenticated/app/calls'
     | '/_authenticated/app/commission'
     | '/_authenticated/app/company-accounts'
+    | '/_authenticated/app/company-files'
+    | '/_authenticated/app/compliance'
     | '/_authenticated/app/contacts'
+    | '/_authenticated/app/contracts'
     | '/_authenticated/app/correspondence'
     | '/_authenticated/app/dashboard'
+    | '/_authenticated/app/documents'
     | '/_authenticated/app/email-requests'
     | '/_authenticated/app/escalations'
+    | '/_authenticated/app/expenses'
     | '/_authenticated/app/followups'
+    | '/_authenticated/app/help-desk'
     | '/_authenticated/app/interview-submissions'
     | '/_authenticated/app/knowledge'
     | '/_authenticated/app/lettings'
     | '/_authenticated/app/notifications'
     | '/_authenticated/app/onboarding'
     | '/_authenticated/app/outcomes'
+    | '/_authenticated/app/projects'
+    | '/_authenticated/app/purchase-orders'
     | '/_authenticated/app/reports'
     | '/_authenticated/app/scripts'
     | '/_authenticated/app/settings'
     | '/_authenticated/app/social-posting'
+    | '/_authenticated/app/targets'
     | '/_authenticated/app/tasks'
+    | '/_authenticated/app/time-entries'
     | '/_authenticated/app/training'
     | '/_authenticated/app/users'
+    | '/_authenticated/app/vendors'
     | '/_authenticated/app/wallet'
     | '/_authenticated/app/website-inquiries'
     | '/_authenticated/app/work-log'
+    | '/api/auth/alias-login'
+    | '/api/auth/alias-reset'
+    | '/api/microsoft/activity'
+    | '/api/microsoft/callback'
+    | '/api/microsoft/connect'
+    | '/api/microsoft/permissions'
+    | '/api/microsoft/status'
+    | '/api/properties/sync'
     | '/_authenticated/app/'
     | '/_authenticated/app/admin/commission'
     | '/_authenticated/app/admin/countries'
@@ -839,14 +1135,18 @@ export interface FileRouteTypes {
     | '/_authenticated/app/website/analytics'
     | '/_authenticated/app/website/investors'
     | '/_authenticated/app/website/subscriptions'
+    | '/api/microsoft/files/$itemId'
     | '/_authenticated/app/inquiries/'
     | '/_authenticated/app/properties/'
     | '/_authenticated/app/website-inquiries-detail/'
+    | '/api/microsoft/files/'
+    | '/api/properties/imported/'
     | '/_authenticated/app/admin/portal/activity'
     | '/_authenticated/app/admin/portal/announcements'
     | '/_authenticated/app/admin/portal/documents'
     | '/_authenticated/app/admin/portal/properties'
     | '/_authenticated/app/admin/portal/resources'
+    | '/_authenticated/app/properties/imported/$importId'
     | '/_authenticated/app/training/course/$slug'
     | '/_authenticated/app/website/inquiries/$country'
   fileRoutesById: FileRoutesById
@@ -857,6 +1157,17 @@ export interface RootRouteChildren {
   InterviewAcceleratorRoute: typeof InterviewAcceleratorRoute
   AuthLoginRoute: typeof AuthLoginRoute
   AuthResetPasswordRoute: typeof AuthResetPasswordRoute
+  ApiAuthAliasLoginRoute: typeof ApiAuthAliasLoginRoute
+  ApiAuthAliasResetRoute: typeof ApiAuthAliasResetRoute
+  ApiMicrosoftActivityRoute: typeof ApiMicrosoftActivityRoute
+  ApiMicrosoftCallbackRoute: typeof ApiMicrosoftCallbackRoute
+  ApiMicrosoftConnectRoute: typeof ApiMicrosoftConnectRoute
+  ApiMicrosoftPermissionsRoute: typeof ApiMicrosoftPermissionsRoute
+  ApiMicrosoftStatusRoute: typeof ApiMicrosoftStatusRoute
+  ApiPropertiesSyncRoute: typeof ApiPropertiesSyncRoute
+  ApiMicrosoftFilesItemIdRoute: typeof ApiMicrosoftFilesItemIdRoute
+  ApiMicrosoftFilesIndexRoute: typeof ApiMicrosoftFilesIndexRoute
+  ApiPropertiesImportedIndexRoute: typeof ApiPropertiesImportedIndexRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -931,6 +1242,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAppAuditLogRouteImport
       parentRoute: typeof AuthenticatedAppRoute
     }
+    '/_authenticated/app/board-meetings': {
+      id: '/_authenticated/app/board-meetings'
+      path: '/board-meetings'
+      fullPath: '/app/board-meetings'
+      preLoaderRoute: typeof AuthenticatedAppBoardMeetingsRouteImport
+      parentRoute: typeof AuthenticatedAppRoute
+    }
     '/_authenticated/app/calls': {
       id: '/_authenticated/app/calls'
       path: '/calls'
@@ -952,11 +1270,32 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAppCompanyAccountsRouteImport
       parentRoute: typeof AuthenticatedAppRoute
     }
+    '/_authenticated/app/company-files': {
+      id: '/_authenticated/app/company-files'
+      path: '/company-files'
+      fullPath: '/app/company-files'
+      preLoaderRoute: typeof AuthenticatedAppCompanyFilesRouteImport
+      parentRoute: typeof AuthenticatedAppRoute
+    }
+    '/_authenticated/app/compliance': {
+      id: '/_authenticated/app/compliance'
+      path: '/compliance'
+      fullPath: '/app/compliance'
+      preLoaderRoute: typeof AuthenticatedAppComplianceRouteImport
+      parentRoute: typeof AuthenticatedAppRoute
+    }
     '/_authenticated/app/contacts': {
       id: '/_authenticated/app/contacts'
       path: '/contacts'
       fullPath: '/app/contacts'
       preLoaderRoute: typeof AuthenticatedAppContactsRouteImport
+      parentRoute: typeof AuthenticatedAppRoute
+    }
+    '/_authenticated/app/contracts': {
+      id: '/_authenticated/app/contracts'
+      path: '/contracts'
+      fullPath: '/app/contracts'
+      preLoaderRoute: typeof AuthenticatedAppContractsRouteImport
       parentRoute: typeof AuthenticatedAppRoute
     }
     '/_authenticated/app/correspondence': {
@@ -973,6 +1312,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAppDashboardRouteImport
       parentRoute: typeof AuthenticatedAppRoute
     }
+    '/_authenticated/app/documents': {
+      id: '/_authenticated/app/documents'
+      path: '/documents'
+      fullPath: '/app/documents'
+      preLoaderRoute: typeof AuthenticatedAppDocumentsRouteImport
+      parentRoute: typeof AuthenticatedAppRoute
+    }
     '/_authenticated/app/email-requests': {
       id: '/_authenticated/app/email-requests'
       path: '/email-requests'
@@ -987,11 +1333,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAppEscalationsRouteImport
       parentRoute: typeof AuthenticatedAppRoute
     }
+    '/_authenticated/app/expenses': {
+      id: '/_authenticated/app/expenses'
+      path: '/expenses'
+      fullPath: '/app/expenses'
+      preLoaderRoute: typeof AuthenticatedAppExpensesRouteImport
+      parentRoute: typeof AuthenticatedAppRoute
+    }
     '/_authenticated/app/followups': {
       id: '/_authenticated/app/followups'
       path: '/followups'
       fullPath: '/app/followups'
       preLoaderRoute: typeof AuthenticatedAppFollowupsRouteImport
+      parentRoute: typeof AuthenticatedAppRoute
+    }
+    '/_authenticated/app/help-desk': {
+      id: '/_authenticated/app/help-desk'
+      path: '/help-desk'
+      fullPath: '/app/help-desk'
+      preLoaderRoute: typeof AuthenticatedAppHelpDeskRouteImport
       parentRoute: typeof AuthenticatedAppRoute
     }
     '/_authenticated/app/interview-submissions': {
@@ -1036,6 +1396,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAppOutcomesRouteImport
       parentRoute: typeof AuthenticatedAppRoute
     }
+    '/_authenticated/app/projects': {
+      id: '/_authenticated/app/projects'
+      path: '/projects'
+      fullPath: '/app/projects'
+      preLoaderRoute: typeof AuthenticatedAppProjectsRouteImport
+      parentRoute: typeof AuthenticatedAppRoute
+    }
+    '/_authenticated/app/purchase-orders': {
+      id: '/_authenticated/app/purchase-orders'
+      path: '/purchase-orders'
+      fullPath: '/app/purchase-orders'
+      preLoaderRoute: typeof AuthenticatedAppPurchaseOrdersRouteImport
+      parentRoute: typeof AuthenticatedAppRoute
+    }
     '/_authenticated/app/reports': {
       id: '/_authenticated/app/reports'
       path: '/reports'
@@ -1064,11 +1438,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAppSocialPostingRouteImport
       parentRoute: typeof AuthenticatedAppRoute
     }
+    '/_authenticated/app/targets': {
+      id: '/_authenticated/app/targets'
+      path: '/targets'
+      fullPath: '/app/targets'
+      preLoaderRoute: typeof AuthenticatedAppTargetsRouteImport
+      parentRoute: typeof AuthenticatedAppRoute
+    }
     '/_authenticated/app/tasks': {
       id: '/_authenticated/app/tasks'
       path: '/tasks'
       fullPath: '/app/tasks'
       preLoaderRoute: typeof AuthenticatedAppTasksRouteImport
+      parentRoute: typeof AuthenticatedAppRoute
+    }
+    '/_authenticated/app/time-entries': {
+      id: '/_authenticated/app/time-entries'
+      path: '/time-entries'
+      fullPath: '/app/time-entries'
+      preLoaderRoute: typeof AuthenticatedAppTimeEntriesRouteImport
       parentRoute: typeof AuthenticatedAppRoute
     }
     '/_authenticated/app/training': {
@@ -1083,6 +1471,13 @@ declare module '@tanstack/react-router' {
       path: '/users'
       fullPath: '/app/users'
       preLoaderRoute: typeof AuthenticatedAppUsersRouteImport
+      parentRoute: typeof AuthenticatedAppRoute
+    }
+    '/_authenticated/app/vendors': {
+      id: '/_authenticated/app/vendors'
+      path: '/vendors'
+      fullPath: '/app/vendors'
+      preLoaderRoute: typeof AuthenticatedAppVendorsRouteImport
       parentRoute: typeof AuthenticatedAppRoute
     }
     '/_authenticated/app/wallet': {
@@ -1105,6 +1500,62 @@ declare module '@tanstack/react-router' {
       fullPath: '/app/work-log'
       preLoaderRoute: typeof AuthenticatedAppWorkLogRouteImport
       parentRoute: typeof AuthenticatedAppRoute
+    }
+    '/api/auth/alias-login': {
+      id: '/api/auth/alias-login'
+      path: '/api/auth/alias-login'
+      fullPath: '/api/auth/alias-login'
+      preLoaderRoute: typeof ApiAuthAliasLoginRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/auth/alias-reset': {
+      id: '/api/auth/alias-reset'
+      path: '/api/auth/alias-reset'
+      fullPath: '/api/auth/alias-reset'
+      preLoaderRoute: typeof ApiAuthAliasResetRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/microsoft/activity': {
+      id: '/api/microsoft/activity'
+      path: '/api/microsoft/activity'
+      fullPath: '/api/microsoft/activity'
+      preLoaderRoute: typeof ApiMicrosoftActivityRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/microsoft/callback': {
+      id: '/api/microsoft/callback'
+      path: '/api/microsoft/callback'
+      fullPath: '/api/microsoft/callback'
+      preLoaderRoute: typeof ApiMicrosoftCallbackRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/microsoft/connect': {
+      id: '/api/microsoft/connect'
+      path: '/api/microsoft/connect'
+      fullPath: '/api/microsoft/connect'
+      preLoaderRoute: typeof ApiMicrosoftConnectRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/microsoft/permissions': {
+      id: '/api/microsoft/permissions'
+      path: '/api/microsoft/permissions'
+      fullPath: '/api/microsoft/permissions'
+      preLoaderRoute: typeof ApiMicrosoftPermissionsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/microsoft/status': {
+      id: '/api/microsoft/status'
+      path: '/api/microsoft/status'
+      fullPath: '/api/microsoft/status'
+      preLoaderRoute: typeof ApiMicrosoftStatusRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/properties/sync': {
+      id: '/api/properties/sync'
+      path: '/api/properties/sync'
+      fullPath: '/api/properties/sync'
+      preLoaderRoute: typeof ApiPropertiesSyncRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/_authenticated/app/admin/commission': {
       id: '/_authenticated/app/admin/commission'
@@ -1267,6 +1718,27 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAppWebsiteSubscriptionsRouteImport
       parentRoute: typeof AuthenticatedAppRoute
     }
+    '/api/microsoft/files/': {
+      id: '/api/microsoft/files/'
+      path: '/api/microsoft/files'
+      fullPath: '/api/microsoft/files/'
+      preLoaderRoute: typeof ApiMicrosoftFilesIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/microsoft/files/$itemId': {
+      id: '/api/microsoft/files/$itemId'
+      path: '/api/microsoft/files/$itemId'
+      fullPath: '/api/microsoft/files/$itemId'
+      preLoaderRoute: typeof ApiMicrosoftFilesItemIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/properties/imported/': {
+      id: '/api/properties/imported/'
+      path: '/api/properties/imported'
+      fullPath: '/api/properties/imported/'
+      preLoaderRoute: typeof ApiPropertiesImportedIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/_authenticated/app/admin/portal/activity': {
       id: '/_authenticated/app/admin/portal/activity'
       path: '/admin/portal/activity'
@@ -1300,6 +1772,13 @@ declare module '@tanstack/react-router' {
       path: '/admin/portal/resources'
       fullPath: '/app/admin/portal/resources'
       preLoaderRoute: typeof AuthenticatedAppAdminPortalResourcesRouteImport
+      parentRoute: typeof AuthenticatedAppRoute
+    }
+    '/_authenticated/app/properties/imported/$importId': {
+      id: '/_authenticated/app/properties/imported/$importId'
+      path: '/properties/imported/$importId'
+      fullPath: '/app/properties/imported/$importId'
+      preLoaderRoute: typeof AuthenticatedAppPropertiesImportedImportIdRouteImport
       parentRoute: typeof AuthenticatedAppRoute
     }
     '/_authenticated/app/training/course/$slug': {
@@ -1389,28 +1868,40 @@ interface AuthenticatedAppRouteChildren {
   AuthenticatedAppAppointmentsRoute: typeof AuthenticatedAppAppointmentsRouteWithChildren
   AuthenticatedAppAuctionsRoute: typeof AuthenticatedAppAuctionsRouteWithChildren
   AuthenticatedAppAuditLogRoute: typeof AuthenticatedAppAuditLogRoute
+  AuthenticatedAppBoardMeetingsRoute: typeof AuthenticatedAppBoardMeetingsRoute
   AuthenticatedAppCallsRoute: typeof AuthenticatedAppCallsRoute
   AuthenticatedAppCommissionRoute: typeof AuthenticatedAppCommissionRoute
   AuthenticatedAppCompanyAccountsRoute: typeof AuthenticatedAppCompanyAccountsRoute
+  AuthenticatedAppCompanyFilesRoute: typeof AuthenticatedAppCompanyFilesRoute
+  AuthenticatedAppComplianceRoute: typeof AuthenticatedAppComplianceRoute
   AuthenticatedAppContactsRoute: typeof AuthenticatedAppContactsRoute
+  AuthenticatedAppContractsRoute: typeof AuthenticatedAppContractsRoute
   AuthenticatedAppCorrespondenceRoute: typeof AuthenticatedAppCorrespondenceRoute
   AuthenticatedAppDashboardRoute: typeof AuthenticatedAppDashboardRoute
+  AuthenticatedAppDocumentsRoute: typeof AuthenticatedAppDocumentsRoute
   AuthenticatedAppEmailRequestsRoute: typeof AuthenticatedAppEmailRequestsRoute
   AuthenticatedAppEscalationsRoute: typeof AuthenticatedAppEscalationsRoute
+  AuthenticatedAppExpensesRoute: typeof AuthenticatedAppExpensesRoute
   AuthenticatedAppFollowupsRoute: typeof AuthenticatedAppFollowupsRoute
+  AuthenticatedAppHelpDeskRoute: typeof AuthenticatedAppHelpDeskRoute
   AuthenticatedAppInterviewSubmissionsRoute: typeof AuthenticatedAppInterviewSubmissionsRoute
   AuthenticatedAppKnowledgeRoute: typeof AuthenticatedAppKnowledgeRoute
   AuthenticatedAppLettingsRoute: typeof AuthenticatedAppLettingsRoute
   AuthenticatedAppNotificationsRoute: typeof AuthenticatedAppNotificationsRoute
   AuthenticatedAppOnboardingRoute: typeof AuthenticatedAppOnboardingRoute
   AuthenticatedAppOutcomesRoute: typeof AuthenticatedAppOutcomesRoute
+  AuthenticatedAppProjectsRoute: typeof AuthenticatedAppProjectsRoute
+  AuthenticatedAppPurchaseOrdersRoute: typeof AuthenticatedAppPurchaseOrdersRoute
   AuthenticatedAppReportsRoute: typeof AuthenticatedAppReportsRoute
   AuthenticatedAppScriptsRoute: typeof AuthenticatedAppScriptsRoute
   AuthenticatedAppSettingsRoute: typeof AuthenticatedAppSettingsRoute
   AuthenticatedAppSocialPostingRoute: typeof AuthenticatedAppSocialPostingRoute
+  AuthenticatedAppTargetsRoute: typeof AuthenticatedAppTargetsRoute
   AuthenticatedAppTasksRoute: typeof AuthenticatedAppTasksRouteWithChildren
+  AuthenticatedAppTimeEntriesRoute: typeof AuthenticatedAppTimeEntriesRoute
   AuthenticatedAppTrainingRoute: typeof AuthenticatedAppTrainingRouteWithChildren
   AuthenticatedAppUsersRoute: typeof AuthenticatedAppUsersRoute
+  AuthenticatedAppVendorsRoute: typeof AuthenticatedAppVendorsRoute
   AuthenticatedAppWalletRoute: typeof AuthenticatedAppWalletRoute
   AuthenticatedAppWebsiteInquiriesRoute: typeof AuthenticatedAppWebsiteInquiriesRoute
   AuthenticatedAppWorkLogRoute: typeof AuthenticatedAppWorkLogRoute
@@ -1437,6 +1928,7 @@ interface AuthenticatedAppRouteChildren {
   AuthenticatedAppAdminPortalDocumentsRoute: typeof AuthenticatedAppAdminPortalDocumentsRoute
   AuthenticatedAppAdminPortalPropertiesRoute: typeof AuthenticatedAppAdminPortalPropertiesRoute
   AuthenticatedAppAdminPortalResourcesRoute: typeof AuthenticatedAppAdminPortalResourcesRoute
+  AuthenticatedAppPropertiesImportedImportIdRoute: typeof AuthenticatedAppPropertiesImportedImportIdRoute
   AuthenticatedAppWebsiteInquiriesCountryRoute: typeof AuthenticatedAppWebsiteInquiriesCountryRoute
 }
 
@@ -1445,15 +1937,22 @@ const AuthenticatedAppRouteChildren: AuthenticatedAppRouteChildren = {
     AuthenticatedAppAppointmentsRouteWithChildren,
   AuthenticatedAppAuctionsRoute: AuthenticatedAppAuctionsRouteWithChildren,
   AuthenticatedAppAuditLogRoute: AuthenticatedAppAuditLogRoute,
+  AuthenticatedAppBoardMeetingsRoute: AuthenticatedAppBoardMeetingsRoute,
   AuthenticatedAppCallsRoute: AuthenticatedAppCallsRoute,
   AuthenticatedAppCommissionRoute: AuthenticatedAppCommissionRoute,
   AuthenticatedAppCompanyAccountsRoute: AuthenticatedAppCompanyAccountsRoute,
+  AuthenticatedAppCompanyFilesRoute: AuthenticatedAppCompanyFilesRoute,
+  AuthenticatedAppComplianceRoute: AuthenticatedAppComplianceRoute,
   AuthenticatedAppContactsRoute: AuthenticatedAppContactsRoute,
+  AuthenticatedAppContractsRoute: AuthenticatedAppContractsRoute,
   AuthenticatedAppCorrespondenceRoute: AuthenticatedAppCorrespondenceRoute,
   AuthenticatedAppDashboardRoute: AuthenticatedAppDashboardRoute,
+  AuthenticatedAppDocumentsRoute: AuthenticatedAppDocumentsRoute,
   AuthenticatedAppEmailRequestsRoute: AuthenticatedAppEmailRequestsRoute,
   AuthenticatedAppEscalationsRoute: AuthenticatedAppEscalationsRoute,
+  AuthenticatedAppExpensesRoute: AuthenticatedAppExpensesRoute,
   AuthenticatedAppFollowupsRoute: AuthenticatedAppFollowupsRoute,
+  AuthenticatedAppHelpDeskRoute: AuthenticatedAppHelpDeskRoute,
   AuthenticatedAppInterviewSubmissionsRoute:
     AuthenticatedAppInterviewSubmissionsRoute,
   AuthenticatedAppKnowledgeRoute: AuthenticatedAppKnowledgeRoute,
@@ -1461,13 +1960,18 @@ const AuthenticatedAppRouteChildren: AuthenticatedAppRouteChildren = {
   AuthenticatedAppNotificationsRoute: AuthenticatedAppNotificationsRoute,
   AuthenticatedAppOnboardingRoute: AuthenticatedAppOnboardingRoute,
   AuthenticatedAppOutcomesRoute: AuthenticatedAppOutcomesRoute,
+  AuthenticatedAppProjectsRoute: AuthenticatedAppProjectsRoute,
+  AuthenticatedAppPurchaseOrdersRoute: AuthenticatedAppPurchaseOrdersRoute,
   AuthenticatedAppReportsRoute: AuthenticatedAppReportsRoute,
   AuthenticatedAppScriptsRoute: AuthenticatedAppScriptsRoute,
   AuthenticatedAppSettingsRoute: AuthenticatedAppSettingsRoute,
   AuthenticatedAppSocialPostingRoute: AuthenticatedAppSocialPostingRoute,
+  AuthenticatedAppTargetsRoute: AuthenticatedAppTargetsRoute,
   AuthenticatedAppTasksRoute: AuthenticatedAppTasksRouteWithChildren,
+  AuthenticatedAppTimeEntriesRoute: AuthenticatedAppTimeEntriesRoute,
   AuthenticatedAppTrainingRoute: AuthenticatedAppTrainingRouteWithChildren,
   AuthenticatedAppUsersRoute: AuthenticatedAppUsersRoute,
+  AuthenticatedAppVendorsRoute: AuthenticatedAppVendorsRoute,
   AuthenticatedAppWalletRoute: AuthenticatedAppWalletRoute,
   AuthenticatedAppWebsiteInquiriesRoute: AuthenticatedAppWebsiteInquiriesRoute,
   AuthenticatedAppWorkLogRoute: AuthenticatedAppWorkLogRoute,
@@ -1507,6 +2011,8 @@ const AuthenticatedAppRouteChildren: AuthenticatedAppRouteChildren = {
     AuthenticatedAppAdminPortalPropertiesRoute,
   AuthenticatedAppAdminPortalResourcesRoute:
     AuthenticatedAppAdminPortalResourcesRoute,
+  AuthenticatedAppPropertiesImportedImportIdRoute:
+    AuthenticatedAppPropertiesImportedImportIdRoute,
   AuthenticatedAppWebsiteInquiriesCountryRoute:
     AuthenticatedAppWebsiteInquiriesCountryRoute,
 }
@@ -1531,6 +2037,17 @@ const rootRouteChildren: RootRouteChildren = {
   InterviewAcceleratorRoute: InterviewAcceleratorRoute,
   AuthLoginRoute: AuthLoginRoute,
   AuthResetPasswordRoute: AuthResetPasswordRoute,
+  ApiAuthAliasLoginRoute: ApiAuthAliasLoginRoute,
+  ApiAuthAliasResetRoute: ApiAuthAliasResetRoute,
+  ApiMicrosoftActivityRoute: ApiMicrosoftActivityRoute,
+  ApiMicrosoftCallbackRoute: ApiMicrosoftCallbackRoute,
+  ApiMicrosoftConnectRoute: ApiMicrosoftConnectRoute,
+  ApiMicrosoftPermissionsRoute: ApiMicrosoftPermissionsRoute,
+  ApiMicrosoftStatusRoute: ApiMicrosoftStatusRoute,
+  ApiPropertiesSyncRoute: ApiPropertiesSyncRoute,
+  ApiMicrosoftFilesItemIdRoute: ApiMicrosoftFilesItemIdRoute,
+  ApiMicrosoftFilesIndexRoute: ApiMicrosoftFilesIndexRoute,
+  ApiPropertiesImportedIndexRoute: ApiPropertiesImportedIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

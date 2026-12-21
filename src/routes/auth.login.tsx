@@ -4,6 +4,7 @@ import { toast } from "sonner";
 import { Loader2 } from "lucide-react";
 
 import { supabase } from "@/integrations/supabase/client";
+import { requestEmailAliasPasswordReset, signInWithEmailAlias } from "@/lib/server-api";
 import { COMPANY } from "@/lib/constants";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -36,19 +37,17 @@ function LoginPage() {
   async function handleForgotPassword() {
     if (resetting) return;
     if (!email.trim()) {
-      toast.error("Enter your work email above, then choose “Forgot password”.");
+      toast.error("Enter your work or secondary email above, then choose “Forgot password”.");
       return;
     }
     setResetting(true);
     try {
-      const { error } = await supabase.auth.resetPasswordForEmail(email.trim(), {
-        redirectTo: `${window.location.origin}/auth/reset-password`,
-      });
-      if (error) {
-        toast.error(error.message);
-        return;
-      }
-      toast.success("Password-change email sent. Check your inbox for the reset link.");
+      const redirectTo = `${window.location.origin}/auth/reset-password`;
+      await supabase.auth.resetPasswordForEmail(email.trim(), { redirectTo });
+      await requestEmailAliasPasswordReset(email.trim());
+      toast.success(
+        "If this login is registered, a password-change email has been sent to the primary address.",
+      );
     } finally {
       setResetting(false);
     }
@@ -60,12 +59,28 @@ function LoginPage() {
     setBusy(true);
     try {
       if (mode === "sign_in") {
-        const { error } = await supabase.auth.signInWithPassword({ email, password });
+        const loginEmail = email.trim();
+        let signInEmail = loginEmail;
+
+        // First attempt: sign in with the email as entered.
+        let { error } = await supabase.auth.signInWithPassword({
+          email: signInEmail,
+          password,
+        });
+
+        // Alias resolution happens only on the server. The browser never reads
+        // another profile's primary address before Supabase verifies the same
+        // account password and returns a normal session.
+        if (error && /invalid login/i.test(error.message)) {
+          const aliasSession = await signInWithEmailAlias(loginEmail, password);
+          if (aliasSession) error = null;
+        }
+
         if (error) {
           toast.error(
-            /invalid login/i.test(error.message)
+            /invalid login/i.test(error?.message ?? "")
               ? "Incorrect email address or password."
-              : error.message,
+              : error?.message ?? "Sign in failed.",
           );
           return;
         }
@@ -169,14 +184,19 @@ function LoginPage() {
                 </Field>
               </>
             ) : null}
-            <Field label="Work email">
+            <Field label="Email (work or secondary)">
               <Input
                 type="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 required
                 autoComplete="email"
+                placeholder="you@work.com or you@gmail.com"
               />
+              <p className="text-xs text-muted-foreground">
+                Sign in with your work email or your registered secondary email
+                (e.g. Gmail) — same password for both.
+              </p>
             </Field>
             <Field label="Password">
               <Input
