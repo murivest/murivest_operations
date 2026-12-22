@@ -55,26 +55,6 @@ export type TrainingAssessment = {
   training_modules?: { module_number: number; title: string } | null;
 };
 
-export type EmailRequestRecord = {
-  id: string;
-  user_id: string;
-  country_id: string | null;
-  current_email: string | null;
-  requested_prefix: string;
-  display_name: string;
-  role: string;
-  business_justification: string;
-  status: string;
-  reviewed_by: string | null;
-  reviewed_at: string | null;
-  decision_note: string | null;
-  provisioned_email: string | null;
-  created_at: string;
-  updated_at: string;
-  profiles?: { id: string; full_name: string; email: string } | null;
-  countries?: { display_name: string } | null;
-};
-
 export type CommissionRecord = {
   id: string;
   user_id: string;
@@ -332,18 +312,6 @@ export async function listTrainingAssessments(userId?: string) {
   const { data, error } = await query;
   if (error) throw error;
   return data as TrainingAssessment[];
-}
-
-export async function listEmailRequests() {
-  // `email_requests` has no foreign key to `public.profiles`, so the profile
-  // cannot be embedded by PostgREST. Names are resolved client-side from the
-  // staff list instead.
-  const { data, error } = await newTables
-    .from("email_requests")
-    .select("*, countries(display_name)")
-    .order("created_at", { ascending: false });
-  if (error) throw error;
-  return data as EmailRequestRecord[];
 }
 
 export async function listCommissionRecords(userId?: string) {

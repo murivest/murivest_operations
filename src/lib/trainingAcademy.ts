@@ -4,10 +4,11 @@
 // Real screenshots (imageUrl) are used only where the Associate must learn a live
 // interface (Operations platform, CMS, LinkedIn, Jiji, CRM). Video walkthroughs
 // (videoUrl) are attached to multi-step tasks that text cannot teach.
-// Career content is aligned with the Career & Compensation Framework v3.1
-// (December 2026): Rank 1 is a genuine independent referral engagement; formal
-// employment begins at Rank 2; promotion runs on 24-month minimums plus verified
-// revenue and 80%+ assessments.
+// Career content is aligned with the revised Career & Compensation
+// Framework (December 2026): the Associate Capital Analyst is commission-based
+// at 3% with no fixed salary or retainer; later grades have guideline salary
+// ranges and versioned rates (3% / 5% / 8% / 10% / 15%). Promotion requires
+// documented assessment and management approval, never automatic promotion.
 //
 // Content lives here (not in the DB) so lessons, process flows, key terms and
 // assessment questions can be edited directly in code.
@@ -124,21 +125,19 @@ export const WELCOME_VIDEO = {
 /* ------------------------------------------------------------------ */
 /* Career ranks and leaderboard configuration                           */
 /*                                                                      */
-/* Aligned with the Career & Compensation Framework v3.2 (Dec 2026):     */
-/*   · Rank 1 is a genuine independent referral engagement — a written,  */
-/*     non-exclusive, commission-only agreement: no retainer and no      */
-/*     salary are payable; earnings are a GUARANTEED 1% commission on    */
-/*     eligible fee revenue, payable when the qualifying sale completes  */
-/*     and Murivest receives the fee in cleared funds. Annual revenue    */
-/*     target for promotion review: KES 2.5M.                           */
-/*   · Formal employment begins at Rank 2 (proposed basic salaries       */
-/*     KES 55,000 / 100,000 / 130,000 / 150,000; Principal negotiated).   */
-/*   · Commission share of Murivest eligible fee revenue by rank:        */
-/*     1% / 3% / 5% / 8% / 10% / 15% (Principal).                        */
-/*   · Annual verified revenue gates for promotion review:               */
-/*     2.5M / 5M / 10M / 25M / 50M / 100M+.                              */
-/*   · Promotion requires 24 months in rank, an 80%+ assessment and a    */
-/*     clean compliance record; Principal is appointed, never automatic. */
+/* Aligned with the revised Career & Compensation Framework:             */
+/*   · Associate Capital Analyst: commission-based engagement — no      */
+/*     fixed monthly salary or retainer — 3% commission on approved     */
+/*     share of eligible collected company revenue.                      */
+/*   · Salaried grades: salary ranges are guidelines (Capital Analyst    */
+/*     55–70k, Senior 75–100k, Capital Manager 100–130k, Senior         */
+/*     Manager 130–180k, Principal 180k+ negotiable); actual salary is   */
+/*     in the individual employment agreement.                           */
+/*   · Commission rates: 3% / 3% / 5% / 8% / 10% / 15% (Principal).     */
+/*   · Annual verified revenue gates remain promotion-review gates only; */
+/*     promotion requires documented assessment, management approval    */
+/*     and an effective date. Rates are versioned and historical         */
+/*     snapshots retain the rate in force at collection.                 */
 /* ------------------------------------------------------------------ */
 
 export interface CareerRank {
@@ -162,7 +161,7 @@ export const RANKS: CareerRank[] = [
     pointsMin: 0,
     pointsMax: 499,
     revenueMin: 0,
-    employmentBasis: "Independent referral engagement — commission-only (no retainer or salary): 1% guaranteed commission on eligible fee revenue",
+    employmentBasis: "Commission-based engagement — no fixed monthly salary and no retainer: 3% commission on your approved share of eligible collected company revenue",
   },
   {
     rank: 2,
@@ -171,7 +170,7 @@ export const RANKS: CareerRank[] = [
     pointsMin: 500,
     pointsMax: 1499,
     revenueMin: 2_500_000,
-    employmentBasis: "Formal employment contract — proposed KES 55,000 basic salary + 3% commission on eligible fee revenue",
+    employmentBasis: "Formal employment — guideline salary KES 55,000–70,000 + 3% commission on eligible collected revenue; actual salary per individual agreement",
   },
   {
     rank: 3,
@@ -180,7 +179,7 @@ export const RANKS: CareerRank[] = [
     pointsMin: 1500,
     pointsMax: 2999,
     revenueMin: 5_000_000,
-    employmentBasis: "Formal employment — proposed KES 100,000 basic salary + 5% commission on eligible fee revenue",
+    employmentBasis: "Formal employment — guideline salary KES 75,000–100,000 + 5% commission on eligible collected revenue; actual salary per individual agreement",
   },
   {
     rank: 4,
@@ -189,7 +188,7 @@ export const RANKS: CareerRank[] = [
     pointsMin: 3000,
     pointsMax: 5999,
     revenueMin: 10_000_000,
-    employmentBasis: "Formal employment — proposed KES 130,000 basic salary + 8% commission on eligible fee revenue",
+    employmentBasis: "Formal employment — guideline salary KES 100,000–130,000 + 8% commission on eligible collected revenue; actual salary per individual agreement",
   },
   {
     rank: 5,
@@ -198,7 +197,7 @@ export const RANKS: CareerRank[] = [
     pointsMin: 6000,
     pointsMax: 9999,
     revenueMin: 25_000_000,
-    employmentBasis: "Formal employment — proposed KES 150,000 basic salary + 10% commission on eligible fee revenue",
+    employmentBasis: "Formal employment — guideline salary KES 130,000–180,000 + 10% commission on eligible collected revenue; actual salary per individual agreement",
   },
   {
     rank: 6,
@@ -207,7 +206,7 @@ export const RANKS: CareerRank[] = [
     pointsMin: 10_000,
     pointsMax: null,
     revenueMin: 50_000_000,
-    employmentBasis: "Executive appointment — proposed KES 180,000 negotiable + 15% negotiated commission",
+    employmentBasis: "Executive appointment — guideline salary KES 180,000+ negotiable + 15% commission on eligible collected revenue; terms approved by management",
     appointmentOnly: true,
   },
 ];
@@ -292,13 +291,13 @@ const DOCS = {
   articlePrompt: { id: "article-prompt", type: "doc" as const, title: "Master AI Article Prompt", url: DOC("20_Master_AI_Article_Prompt.docx"), description: "The exact prompt used to generate publishable articles." },
   publishingSOP: { id: "publishing-sop", type: "pdf" as const, title: "Multi-Platform Publishing SOP", url: DOC("21_Multi_Platform_Publishing_SOP.pdf"), description: "Step-by-step posting sequence for all nine channels." },
   propertySOP: { id: "property-sop", type: "pdf" as const, title: "Property Publishing SOP (Internal System)", url: DOC("22_Property_Publishing_SOP.pdf"), description: "How to publish and edit assigned properties." },
-  careerFramework: { id: "career-framework", type: "pdf" as const, title: "Career & Compensation Framework v3.1", url: DOC("23_Career_Compensation_Framework_v3.1.pdf"), description: "The six-rank framework: engagement status (referral vs employment), salaries, commission on eligible fee revenue, 24-month promotion gates and payroll rules." },
+  careerFramework: { id: "career-framework", type: "pdf" as const, title: "Career & Compensation Framework (revised)", url: DOC("23_Career_Compensation_Framework_v3.1.pdf"), description: "The six grades, salary ranges, commission rates (Associate 3% commission-only to Principal 15%), versioned agreements, documented promotion approvals and payroll rules." },
 };
 
 export { DOCS };
 
 /* ------------------------------------------------------------------ */
-/* The 12 modules                                                      */
+/* The 13 modules (12 core modules + M13 revenue, commission & career system) */
 /* ------------------------------------------------------------------ */
 
 export const MODULES: AcademyModule[] = [
@@ -477,13 +476,15 @@ Everything in this academy supports those two mandates.`,
         duration: "15 min",
         content: `Murivest's fee depends on the revenue source and the agreed terms for that transaction. Property-sale commission percentages are set for each property and owner; there is no rank-based client-fee cap. For leases, Murivest charges one month's rent less any service charge included in that rent. If the owner does not pay an agent, the tenant pays the agreed representation fee. Viewing fees are KSh 500 for tenants and KSh 10,000 for buyers. Buyer representation for auctions is 2% of the transaction value; other unique buyer services are priced for the specific engagement.
 
-**Client fees are Murivest revenue, not employee commission.** The employee's share is calculated from the fee Murivest earns, not from the property's transaction value. The contribution allocation is approved per deal and the total shares cannot exceed Murivest's collected fee.
+**Client fees are Murivest revenue, not employee commission.** The employee's share is calculated from the fee Murivest earns, not from the property's transaction value. The contribution allocation is approved per deal and the total shares must total exactly 100%, unless management explicitly records a firm-retained unallocated share.
 
-**Your personal share follows the allocation policy.** Every transaction carries a commission allocation record recognising six contributions: origination, investor acquisition, client conversion, deal execution, negotiation and closing. One analyst may hold more than one role. When you log a new lead, that is **origination** — the lead is tagged to you permanently. When the deal escalates, a junior or senior analyst takes up the **conversion** and the **close**, and the allocation record reflects both contributions.
+**Three separate figures you must never confuse.** Company revenue is the eligible fee Murivest actually collects (verified receipts only, net of refunds and reversals). Employee attributed revenue is the collected eligible company revenue multiplied by your approved attribution share. Employee commission is your attributed revenue multiplied by the commission rate in your approved compensation agreement. Only verified collections generate commission — an invoice or a completed deal alone does not.
 
-**How your commission is traced.** Every article you publish and every property you publish carries your name, your direct contact and your official names. When an investor enquires through your content, the lead is tagged to you in the system — permanently. Sourcing credit and buyer credit follow you. Protect your attribution as you would protect your income, because that is what it is.
+**Your personal share follows the attribution framework.** Every transaction carries a contribution record recognising six roles: origination, investor acquisition, client conversion, deal execution, negotiation and closing. One employee may hold more than one role, and multiple employees may share a role. When a lead is logged, the original originator is recorded permanently — escalation does not remove origination credit. Management approves the allocation schedule before it becomes payable; approved allocations can only be changed through a controlled, audited amendment.
 
-Your commission structure is set out in your signed schedule — for Rank 1, the referral agreement; from Rank 2, the employee commission schedule. **The governing principle:** your commission is a percentage of the fee revenue Murivest actually retains from a completed mandate — never a percentage of the property’s transaction value. At Rank 1 the 1% is **guaranteed**: it is payable when the qualifying sale completes and Murivest receives the fee in cleared funds, and it does not depend on management discretion. The schedule covers sourcing credit for properties you bring, publishing credit for content that generates qualified inbound leads, and buyer credit for investors you qualify who close.`,
+**How your commission is traced.** Every article and property listing carries your name, direct contact and official names. When an investor enquires through your content, the lead is tagged to you permanently. Protect your attribution as you would protect your income.
+
+Your commission terms follow your individual compensation agreement, which is versioned with an effective date. **The governing principle:** commission is a percentage of your approved attributed share of eligible company revenue actually collected — never a percentage of the property's transaction value. Associate Capital Analysts are commission-based at 3% with no fixed monthly salary or retainer. Salaried grades have a separately recorded fixed salary plus commission; guidelines do not replace the individual employment agreement. Historical commission snapshots keep the rate applicable when the collection was verified, so later promotions or agreement changes do not rewrite past calculations.`,
         resources: [DOCS.commissionCard],
       },
       {
@@ -498,9 +499,9 @@ Your commission structure is set out in your signed schedule — for Rank 1, the
 
 **The career path.** The five analyst ranks are Associate Capital Analyst → Capital Analyst → Senior Capital Analyst → Capital Manager → Senior Capital Manager. Principal, Capital & Investments is an executive appointment, not an analyst career rank.
 
-**Two engagement tracks — know yours.** Rank 1 is a genuine independent referral engagement under a written referral agreement — not salaried employment. It carries no retainer and no salary — earnings are solely the guaranteed 1% commission above. From Rank 2 upward you are a formal employee under a written employment contract, with proposed basic salaries of KES 55,000 (Rank 2), KES 100,000 (Rank 3), KES 130,000 (Rank 4) and KES 150,000 (Rank 5) and rank commission rates of 3%, 5%, 8% and 10% on eligible fee revenue. Principal is appointed at executive level on negotiated terms with a proposed KES 180,000 negotiable salary and 15% commission. Proposed salaries are subject to statutory minimums and management approval.
+**Two engagement tracks — know yours.** Associate Capital Analysts are commission-based: no fixed monthly salary, no retainer and no KES 2,000 monthly payment — earnings are 3% of your approved share of eligible collected company revenue. Salaried grades have a fixed salary recorded in the individual employment agreement plus variable commission. Salary guidelines are: Capital Analyst KES 55,000–70,000 at 3%; Senior Capital Analyst KES 75,000–100,000 at 5%; Capital Manager KES 100,000–130,000 at 8%; Senior Capital Manager KES 130,000–180,000 at 10%; Principal, Capital & Investments KES 180,000+ negotiable at 15%. Actual salary is always the individually approved agreement amount.
 
-**Points and revenue move analysts up — on a 24-month rhythm.** Analysts earn points for verified work — completing modules, publishing, sourcing and closing — and the firm records the verified revenue they generate. Both count: points open the promotion review, and **verified revenue generated is required to move up the analyst ranks**. Annual verified revenue gates for promotion review are KES 2.5M (Rank 1→2), 5M (2→3), 10M (3→4), 25M (4→5), 50M (5→6), and 100M+ (Principal eligibility). Every promotion also requires a minimum of **24 months in the current rank**, an assessment score of 80% or higher, and a clean compliance record — so the fastest possible path reaches Principal eligibility at the start of Year 11. Rank 1 → Rank 2 is a conversion: the referral agreement ends and your employment contract is signed before your first day in the employee role. The firm leaderboard ranks analysts on a combined score, refreshed continuously. Points establish eligibility; they never replace competence, conduct or management approval.`,
+**Promotion is documented, approved and versioned.** Points and verified revenue open the promotion review, but they do not promote anyone automatically. Promotion requires a documented performance assessment, the required training, a manager recommendation, management approval (Managing Director for senior appointments) and an effective date. A promotion does not silently rewrite your commission rate — compensation terms change only through a new approved agreement version with its own effective date. Historical commission entries retain the rate in force when each verified collection occurred. The firm leaderboard ranks analysts on a combined score, refreshed continuously; competence, conduct and management approval remain essential.`,
         resources: [DOCS.kpiScorecard, DOCS.dailyWorkflow, DOCS.commissionCard, DOCS.careerFramework],
       },
     ],
@@ -513,9 +514,10 @@ Your commission structure is set out in your signed schedule — for Rank 1, the
       { term: "Attribution", definition: "The contact block on every article and listing that permanently tags the resulting enquiry to the publishing analyst's official names." },
       { term: "Commission allocation record", definition: "The per-transaction record recognising each contribution — origination, investor acquisition, client conversion, deal execution, negotiation and closing — from which personal commission shares are approved." },
       { term: "Origination", definition: "The contribution of logging a new lead or introducing the property or investment opportunity; the first contribution recognised in the allocation record." },
-      { term: "Referral engagement", definition: "The Rank 1 engagement model: a written, non-exclusive agreement with a genuinely independent partner — no fixed hours, attendance or employee-style supervision." },
-      { term: "Commission-only (Rank 1)", definition: "The Rank 1 engagement basis: no retainer and no salary are payable — the associate earns solely the 1% guaranteed commission on eligible fee revenue from qualifying introductions." },
-      { term: "Eligible fee revenue", definition: "The cash fee Murivest actually receives and retains from a completed mandate, excluding VAT, refunds, pass-throughs and co-broker shares — the base on which commission percentages are calculated." },
+      { term: "Commission-based engagement", definition: "Associate Capital Analyst terms: no fixed monthly salary and no retainer; earnings are 3% commission on approved attributed revenue from verified eligible collections." },
+      { term: "Commission-only (Associate)", definition: "No fixed monthly salary or retainer is payable — the Associate earns 3% commission on their approved share of eligible collected company revenue." },
+      { term: "Eligible fee revenue", definition: "The eligible Murivest fee actually collected and verified — excluding refunds, reversals and non-commissionable amounts — never the underlying property transaction value." },
+      { term: "Commission ledger snapshot", definition: "The immutable calculation entry generated for a verified collection and approved attribution, retaining the commission rate and agreement version applicable at that time." },
     ],
     assessmentQuestions: [
       {
@@ -664,27 +666,27 @@ Your commission structure is set out in your signed schedule — for Rank 1, the
       },
       {
         id: "M1-Q13",
-        question: "Under the Career & Compensation Framework v3.1, how is the Rank 1 Associate Capital Analyst engagement structured?",
+        question: "Under the revised Career & Compensation Framework, how is the Associate Capital Analyst engagement structured?",
         options: [
-          "As a full-time employee on a monthly salary",
-          "As a genuine independent referral engagement — commission-only, with a 1% guaranteed commission on eligible fee revenue and no retainer",
+          "As a salaried employee with a KES 2,000 monthly retainer",
+          "As a commission-based engagement with no fixed monthly salary or retainer — 3% commission on the approved share of eligible collected company revenue",
           "As a partner with equity in the firm",
-          "As an employee earning a 3% commission rate at Rank 1",
+          "As a fixed 15% commission regardless of collection",
         ],
         correctIndex: 1,
-        explanation: "Rank 1 is a genuine independent referral engagement: no retainer and no salary are payable — earnings are solely the 1% guaranteed commission on eligible fee revenue, payable when the qualifying sale completes and Murivest receives the fee in cleared funds. Formal employment begins at Rank 2.",
+        explanation: "Associate Capital Analysts are commission-based at 3%: no fixed monthly salary and no retainer (including no KES 2,000 monthly payment). Commission is based on the approved attributable share of eligible Murivest revenue actually collected and verified.",
       },
       {
         id: "M1-Q14",
-        question: "What does promotion from Rank 1 to Rank 2 require under the framework?",
+        question: "Which statement correctly describes promotion and commission rates under the revised framework?",
         options: [
-          "Points alone — the leaderboard promotes automatically",
-          "A referral-to-employment conversion: 24 months in rank, the eligibility gates, an 80%+ assessment, and an employment contract signed before the first day in the employee role",
-          "A single large commission payment",
-          "Twelve months in rank and a manager's verbal approval",
+          "Reaching a revenue target automatically promotes the employee and changes their rate",
+          "Promotion requires documented performance assessment and management approval with an effective date, and existing rates are not automatically changed without a new approved compensation agreement",
+          "Only the leaderboard score determines promotion",
+          "Commission history is recalculated using the newest rate after promotion",
         ],
         correctIndex: 1,
-        explanation: "Promotion runs on 24-month minimums in rank plus the eligibility gates and an 80%+ assessment. Moving from Rank 1 to Rank 2 converts the engagement — the referral agreement ends and the employment contract is signed before the employee role starts. Points never replace competence, conduct or management approval.",
+        explanation: "Revenue targets and training open a review, but promotion is never automatic: it requires documented assessment, management approval and an effective date. Historical commission snapshots retain the rate applicable at the time of collection; a new agreement version is required for future rate changes.",
       },
     ],
     resources: [DOCS.nda, DOCS.commissionCard, DOCS.kpiScorecard, DOCS.dailyWorkflow, DOCS.careerFramework],
@@ -2963,6 +2965,147 @@ The NDA is a legal instrument, not a formality. It protects the client, the deal
     ],
     resources: [DOCS.nda, DOCS.conductStandards],
     completionBadge: "⚖️ Compliance Certified",
+  },
+
+  // ── M13 — Revenue, commission, compensation & career system ──
+  {
+    code: "M13",
+    moduleNumber: 13,
+    title: "Revenue attribution, commission, compensation & career management",
+    subtitle: "How Murivest measures company revenue, employee contribution, commission, targets and progression",
+    description:
+      "This module explains the live Murivest revenue and performance system: how collected company revenue differs from attributed revenue and employee commission, how contribution shares are approved, how compensation agreements are versioned, and how every employee can inspect their own private performance record.",
+    duration: "45 min",
+    mandatory: true,
+    passMark: 80,
+    maxAttempts: 3,
+    pointsBase: 100,
+    pointsFirstAttemptBonus: 50,
+    pointsPerfectBonus: 25,
+    learningObjectives: [
+      "Separate company revenue, employee attributed revenue and employee commission in every calculation.",
+      "Explain why only verified eligible collections generate commission, including partial collections.",
+      "Describe the six contribution roles and the 100% attribution schedule approval rule.",
+      "Explain versioned compensation agreements, fixed salary vs commission, and historical rate snapshots.",
+      "Use the My Performance portal to inspect personal contribution, commission, targets and career progress.",
+      "Explain how approval separation, audit logs, targets/KPIs and documented promotion reviews protect financial integrity.",
+    ],
+    processFlow: [
+      {
+        stepNumber: 1,
+        title: "Identify the three financial concepts",
+        description:
+          "Never use one figure in place of another: company revenue is the eligible fee Murivest actually collects; employee attributed revenue is collected revenue × approved attribution share; employee commission is attributed revenue × the applicable agreement rate. The underlying property transaction value is not Murivest revenue.",
+        illustration: `<div style="padding:24px;background:#F8F7F4;border:1px solid #E5E2DC;font-family:'Helvetica Neue',system-ui,sans-serif"><div style="font-size:11px;letter-spacing:0.18em;text-transform:uppercase;color:#8B7355;margin-bottom:12px">THREE SEPARATE MEASURES</div><div style="font-family:Georgia,serif;font-size:14px;color:#17251D;line-height:1.8">Collected eligible company revenue<br/>× approved attribution share = employee attributed revenue<br/>× approved commission rate = employee commission</div><div style="font-size:11px;color:#5A5A5A;font-style:italic;margin-top:12px">Company retained after commissions is not net profit — it is before other expenses and taxes.</div></div>`,
+      },
+      {
+        stepNumber: 2,
+        title: "Verify collections before commission",
+        description:
+          "A completed deal or an issued invoice is not collected revenue. Finance records invoices and receipts, then verifies each receipt. Partial collections recognise only the collected portion and generate a proportional ledger snapshot; later receipts generate additional snapshots without duplicating earlier ones. Refunds and reversals create new auditable adjustment entries.",
+      },
+      {
+        stepNumber: 3,
+        title: "Approve the full attribution schedule",
+        description:
+          "Every deal records an originator, client/property and revenue source. Contributions are allocated across origination, investor acquisition, client conversion, deal execution, negotiation and closing. Shares must total exactly 100% unless management explicitly records a firm-retained unallocated share. Approved allocations are immutable except through a controlled amendment that logs previous value, new value, reason, user and timestamp.",
+      },
+      {
+        stepNumber: 4,
+        title: "Approve commission and record payment",
+        description:
+          "Verified collections matched to approved attribution and an approved compensation agreement create commission ledger snapshots with the rate and agreement version in force. Commission approval is a separate permission from payment; you cannot approve your own commission. Finance can record partial or full payments with an M-Pesa/bank reference and reverse a payment with an audit trail.",
+      },
+      {
+        stepNumber: 5,
+        title: "Use your private performance portal",
+        description:
+          "Open My Performance to see My Overview, My Revenue Contribution, My Deals & Attribution, My Commission, My Targets, My Career Progress and My Statements. You can register a lead, track your originating and assigned deals, request an attribution correction, and download or print your personal statements. You cannot see another employee's confidential compensation or commission.",
+      },
+      {
+        stepNumber: 6,
+        title: "Connect targets, career and compensation",
+        description:
+          "Management sets group, department and individual targets and configures scorecard weights per position. Promotion requires documented performance assessment, training, recommendation, management approval and an effective date. Promotions never automatically rewrite historical commission or change an existing rate without a new approved compensation agreement version. Associates remain commission-based at 3% with no fixed monthly salary; salaried grades have guideline salary ranges and recorded fixed salary in their individual agreement.",
+      },
+    ],
+    lessons: [
+      {
+        id: "M13-1",
+        title: "Revenue recognition, attribution and commission formulas",
+        duration: "12 min",
+        content: `**Company revenue** is the eligible fee Murivest actually collects and that finance verifies. A property's transaction value is never Murivest revenue. For example, a KES 100,000,000 sale at a KES 2,000,000 fee produces KES 2,000,000 company revenue only when collected; if only KES 1,000,000 has been received, only KES 1,000,000 is recognised for commission at that stage.
+
+**Employee attributed revenue** = verified eligible collected company revenue × approved attribution share. If an employee has 40% attribution of KES 1,000,000 collected, their attributed revenue is KES 400,000.
+
+**Employee commission** = attributed revenue × the employee's approved commission rate. At 3%, KES 400,000 attributed revenue produces KES 12,000 commission. Total employee commissions deducted from collected company revenue shows the amount retained by Murivest before other operating expenses and taxes — it is not net profit.
+
+**Rates by grade:** Associate Capital Analyst 3% commission-based with no fixed salary or retainer; Capital Analyst 3% (salary guideline KES 55,000–70,000); Senior Capital Analyst 5% (75,000–100,000); Capital Manager 8% (100,000–130,000); Senior Capital Manager 10% (130,000–180,000); Principal, Capital & Investments 15% (180,000+ negotiable). Actual salary is always the individually approved agreement amount.
+
+**Versioning:** each compensation agreement has an agreement version and effective date. Commission snapshots keep the rate and version in force at the collection date, so later promotions or new agreements never overwrite history.`,
+      },
+      {
+        id: "M13-2",
+        title: "Contribution roles, approvals and controlled amendments",
+        duration: "12 min",
+        content: `Every deal uses six contribution roles: **origination, investor acquisition, client conversion, deal execution, negotiation and closing**. The starting reference weights are 25%, 10%, 20%, 20%, 10% and 15%, but they are allocation guidance — management approves the actual schedule for each transaction. Multiple employees can share a role and one employee can hold multiple roles, provided the approved schedule is valid.
+
+The original originator is recorded permanently on the deal and must not lose origination credit when a deal is escalated. The analyst handling the escalated transaction is recorded separately for conversion, execution, negotiation or closing.
+
+**Approval rule:** proposed shares include every contributor's role and share. Approved shares must total exactly 100%, unless management explicitly records a firm-retained unallocated share, which is displayed separately. The system does not silently clamp shares by iteration order.
+
+**Immutability:** once approved, allocations cannot be silently edited. A controlled amendment requires the previous value, new value, reason, user and timestamp and is written to the audit log. Employees can request an attribution correction from My Deals & Attribution; management decides whether to approve an amendment.`,
+      },
+      {
+        id: "M13-3",
+        title: "Collections, commission ledger, approvals and payments",
+        duration: "11 min",
+        content: `**Invoices, collections and reconciliation.** Finance creates invoice records and records each receipt (bank transfer, M-Pesa, cash, cheque or other) with amount, currency, exchange rate, reporting value, reference and proof reference. Receipts begin as pending verification. Only verified eligible collections generate commission; disputed receipts do not.
+
+**Partial collections** create proportional commission snapshots. A second receipt creates a separate snapshot for the remaining amount; idempotency prevents duplicating the same collection calculation. Refunds and reversals are recorded as new auditable entries rather than silently deleting history.
+
+**Commission statuses** show the workflow: draft, pending attribution approval, pending collection, eligible, pending commission approval, approved, partially paid, paid, rejected, reversed or disputed. Approval and payment are separate permissions; an employee cannot approve their own commission. Payment records support partial or full payouts with a reference and reversal history.
+
+**Separation of records:** deal commissions live in the commission ledger and payment history; fixed salary, bonuses, other compensation and deductions live in compensation records; work-log rate-card earnings remain in the existing work-log/wallet system. The three categories are displayed separately and never double-counted.`,
+      },
+      {
+        id: "M13-4",
+        title: "Using the portal, targets and career progression",
+        duration: "10 min",
+        content: `**My Performance** is your private employee portal. My Overview summarises attributed revenue, commission earned/approved/paid/outstanding, target achievement, active and completed deals, leads originated, clients converted, current grade and next milestone with month/quarter/year/lifetime filters. My Revenue Contribution shows the transaction-by-transaction breakdown by role; My Commission contains your commission statement and status explanations; My Statements combines commission and compensation payment records, while My Wallet keeps work-log earnings separate. You can export CSV or print/save PDF statements.
+
+**My Deals & Attribution** lets you register a lead or opportunity (permanent origination credit is recorded) and request attribution corrections. Employees cannot edit approved revenue figures or another employee's attribution.
+
+**Targets & KPIs** support group, department and individual targets across monthly, quarterly and annual periods, plus lead generation, client conversion, transaction completion and property-management service targets. Management keeps target history by suspending or archiving instead of deleting. Performance scorecards use configurable weights (default revenue 40%, new business 20%, conversion/execution 15%, client retention/service 15%, reporting/operations 10%) that must total 100%.
+
+**Career progression** tracks current grade, appointment date, salary range and commission rate, performance history, training, recommendations, MD approval and effective date. Promotion is never automatic and existing rates are not changed without a new approved agreement.`,
+      },
+    ],
+    keyTerms: [
+      { term: "Company revenue", definition: "Eligible Murivest fee actually collected and verified — never the property transaction value." },
+      { term: "Employee attributed revenue", definition: "Verified collected eligible company revenue multiplied by the employee's approved attribution share." },
+      { term: "Employee commission", definition: "Employee attributed revenue multiplied by the approved commission rate in the applicable compensation agreement." },
+      { term: "Compensation agreement version", definition: "A dated version of employment classification, fixed salary, commission rate and basis; historical commission snapshots retain the version in force." },
+      { term: "Attribution schedule", definition: "The complete set of employee contribution roles and shares for a deal, which must total 100% or 100% less an explicit firm-retained share." },
+      { term: "Commission ledger snapshot", definition: "An immutable per-collection calculation record generated from verified collections, approved attribution and approved compensation terms." },
+      { term: "Partial collection", definition: "A verified payment of part of an invoice; only the collected portion generates proportional attribution and commission." },
+      { term: "Controlled amendment", definition: "An authorised, audited change to an approved attribution or financial record that records previous value, new value, reason, user and timestamp." },
+      { term: "Approval separation", definition: "Creation, revenue verification, attribution approval, commission approval and payment are controlled by separate permissions; an employee cannot approve their own commission." },
+    ],
+    assessmentQuestions: [
+      { id: "M13-Q1", question: "A property sells for KES 100,000,000 and Murivest's agreed fee is KES 2,000,000. What is Murivest's commissionable company revenue before collection?", options: ["KES 100,000,000", "KES 2,000,000 when eligible fee is collected and verified", "KES 50,000,000", "The employee's salary"], correctIndex: 1, explanation: "Company revenue is the eligible fee actually collected and verified, never the transaction value. Before collection it is only expected/contracted revenue." },
+      { id: "M13-Q2", question: "Murivest collects KES 1,000,000. An employee has 40% approved attribution and a 3% rate. What is their commission?", options: ["KES 400,000", "KES 12,000", "KES 30,000", "KES 40,000"], correctIndex: 1, explanation: "Attributed revenue = 1,000,000 × 40% = 400,000. Commission = 400,000 × 3% = 12,000." },
+      { id: "M13-Q3", question: "Murivest invoices KES 2,000,000 but has received and verified only KES 1,000,000. What commission is generated at this stage?", options: ["Commission on the full KES 2,000,000", "No commission until the invoice is issued", "Commission proportionally on the collected KES 1,000,000 only", "Commission on the property transaction value"], correctIndex: 2, explanation: "Only verified eligible collections generate commission; partial collections recognise only the collected portion and later receipts generate additional snapshots without duplication." },
+      { id: "M13-Q4", question: "What is the Associate Capital Analyst compensation structure?", options: ["KES 2,000 monthly salary plus 1%", "Commission-based at 3%, with no fixed monthly salary or retainer", "KES 55,000 basic salary plus 15%", "Fixed salary only with no commission"], correctIndex: 1, explanation: "Associates are commission-based at 3% with no fixed monthly salary and no retainer; any KES 2,000 monthly payment is prohibited." },
+      { id: "M13-Q5", question: "What must an approved attribution schedule total?", options: ["Any amount up to 100% with silent clamping", "Exactly 100%, unless management explicitly records a firm-retained unallocated share", "Always less than 50%", "Whatever balances the leaderboard"], correctIndex: 1, explanation: "Allocations must be validated against the full schedule: 100%, or 100% less an explicitly authorised unallocated firm-retained share." },
+      { id: "M13-Q6", question: "An Associate originates a lead that is later escalated to a senior analyst. What happens to origination credit?", options: ["It is deleted automatically", "The senior analyst takes 100%", "The original originator remains permanently recorded while the handler is separately recorded for their roles", "It moves to the client"], correctIndex: 2, explanation: "Origination credit never disappears on escalation; the original originator is permanent and the escalated handler is separately recorded." },
+      { id: "M13-Q7", question: "Which statement about commission rates and history is correct?", options: ["A promotion automatically rewrites all previous commission entries", "Historical ledger snapshots retain the rate and agreement version in force when the collection was verified", "Rates are never recorded anywhere", "Every employee automatically receives 15%"], correctIndex: 1, explanation: "Compensation is versioned; historical snapshots retain the applicable rate and agreement version. New terms require a new approved agreement version." },
+      { id: "M13-Q8", question: "Who may approve and pay a commission entry?", options: ["The same employee who earned it, without restriction", "Approval and payment are separate permissions, and an employee cannot approve their own commission", "Any staff member by editing the ledger directly", "The client who paid the fee"], correctIndex: 1, explanation: "Approval is gated by commission.approve, payment by commission.pay, and self-approval is blocked; ledger writes are controlled server-side." },
+      { id: "M13-Q9", question: "Which of these is a valid source of commission entitlement?", options: ["A completed deal even if unpaid", "An issued invoice not yet collected", "A verified eligible collection matched to approved attribution and approved compensation", "An expected pipeline fee"], correctIndex: 2, explanation: "Only eligible, verified collections matched to approved attribution and approved compensation generate commission ledger entries." },
+      { id: "M13-Q10", question: "What is required for a promotion under the revised framework?", options: ["Reaching a target automatically promotes the employee", "Documented performance assessment, training, recommendation, management approval and an effective date", "Only a leaderboard score", "A verbal request at any time"], correctIndex: 1, explanation: "Promotion is never automatic: it requires documented performance assessment, training, a recommendation, management approval and an effective date; compensation changes separately through a new agreement version." },
+    ],
+    resources: [DOCS.commissionCard, DOCS.careerFramework],
+    completionBadge: "📊 Revenue & Performance Certified",
   },
 ];
 

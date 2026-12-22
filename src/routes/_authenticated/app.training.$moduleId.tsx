@@ -806,7 +806,7 @@ function ModulePage() {
         <Panel title="Academy complete" className="border-success">
           <p className="flex items-center gap-2 text-sm text-success">
             <Sparkles className="h-4 w-4" />
-            All twelve modules are available to you and this one is complete. Operational access is
+            All mandatory modules are available to you and this one is complete. Operational access is
             activated by an administrator; keep generating verified activity and revenue to advance
             on the leaderboard.
           </p>

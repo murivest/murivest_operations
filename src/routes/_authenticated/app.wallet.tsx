@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { createFileRoute } from "@tanstack/react-router";
+import { Link, createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
 import { toast } from "sonner";
 
@@ -14,6 +14,7 @@ import {
   type WorkLogStatus,
 } from "@/lib/constants";
 import { formatDate, formatDateTime, formatMoney, friendlyError, text } from "@/lib/format";
+import { useOwnWorkspace } from "@/components/revenue/hooks";
 import {
   listRateCard,
   listStaff,
@@ -255,22 +256,69 @@ function WalletPage() {
 
   const activeStaffId = viewAll ? selectedStaff : userId;
   const wallet = (summaries ?? []).find((s) => s.staff_id === activeStaffId);
+  const categoryWorkspace = useOwnWorkspace(activeStaffId || null);
+  const cws = categoryWorkspace.data;
 
-  // Check rate card access for non-admin users
-  if (!viewAll && !hasRateCardAccess) {
-    return (
-      <div className="space-y-5">
-        <PageHeader
-          title="Wallet"
-          description="Your earnings wallet: balances, payouts and history."
-        />
-        <EmptyState
-          message="Rate card access required"
-          hint="Your account is not approved for the pay-per-upload rate card program. Contact the Managing Director or Operations Administrator to request access."
-        />
-      </div>
-    );
-  }
+  const ledgerRows = (cws?.ledger ?? []).filter((l) => l.status !== "rejected");
+  const commissionEarned = ledgerRows.reduce((s, l) => s + Number(l.reporting_commission_amount_kes ?? 0), 0);
+  const commissionPending = (cws?.ledger ?? [])
+    .filter((l) => ["eligible", "pending_commission_approval", "pending_collection", "pending_attribution_approval"].includes(l.status) && Number(l.reporting_commission_amount_kes) > 0)
+    .reduce((s, l) => s + Number(l.reporting_commission_amount_kes ?? 0), 0);
+  const commissionApproved = (cws?.ledger ?? [])
+    .filter((l) => ["approved", "partially_paid", "paid"].includes(l.status) && Number(l.reporting_commission_amount_kes) > 0)
+    .reduce((s, l) => s + Number(l.reporting_commission_amount_kes ?? 0), 0);
+  const commissionPaid = (cws?.payments ?? [])
+    .filter((p) => p.status !== "reversed")
+    .reduce((s, p) => s + Number(p.amount ?? 0), 0);
+  const commissionOutstanding = Math.max(0, commissionApproved - commissionPaid);
+
+  const compRecords = cws?.compRecords ?? [];
+  const compCategory = (category: string) => {
+    const list = compRecords.filter((r) => r.category === category && r.status !== "rejected");
+    const approved = list.filter((r) => ["approved", "paid"].includes(r.status)).reduce((s, r) => s + Number(r.amount), 0);
+    const pending = list.filter((r) => r.status === "pending").reduce((s, r) => s + Number(r.amount), 0);
+    const paid = list.filter((r) => r.status === "paid").reduce((s, r) => s + Number(r.amount), 0);
+    return { approved, pending, paid, outstanding: Math.max(0, approved - paid) };
+  };
+  const fixedSalary = compCategory("fixed_salary");
+  const bonuses = compCategory("bonus");
+  const otherComp = compCategory("other_compensation");
+  const deductions = compCategory("salary_deduction");
+  const worklogEarned = Number(wallet?.earned_kes ?? 0);
+  const worklogPending = Number(wallet?.pending_kes ?? 0);
+  const worklogPaid = Number(wallet?.paid_kes ?? 0);
+  const worklogOutstanding = Number(wallet?.balance_kes ?? 0);
+  const totalAcrossCategories =
+    commissionEarned + fixedSalary.approved + bonuses.approved + otherComp.approved + worklogEarned;
+
+  const categoryPayments = [
+    ...(cws?.payments ?? []).map((p) => {
+      const l = cws?.ledger.find((x) => x.id === p.commission_ledger_id);
+      const deal = cws?.deals.find((d) => d.id === l?.deal_id);
+      return {
+        id: `commission-${p.id}`,
+        category: "Deal commission",
+        amount: Number(p.amount),
+        method: p.payment_method,
+        reference: p.payment_reference ?? "",
+        paidAt: p.paid_at,
+        period: l?.created_at ? formatDate(l.created_at) : "",
+        status: p.status,
+      };
+    }),
+    ...compRecords
+      .filter((r) => r.status !== "rejected")
+      .map((r) => ({
+        id: `comp-${r.id}`,
+        category: r.category.replace(/_/g, " ").replace(/\b\w/g, (c) => c.toUpperCase()),
+        amount: Number(r.amount),
+        method: "Payroll / compensation",
+        reference: r.payment_reference ?? "",
+        paidAt: r.paid_at ?? r.created_at,
+        period: r.period_start ? `${formatDate(r.period_start)} — ${formatDate(r.period_end)}` : "",
+        status: r.status,
+      })),
+  ].sort((a, b) => (b.paidAt || "").localeCompare(a.paidAt || ""));
 
   const { data: entries } = useQuery({
     queryKey: ["work-log", "wallet", activeStaffId],
@@ -300,7 +348,7 @@ function WalletPage() {
     <div className="space-y-5">
       <PageHeader
         title="Wallet"
-        description="Work you have completed, what it is worth, and what is still owed to you."
+        description="All earnings categories kept separate: deal commissions, fixed salary, bonuses, other approved compensation and work-log rate-card earnings."
         actions={
           viewAll && wallet ? (
             <RecordPaymentDialog staffId={activeStaffId} balance={Number(wallet.balance_kes)} />
@@ -323,27 +371,121 @@ function WalletPage() {
         </Select>
       ) : null}
 
-      {isLoading ? (
-        <LoadingState label="Loading wallet…" />
-      ) : !wallet ? (
-        <EmptyState
-          message="No wallet activity yet"
-          hint="Log published properties and completed tasks in the Work Log to start earning."
-        />
-      ) : (
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
-          <StatCard label="Items completed" value={Number(wallet.unit_count)} hint={`${Number(wallet.entry_count)} entries`} />
-          <StatCard label="Total earned" value={formatMoney(Number(wallet.earned_kes))} tone="gold" />
-          <StatCard label="Awaiting approval" value={formatMoney(Number(wallet.pending_kes))} tone="warning" />
-          <StatCard label="Paid out" value={formatMoney(Number(wallet.paid_kes))} tone="success" />
-          <StatCard
-            label="Balance owed"
-            value={formatMoney(Number(wallet.balance_kes))}
-            tone={Number(wallet.balance_kes) > 0 ? "destructive" : "default"}
-            hint="Approved work not yet paid"
+      <Panel
+        title="Earnings by category"
+        description="Each category is recorded separately — deal commissions are never counted as work-log earnings or salary."
+        actions={
+          !viewAll ? (
+            <div className="flex gap-2">
+              <Link to="/app/my-performance/commission"><Button size="sm" variant="ghost">Commission statement</Button></Link>
+              <Link to="/app/my-performance/statements"><Button size="sm" variant="ghost">All statements</Button></Link>
+            </div>
+          ) : undefined
+        }
+      >
+        <DataTable columns={["Category", "Earned / approved", "Pending approval", "Paid", "Outstanding"]}>
+          <Row>
+            <Cell>Deal commissions</Cell>
+            <Cell className="tabular-nums">{formatMoney(commissionEarned)}</Cell>
+            <Cell className="tabular-nums">{formatMoney(commissionPending)}</Cell>
+            <Cell className="tabular-nums">{formatMoney(commissionPaid)}</Cell>
+            <Cell className="tabular-nums">{formatMoney(commissionOutstanding)}</Cell>
+          </Row>
+          <Row>
+            <Cell>Fixed salary</Cell>
+            <Cell className="tabular-nums">{formatMoney(fixedSalary.approved)}</Cell>
+            <Cell className="tabular-nums">{formatMoney(fixedSalary.pending)}</Cell>
+            <Cell className="tabular-nums">{formatMoney(fixedSalary.paid)}</Cell>
+            <Cell className="tabular-nums">{formatMoney(fixedSalary.outstanding)}</Cell>
+          </Row>
+          <Row>
+            <Cell>Approved bonuses</Cell>
+            <Cell className="tabular-nums">{formatMoney(bonuses.approved)}</Cell>
+            <Cell className="tabular-nums">{formatMoney(bonuses.pending)}</Cell>
+            <Cell className="tabular-nums">{formatMoney(bonuses.paid)}</Cell>
+            <Cell className="tabular-nums">{formatMoney(bonuses.outstanding)}</Cell>
+          </Row>
+          <Row>
+            <Cell>Other approved compensation</Cell>
+            <Cell className="tabular-nums">{formatMoney(otherComp.approved)}</Cell>
+            <Cell className="tabular-nums">{formatMoney(otherComp.pending)}</Cell>
+            <Cell className="tabular-nums">{formatMoney(otherComp.paid)}</Cell>
+            <Cell className="tabular-nums">{formatMoney(otherComp.outstanding)}</Cell>
+          </Row>
+          <Row>
+            <Cell>Work-log rate-card earnings</Cell>
+            <Cell className="tabular-nums">{formatMoney(worklogEarned)}</Cell>
+            <Cell className="tabular-nums">{formatMoney(worklogPending)}</Cell>
+            <Cell className="tabular-nums">{formatMoney(worklogPaid)}</Cell>
+            <Cell className="tabular-nums">{formatMoney(worklogOutstanding)}</Cell>
+          </Row>
+          <Row>
+            <Cell>Total earned across categories</Cell>
+            <Cell className="tabular-nums font-semibold">{formatMoney(totalAcrossCategories)}</Cell>
+            <Cell muted>—</Cell>
+            <Cell muted>—</Cell>
+            <Cell muted>—</Cell>
+          </Row>
+          {deductions.approved > 0 || deductions.pending > 0 ? (
+            <Row>
+              <Cell>Salary deductions (lawful / authorised)</Cell>
+              <Cell className="tabular-nums">{formatMoney(deductions.approved)}</Cell>
+              <Cell className="tabular-nums">{formatMoney(deductions.pending)}</Cell>
+              <Cell className="tabular-nums">{formatMoney(deductions.paid)}</Cell>
+              <Cell muted>Applied separately to payroll</Cell>
+            </Row>
+          ) : null}
+        </DataTable>
+        {!hasRateCardAccess && !viewAll ? (
+          <p className="mt-3 text-xs text-muted-foreground">
+            Your account is not approved for the pay-per-upload rate-card programme, so work-log rate-card earnings are not available. Your deal commissions and compensation records remain available here.
+          </p>
+        ) : null}
+      </Panel>
+
+      <Panel title="Payment history across categories" description="Commission, salary, bonus and other compensation payments with method, reference and period.">
+        {categoryPayments.length === 0 ? (
+          <p className="text-xs text-muted-foreground">No commission or compensation payments recorded yet.</p>
+        ) : (
+          <DataTable columns={["Category", "Amount", "Method", "Reference", "Period", "Date", "Status"]}>
+            {categoryPayments.map((p) => (
+              <Row key={p.id}>
+                <Cell>{p.category}</Cell>
+                <Cell className="tabular-nums">{formatMoney(p.amount)}</Cell>
+                <Cell muted>{p.method.replace(/_/g, " ")}</Cell>
+                <Cell muted>{text(p.reference)}</Cell>
+                <Cell muted>{text(p.period)}</Cell>
+                <Cell muted>{formatDate(p.paidAt)}</Cell>
+                <Cell><StatusBadge tone={p.status === "recorded" || p.status === "paid" ? "success" : p.status === "reversed" || p.status === "rejected" ? "danger" : "warning"}>{p.status.replace(/_/g, " ")}</StatusBadge></Cell>
+              </Row>
+            ))}
+          </DataTable>
+        )}
+      </Panel>
+
+      <Panel title="Work-log wallet summary" description="Pay-per-upload work-log earnings only; separate from deal commissions and salary.">
+        {isLoading ? (
+          <LoadingState label="Loading wallet." />
+        ) : !wallet ? (
+          <EmptyState
+            message="No work-log wallet activity yet"
+            hint="Log published properties and completed tasks in the Work Log to start earning."
           />
-        </div>
-      )}
+        ) : (
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+            <StatCard label="Items completed" value={Number(wallet.unit_count)} hint={`${Number(wallet.entry_count)} entries`} />
+            <StatCard label="Work-log earned" value={formatMoney(Number(wallet.earned_kes))} tone="gold" />
+            <StatCard label="Awaiting approval" value={formatMoney(Number(wallet.pending_kes))} tone="warning" />
+            <StatCard label="Paid out" value={formatMoney(Number(wallet.paid_kes))} tone="success" />
+            <StatCard
+              label="Balance owed"
+              value={formatMoney(Number(wallet.balance_kes))}
+              tone={Number(wallet.balance_kes) > 0 ? "destructive" : "default"}
+              hint="Approved work-log earnings not yet paid"
+            />
+          </div>
+        )}
+      </Panel>
 
       <div className="grid gap-5 lg:grid-cols-2">
         <Panel title="Earnings by work type" description="Excludes rejected entries">
@@ -445,7 +587,7 @@ function WalletPage() {
         </Panel>
       ) : null}
 
-      <RateCardPanel />
+      {hasRateCardAccess ? <RateCardPanel /> : null}
     </div>
   );
 }

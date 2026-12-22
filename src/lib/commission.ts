@@ -1,17 +1,13 @@
 // src/lib/commission.ts
-// Murivest Group Ltd · Commission allocation and deal economics
+// Murivest Group Ltd — Revenue attribution, commission and compensation engine
 //
-// Deal flow (per the firm's operating model):
-//   1. An Associate logs a new lead  → that is ORIGINATION, tagged to them permanently.
-//   2. On escalation, the junior or senior analyst leading the deal takes up the
-//      CONVERSION (prospect becomes an active client), the NEGOTIATION/EXECUTION
-//      and the CLOSE.
-//   3. Every transaction carries a commission allocation record recognising six
-//      contributions; management approves the shares; finance verifies that
-//      Murivest received the commissionable revenue before anything is paid.
+// Financial separation (never use one figure as another):
+//   1. Company revenue       = Murivest's eligible fee actually collected (not transaction value)
+//   2. Employee attributed   = collected eligible company revenue × approved attribution share
+//   3. Employee commission   = attributed revenue × approved career/agreement commission rate
 //
-// Client-facing fees depend on the revenue source and approved deal terms.
-// Employee shares are allocated from Murivest's collected fee below.
+// All monetary operations are rounded in integer minor currency units (cents) to avoid
+// floating-point drift. Database RPCs store immutable calculation snapshots per collection.
 
 export type DealRoleKey =
   | "origination"
@@ -25,7 +21,7 @@ export interface DealRoleDef {
   key: DealRoleKey;
   label: string;
   description: string;
-  /** Default recognition share of Murivest's commission when this role is the only one recorded. Shares are approved per deal by management. */
+  /** Starting allocation guidance for management proposals; not an automatic earned rate. */
   defaultShare: number;
 }
 
@@ -90,6 +86,56 @@ export const VIEWING_FEES = {
   buyer: 10_000,
 } as const;
 
+export const DEAL_STAGES = [
+  "lead",
+  "qualified",
+  "client_converted",
+  "mandate_secured",
+  "negotiation",
+  "due_diligence",
+  "closing",
+  "completed",
+  "lost",
+  "withdrawn",
+  "on_hold",
+  "cancelled",
+] as const;
+
+export const LEGACY_DEAL_STAGES = ["origination", "conversion", "negotiation", "closing", "completed"] as const;
+
+export const CAREER_LEVEL_DEFAULTS = [
+  { name: "Associate Capital Analyst", salaryMin: null, salaryMax: null, commissionRate: 0.03, order: 1 },
+  { name: "Capital Analyst", salaryMin: 55000, salaryMax: 70000, commissionRate: 0.03, order: 2 },
+  { name: "Senior Capital Analyst", salaryMin: 75000, salaryMax: 100000, commissionRate: 0.05, order: 3 },
+  { name: "Capital Manager", salaryMin: 100000, salaryMax: 130000, commissionRate: 0.08, order: 4 },
+  { name: "Senior Capital Manager", salaryMin: 130000, salaryMax: 180000, commissionRate: 0.1, order: 5 },
+  { name: "Principal, Capital & Investments", salaryMin: 180000, salaryMax: null, commissionRate: 0.15, order: 6 },
+] as const;
+
+export const DEFAULT_SCORECARD_WEIGHTS = {
+  revenue_weight: 40,
+  new_business_weight: 20,
+  conversion_weight: 15,
+  client_service_weight: 15,
+  operational_weight: 10,
+} as const;
+
+/* ------------------------------------------------------------------ */
+/* Minor-unit decimal-safe money helpers                               */
+/* ------------------------------------------------------------------ */
+
+export const toMinor = (value: number): number => {
+  const n = Number(value);
+  return Number.isFinite(n) ? Math.round(n * 100) : 0;
+};
+
+export const fromMinor = (minor: number): number => minor / 100;
+
+export const roundMoney = (value: number): number => fromMinor(toMinor(value));
+
+export const sumMoney = (values: number[]): number =>
+  fromMinor(values.reduce((total, value) => total + toMinor(value), 0));
+
 export interface DealRevenueInput {
   source: RevenueSource;
   transactionValue: number;
@@ -97,6 +143,8 @@ export interface DealRevenueInput {
   leasePayer: "owner" | "tenant";
   serviceCharge: number;
   manualFee: number;
+  viewingFees?: { tenant?: number; buyer?: number };
+  auctionRate?: number;
 }
 
 export interface DealRevenue {
@@ -121,33 +169,35 @@ export function calculateDealRevenue(input: DealRevenueInput): DealRevenue {
           : Math.max(0, input.manualFee);
       break;
     case "tenant_viewing":
-      feeBasis = VIEWING_FEES.tenant;
+      feeBasis = Math.max(0, input.viewingFees?.tenant ?? VIEWING_FEES.tenant);
       break;
     case "buyer_viewing":
-      feeBasis = VIEWING_FEES.buyer;
+      feeBasis = Math.max(0, input.viewingFees?.buyer ?? VIEWING_FEES.buyer);
       break;
     case "auction_buyer_representation":
       feeBasis = Math.max(0, input.transactionValue);
-      rate = 0.02;
+      rate = Math.max(0, input.auctionRate ?? 0.02);
       break;
     case "other_buyer_service":
       feeBasis = Math.max(0, input.manualFee);
       break;
   }
 
-  return { feeBasis, rate, amount: companyRevenue(feeBasis, rate) };
+  return { feeBasis: roundMoney(feeBasis), rate, amount: companyRevenue(feeBasis, rate) };
 }
+
+export const expectedDealRevenue = calculateDealRevenue;
 
 export const dealRoleLabel = (key: string): string =>
   DEAL_ROLES.find((r) => r.key === key)?.label ?? key;
 
 /* ------------------------------------------------------------------ */
-/* Deal economics                                                      */
+/* Core company / employee calculations                                */
 /* ------------------------------------------------------------------ */
 
-/** Murivest's gross fee: the applicable fee basis multiplied by the agreed rate. */
+/** Murivest's gross fee: fee basis × agreed rate, rounded to minor units. */
 export const companyRevenue = (feeBasis: number, rate: number): number =>
-  Math.max(0, feeBasis) * Math.max(0, rate);
+  fromMinor(Math.round(toMinor(Math.max(0, feeBasis)) * Math.max(0, rate)));
 
 export interface CommissionAllocation {
   userId: string;
@@ -156,25 +206,145 @@ export interface CommissionAllocation {
   amount: number;
 }
 
+export interface AttributionDraft {
+  userId: string;
+  role: DealRoleKey;
+  share?: number;
+}
+
+export interface AttributionScheduleValidation {
+  valid: boolean;
+  totalShare: number;
+  unallocatedShare: number;
+  errors: string[];
+}
+
 /**
- * Allocate Murivest's commission (company revenue) across the recorded
- * contributions. Shares are clamped so the total never exceeds 100% — the
- * unallocated remainder is retained by the firm. Actual payment follows the
- * written agreement and management approval.
+ * Validate the full proposed allocation schedule. There is no silent clamping:
+ * allocations must total exactly 100%, unless management explicitly records a
+ * firm-retained unallocated share.
  */
-export function allocateCompanyRevenue(
-  gross: number,
-  drafts: { userId: string; role: DealRoleKey; share?: number }[],
-): CommissionAllocation[] {
-  const out: CommissionAllocation[] = [];
-  let used = 0;
-  for (const d of drafts) {
-    const requested = d.share ?? DEAL_ROLES.find((r) => r.key === d.role)?.defaultShare ?? 0;
-    const share = Math.min(Math.max(requested, 0), Math.max(0, 1 - used));
-    used += share;
-    out.push({ userId: d.userId, role: d.role, share, amount: gross * share });
+export function validateAttributionSchedule(
+  drafts: AttributionDraft[],
+  options: { allowUnallocated?: boolean; unallocatedShare?: number } = {},
+): AttributionScheduleValidation {
+  const errors: string[] = [];
+  let totalShare = 0;
+
+  if (drafts.length === 0) errors.push("Add at least one contributor.");
+
+  for (const draft of drafts) {
+    const share = draft.share ?? DEAL_ROLES.find((r) => r.key === draft.role)?.defaultShare ?? 0;
+    if (!draft.userId) errors.push("Every contribution row must identify an employee.");
+    if (!Number.isFinite(share) || share <= 0 || share > 1) {
+      errors.push("Every share must be greater than 0% and no more than 100%.");
+    }
+    totalShare += Number.isFinite(share) ? share : 0;
   }
-  return out;
+
+  const unallocated = Math.max(0, Number(options.unallocatedShare) || 0);
+  if (unallocated > 0 && !options.allowUnallocated) {
+    errors.push("An unallocated firm-retained share is not authorised for this approval.");
+  }
+  if (unallocated > 1) errors.push("Unallocated share cannot exceed 100%.");
+
+  const expected = 1 - unallocated;
+  if (Math.abs(totalShare - expected) > 0.0001) {
+    errors.push(
+      `Attribution shares total ${formatPct(totalShare)} but must equal ${formatPct(expected)}.`,
+    );
+  }
+
+  return {
+    valid: errors.length === 0,
+    totalShare,
+    unallocatedShare: unallocated,
+    errors,
+  };
+}
+
+/** Allocate collected revenue only after a valid schedule is approved. */
+export function allocateCompanyRevenue(
+  eligibleCollectedRevenue: number,
+  drafts: AttributionDraft[],
+  options: { allowUnallocated?: boolean; unallocatedShare?: number } = {},
+): CommissionAllocation[] {
+  const validation = validateAttributionSchedule(drafts, options);
+  if (!validation.valid) {
+    throw new Error(validation.errors.join(" "));
+  }
+  return drafts.map((d) => {
+    const share = d.share ?? DEAL_ROLES.find((r) => r.key === d.role)?.defaultShare ?? 0;
+    return {
+      userId: d.userId,
+      role: d.role,
+      share,
+      amount: calculateEmployeeAttribution(eligibleCollectedRevenue, share),
+    };
+  });
+}
+
+export interface RevenueAmountRow {
+  amount: number;
+  reporting_amount_kes?: number | null;
+  status?: string | null;
+  entry_type?: string | null;
+}
+
+/** Invoiced revenue: issued invoices excluding void invoices. */
+export function calculateInvoicedRevenue(invoices: RevenueAmountRow[]): number {
+  return sumMoney(
+    invoices
+      .filter((row) => row.status !== "void")
+      .map((row) => Number(row.reporting_amount_kes ?? row.amount ?? 0)),
+  );
+}
+
+/** Collected eligible company revenue: verified receipts less verified refunds/reversals. */
+export function calculateCollectedRevenue(collections: RevenueAmountRow[]): number {
+  const verified = collections.filter((row) => row.status === "verified");
+  const signed = verified.map((row) => {
+    const amount = Number(row.reporting_amount_kes ?? row.amount ?? 0);
+    return row.entry_type === "refund" || row.entry_type === "reversal" ? -amount : amount;
+  });
+  return sumMoney(signed);
+}
+
+export function calculateEmployeeAttribution(
+  eligibleCollectedRevenue: number,
+  attributionShare: number,
+): number {
+  const share = Math.min(1, Math.max(0, Number(attributionShare) || 0));
+  return fromMinor(Math.round(toMinor(Math.max(0, eligibleCollectedRevenue)) * share));
+}
+
+export function calculateEmployeeCommission(
+  employeeAttributedRevenue: number,
+  commissionRate: number,
+): number {
+  const rate = Math.min(1, Math.max(0, Number(commissionRate) || 0));
+  return fromMinor(Math.round(toMinor(employeeAttributedRevenue) * rate));
+}
+
+export function calculateCompanyRetainedRevenue(
+  collectedEligibleRevenue: number,
+  totalEmployeeCommission: number,
+): number {
+  return fromMinor(toMinor(collectedEligibleRevenue) - toMinor(totalEmployeeCommission));
+}
+
+export function calculateOutstandingCommission(
+  commissionAmount: number,
+  payments: { amount: number; status?: string | null }[],
+): number {
+  const paid = sumMoney(
+    payments.filter((p) => p.status !== "reversed").map((p) => Number(p.amount) || 0),
+  );
+  return fromMinor(Math.max(0, toMinor(commissionAmount) - toMinor(paid)));
+}
+
+export function calculateReversalAdjustment(originalCommission: number, reversalAmount: number): number {
+  return fromMinor(-Math.min(toMinor(Math.max(0, originalCommission)), toMinor(Math.max(0, reversalAmount))));
 }
 
 /* ------------------------------------------------------------------ */

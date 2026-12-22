@@ -1,6 +1,6 @@
 # Internal system: dual email, targets, MURIVEST_MASTER and property portfolio
 
-All changes live in `C:\xampp\htdocs\murivest_operations`. Existing visual components and the internal asset register are preserved. The Institutional Operations modules (documents, contracts, vendors, purchase orders, projects, compliance, help desk, expenses, time entries and board meetings) were removed from navigation, routes, UI components and the database schema; staff performance targets remain under **People & Admin**.
+All changes live in `C:\xampp\htdocs\murivest_operations`. Existing visual components and the internal asset register are preserved. The Institutional Operations modules (documents, contracts, vendors, purchase orders, projects, compliance, help desk, expenses, time entries and board meetings) were removed from navigation, routes, UI components and the database schema. The company email requests module was also retired. The expanded revenue attribution, commission, compensation, performance and career system lives under **Revenue & Performance** for management and **My Performance** for every employee.
 
 ## 1. Apply database migrations
 
@@ -10,15 +10,22 @@ Apply the repository migrations in timestamp order, including:
 2. `supabase/migrations/20261221000002_secure_aliases_storage_property_portfolio.sql`
 3. `supabase/migrations/20261222000001_remove_institutional_modules.sql`
 4. `supabase/migrations/20261222000002_restore_profile_notify_inquiry.sql`
+5. `supabase/migrations/20261222000003_remove_email_requests.sql` (retires company email requests and drops their permissions/table)
+6. `supabase/migrations/20261222000004_revenue_performance_system.sql` (career levels, compensation, revenue sources, invoices/collections, deal revenue, commission ledger/payments, targets, scorecards, reviews, career progressions, compensation records, audit/approvals, RLS/RPCs)
+7. `supabase/migrations/20261222000005_revenue_policy_and_deal_audit.sql`
+8. `supabase/migrations/20261222000006_deal_stage_and_value_constraints.sql`
+9. `supabase/migrations/20261222000007_seed_revenue_training_module.sql` (seeds training module M13)
 
 Deploy `supabase/functions/send-email/index.ts` after the migrations. Run the usual SQL lint/type checks in CI where available.
 
-The retained new tables include:
+The retained/new tables include:
 
 - `staff_login_aliases`, plus dual-recipient `email_queue` recipient metadata.
-- Staff target definitions and actuals (`staff_targets`, `staff_target_progress`).
+- `staff_targets` / `staff_target_progress` (existing role targets) and `employee_targets` (group, department and individual targets).
 - `storage_connections`, service-only `storage_connection_credentials`, `storage_files`, `storage_permissions`, `storage_audit_logs` and `storage_sync_jobs`.
 - `sanity_property_sources`, `imported_properties` and `property_import_runs`.
+- `career_levels`, versioned `employee_compensation`, `revenue_sources`, `revenue_invoices`, `revenue_collections`, `deal_revenue`, `commission_ledger`, `commission_payments`, `performance_scorecards`, `performance_reviews`, `career_progressions`, `compensation_records`, `revenue_audit_logs` and `approval_requests`.
+- Retired: `email_requests` and all `email_requests.*` permissions (removed from routes, navigation and database).
 
 The OAuth attempts table and encrypted credentials table are deliberately not granted to `authenticated`. Imported properties and remote tokens cannot be edited through browser-side database clients.
 
@@ -102,9 +109,40 @@ An administrator with `properties.import` opens **Properties -> Property portfol
 
 Staff can filter by country, off-market/auction, asset class, status, text and price range. Price ranges require one selected currency, preventing meaningless comparisons across different currencies. Details show all supplied descriptions, metrics, images, lease/fact/auction sections and provenance. Auction attribution uses `sellingParty`/`auctionHouse`; the supplied schemas do not contain a general listing-agent field, so the UI says when attribution was not supplied rather than inventing it.
 
-## 5. Staff performance targets
+## 5. Revenue attribution, commission, compensation, performance & career system
 
-**People & Admin -> Staff performance targets** is permission-gated by `targets.manage`. Management defines role-specific KPI categories, periods, values and units, and records actuals per employee. The dashboard displays only active targets whose period covers today and only the signed-in employee's actuals.
+Management navigation is under **Revenue & Performance** and employee navigation under **My Performance**. All dashboards read live Supabase data; no dashboard figures are hardcoded.
+
+### Core financial separation
+
+- **Company revenue** = eligible Murivest fee actually collected and verified (never the property transaction value). Partial collections recognise only the verified collected portion; refunds/reversals are new auditable entries. A completed deal or issued invoice is not collected revenue.
+- **Employee attributed revenue** = verified collected eligible company revenue × approved attribution share.
+- **Employee commission** = attributed revenue × the commission rate in the approved compensation agreement version applicable at the collection date.
+- **Retained after employee commissions** = collected company revenue − employee commissions (before other operating expenses and taxes).
+- Monetary calculations use integer minor-currency rounding in `src/lib/commission.ts` (`toMinor`/`fromMinor`/`roundMoney`) and immutable SQL snapshots in `commission_ledger`.
+
+### Career grades & compensation
+
+Seeded grade framework: Associate Capital Analyst (commission-only 3%, no fixed salary or retainer), Capital Analyst (3%, guideline KES 55,000–70,000), Senior Capital Analyst (5%, 75,000–100,000), Capital Manager (8%, 100,000–130,000), Senior Capital Manager (10%, 130,000–180,000), Principal, Capital & Investments (15%, KES 180,000+ negotiable). Actual salary is stored in each individual agreement. Agreements are versioned with effective dates; approved terms are immutable and historical commission entries keep their original rate/agreement version.
+
+### Deal contribution & attribution
+
+Six roles are preserved (origination 25%, investor acquisition 10%, client conversion 20%, deal execution 20%, negotiation 10%, closing 15% as starting guidance). Deal originators are permanently recorded. Approved schedules must total 100%, unless management explicitly records a firm-retained unallocated share. Approved allocations are immutable; changes go through `amend_deal_attribution()` with reason and audit history.
+
+### Collections, approvals & payments
+
+Finance records invoices and receipts in **Revenue Collection**, then verifies/disputes them. Verification creates proportional commission ledger snapshots (`verify_revenue_collection()`); reversals create negative auditable entries (`reverse_revenue_collection()`). Commission approval (`approve_commission_entry()`, self-approval blocked) and payment (`record_commission_payment()`, partial/full, reversal supported) are separate permissions. Only verified eligible collections matched to approved attribution and approved compensation generate commission.
+
+### Targets, performance, career & payroll
+
+- Targets & KPIs supports group, department and individual targets plus 100%-total scorecard weights per position; targets are suspended/archived instead of deleted.
+- Employee Performance provides the management register and private employee profile view.
+- Compensation & Payroll records fixed salary, bonuses, other compensation and deductions separately from commission and work-log earnings; Associates show "Not applicable — commission-based".
+- Career Progression tracks documented reviews, recommendations, MD approval and effective date; promotion never automatically changes rates.
+- Employee portal: My Overview, My Revenue Contribution, My Deals & Attribution, My Commission, My Targets, My Career Progress, My Wallet (separate categories) and My Statements (CSV/PDF print).
+- RLS and security-definer RPCs isolate employee records, protect approved financial records, generate append-only `revenue_audit_logs` and prevent duplicate commission snapshots/payment references.
+
+Training Academy includes **Module 13 — Revenue attribution, commission, compensation & career management**, and Module 1 has been revised to the current 3% commission-based Associate terms and versioned approval rules.
 
 ## 6. Local run and production build
 

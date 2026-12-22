@@ -26,7 +26,6 @@ import { Route as AuthenticatedAppCompanyFilesRouteImport } from './routes/_auth
 import { Route as AuthenticatedAppContactsRouteImport } from './routes/_authenticated/app.contacts'
 import { Route as AuthenticatedAppCorrespondenceRouteImport } from './routes/_authenticated/app.correspondence'
 import { Route as AuthenticatedAppDashboardRouteImport } from './routes/_authenticated/app.dashboard'
-import { Route as AuthenticatedAppEmailRequestsRouteImport } from './routes/_authenticated/app.email-requests'
 import { Route as AuthenticatedAppEscalationsRouteImport } from './routes/_authenticated/app.escalations'
 import { Route as AuthenticatedAppFollowupsRouteImport } from './routes/_authenticated/app.followups'
 import { Route as AuthenticatedAppInterviewSubmissionsRouteImport } from './routes/_authenticated/app.interview-submissions'
@@ -54,19 +53,36 @@ import { Route as ApiMicrosoftConnectRouteImport } from './routes/api/microsoft/
 import { Route as ApiMicrosoftPermissionsRouteImport } from './routes/api/microsoft/permissions'
 import { Route as ApiMicrosoftStatusRouteImport } from './routes/api/microsoft/status'
 import { Route as ApiPropertiesSyncRouteImport } from './routes/api/properties/sync'
+import { Route as AuthenticatedAppAdminCareerProgressionRouteImport } from './routes/_authenticated/app.admin.career-progression'
 import { Route as AuthenticatedAppAdminCommissionRouteImport } from './routes/_authenticated/app.admin.commission'
+import { Route as AuthenticatedAppAdminCompensationRouteImport } from './routes/_authenticated/app.admin.compensation'
 import { Route as AuthenticatedAppAdminCountriesRouteImport } from './routes/_authenticated/app.admin.countries'
-import { Route as AuthenticatedAppAdminEmailRequestsRouteImport } from './routes/_authenticated/app.admin.email-requests'
+import { Route as AuthenticatedAppAdminDealsRouteImport } from './routes/_authenticated/app.admin.deals'
+import { Route as AuthenticatedAppAdminDepartmentPerformanceRouteImport } from './routes/_authenticated/app.admin.department-performance'
+import { Route as AuthenticatedAppAdminEmployeePerformanceRouteImport } from './routes/_authenticated/app.admin.employee-performance'
 import { Route as AuthenticatedAppAdminInvestorsRouteImport } from './routes/_authenticated/app.admin.investors'
 import { Route as AuthenticatedAppAdminInvestorsPortalRouteImport } from './routes/_authenticated/app.admin.investors-portal'
 import { Route as AuthenticatedAppAdminInvestorsStudioRouteImport } from './routes/_authenticated/app.admin.investors-studio'
 import { Route as AuthenticatedAppAdminOnboardingRouteImport } from './routes/_authenticated/app.admin.onboarding'
+import { Route as AuthenticatedAppAdminPerformanceRouteImport } from './routes/_authenticated/app.admin.performance'
 import { Route as AuthenticatedAppAdminRevenueAttributionRouteImport } from './routes/_authenticated/app.admin.revenue-attribution'
+import { Route as AuthenticatedAppAdminRevenueAuditRouteImport } from './routes/_authenticated/app.admin.revenue-audit'
+import { Route as AuthenticatedAppAdminRevenueCollectionsRouteImport } from './routes/_authenticated/app.admin.revenue-collections'
+import { Route as AuthenticatedAppAdminRevenueReportsRouteImport } from './routes/_authenticated/app.admin.revenue-reports'
+import { Route as AuthenticatedAppAdminRevenueSettingsRouteImport } from './routes/_authenticated/app.admin.revenue-settings'
+import { Route as AuthenticatedAppAdminTargetsRouteImport } from './routes/_authenticated/app.admin.targets'
 import { Route as AuthenticatedAppAdminTrainingRouteImport } from './routes/_authenticated/app.admin.training'
 import { Route as AuthenticatedAppAppointmentsAppointmentIdRouteImport } from './routes/_authenticated/app.appointments.$appointmentId'
 import { Route as AuthenticatedAppAuctionsPropertiesRouteImport } from './routes/_authenticated/app.auctions.properties'
 import { Route as AuthenticatedAppInquiriesIndexRouteImport } from './routes/_authenticated/app.inquiries.index'
 import { Route as AuthenticatedAppInquiriesInquiryIdRouteImport } from './routes/_authenticated/app.inquiries.$inquiryId'
+import { Route as AuthenticatedAppMyPerformanceIndexRouteImport } from './routes/_authenticated/app.my-performance.index'
+import { Route as AuthenticatedAppMyPerformanceCareerRouteImport } from './routes/_authenticated/app.my-performance.career'
+import { Route as AuthenticatedAppMyPerformanceCommissionRouteImport } from './routes/_authenticated/app.my-performance.commission'
+import { Route as AuthenticatedAppMyPerformanceDealsRouteImport } from './routes/_authenticated/app.my-performance.deals'
+import { Route as AuthenticatedAppMyPerformanceRevenueRouteImport } from './routes/_authenticated/app.my-performance.revenue'
+import { Route as AuthenticatedAppMyPerformanceStatementsRouteImport } from './routes/_authenticated/app.my-performance.statements'
+import { Route as AuthenticatedAppMyPerformanceTargetsRouteImport } from './routes/_authenticated/app.my-performance.targets'
 import { Route as AuthenticatedAppPropertiesIndexRouteImport } from './routes/_authenticated/app.properties.index'
 import { Route as AuthenticatedAppPropertiesPropertyIdRouteImport } from './routes/_authenticated/app.properties.$propertyId'
 import { Route as AuthenticatedAppTasksTaskIdRouteImport } from './routes/_authenticated/app.tasks.$taskId'
@@ -180,12 +196,6 @@ const AuthenticatedAppDashboardRoute =
   AuthenticatedAppDashboardRouteImport.update({
     id: '/dashboard',
     path: '/dashboard',
-    getParentRoute: () => AuthenticatedAppRoute,
-  } as any)
-const AuthenticatedAppEmailRequestsRoute =
-  AuthenticatedAppEmailRequestsRouteImport.update({
-    id: '/email-requests',
-    path: '/email-requests',
     getParentRoute: () => AuthenticatedAppRoute,
   } as any)
 const AuthenticatedAppEscalationsRoute =
@@ -335,10 +345,22 @@ const ApiPropertiesSyncRoute = ApiPropertiesSyncRouteImport.update({
   path: '/api/properties/sync',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AuthenticatedAppAdminCareerProgressionRoute =
+  AuthenticatedAppAdminCareerProgressionRouteImport.update({
+    id: '/admin/career-progression',
+    path: '/admin/career-progression',
+    getParentRoute: () => AuthenticatedAppRoute,
+  } as any)
 const AuthenticatedAppAdminCommissionRoute =
   AuthenticatedAppAdminCommissionRouteImport.update({
     id: '/admin/commission',
     path: '/admin/commission',
+    getParentRoute: () => AuthenticatedAppRoute,
+  } as any)
+const AuthenticatedAppAdminCompensationRoute =
+  AuthenticatedAppAdminCompensationRouteImport.update({
+    id: '/admin/compensation',
+    path: '/admin/compensation',
     getParentRoute: () => AuthenticatedAppRoute,
   } as any)
 const AuthenticatedAppAdminCountriesRoute =
@@ -347,10 +369,22 @@ const AuthenticatedAppAdminCountriesRoute =
     path: '/admin/countries',
     getParentRoute: () => AuthenticatedAppRoute,
   } as any)
-const AuthenticatedAppAdminEmailRequestsRoute =
-  AuthenticatedAppAdminEmailRequestsRouteImport.update({
-    id: '/admin/email-requests',
-    path: '/admin/email-requests',
+const AuthenticatedAppAdminDealsRoute =
+  AuthenticatedAppAdminDealsRouteImport.update({
+    id: '/admin/deals',
+    path: '/admin/deals',
+    getParentRoute: () => AuthenticatedAppRoute,
+  } as any)
+const AuthenticatedAppAdminDepartmentPerformanceRoute =
+  AuthenticatedAppAdminDepartmentPerformanceRouteImport.update({
+    id: '/admin/department-performance',
+    path: '/admin/department-performance',
+    getParentRoute: () => AuthenticatedAppRoute,
+  } as any)
+const AuthenticatedAppAdminEmployeePerformanceRoute =
+  AuthenticatedAppAdminEmployeePerformanceRouteImport.update({
+    id: '/admin/employee-performance',
+    path: '/admin/employee-performance',
     getParentRoute: () => AuthenticatedAppRoute,
   } as any)
 const AuthenticatedAppAdminInvestorsRoute =
@@ -377,10 +411,46 @@ const AuthenticatedAppAdminOnboardingRoute =
     path: '/admin/onboarding',
     getParentRoute: () => AuthenticatedAppRoute,
   } as any)
+const AuthenticatedAppAdminPerformanceRoute =
+  AuthenticatedAppAdminPerformanceRouteImport.update({
+    id: '/admin/performance',
+    path: '/admin/performance',
+    getParentRoute: () => AuthenticatedAppRoute,
+  } as any)
 const AuthenticatedAppAdminRevenueAttributionRoute =
   AuthenticatedAppAdminRevenueAttributionRouteImport.update({
     id: '/admin/revenue-attribution',
     path: '/admin/revenue-attribution',
+    getParentRoute: () => AuthenticatedAppRoute,
+  } as any)
+const AuthenticatedAppAdminRevenueAuditRoute =
+  AuthenticatedAppAdminRevenueAuditRouteImport.update({
+    id: '/admin/revenue-audit',
+    path: '/admin/revenue-audit',
+    getParentRoute: () => AuthenticatedAppRoute,
+  } as any)
+const AuthenticatedAppAdminRevenueCollectionsRoute =
+  AuthenticatedAppAdminRevenueCollectionsRouteImport.update({
+    id: '/admin/revenue-collections',
+    path: '/admin/revenue-collections',
+    getParentRoute: () => AuthenticatedAppRoute,
+  } as any)
+const AuthenticatedAppAdminRevenueReportsRoute =
+  AuthenticatedAppAdminRevenueReportsRouteImport.update({
+    id: '/admin/revenue-reports',
+    path: '/admin/revenue-reports',
+    getParentRoute: () => AuthenticatedAppRoute,
+  } as any)
+const AuthenticatedAppAdminRevenueSettingsRoute =
+  AuthenticatedAppAdminRevenueSettingsRouteImport.update({
+    id: '/admin/revenue-settings',
+    path: '/admin/revenue-settings',
+    getParentRoute: () => AuthenticatedAppRoute,
+  } as any)
+const AuthenticatedAppAdminTargetsRoute =
+  AuthenticatedAppAdminTargetsRouteImport.update({
+    id: '/admin/targets',
+    path: '/admin/targets',
     getParentRoute: () => AuthenticatedAppRoute,
   } as any)
 const AuthenticatedAppAdminTrainingRoute =
@@ -411,6 +481,48 @@ const AuthenticatedAppInquiriesInquiryIdRoute =
   AuthenticatedAppInquiriesInquiryIdRouteImport.update({
     id: '/inquiries/$inquiryId',
     path: '/inquiries/$inquiryId',
+    getParentRoute: () => AuthenticatedAppRoute,
+  } as any)
+const AuthenticatedAppMyPerformanceIndexRoute =
+  AuthenticatedAppMyPerformanceIndexRouteImport.update({
+    id: '/my-performance/',
+    path: '/my-performance/',
+    getParentRoute: () => AuthenticatedAppRoute,
+  } as any)
+const AuthenticatedAppMyPerformanceCareerRoute =
+  AuthenticatedAppMyPerformanceCareerRouteImport.update({
+    id: '/my-performance/career',
+    path: '/my-performance/career',
+    getParentRoute: () => AuthenticatedAppRoute,
+  } as any)
+const AuthenticatedAppMyPerformanceCommissionRoute =
+  AuthenticatedAppMyPerformanceCommissionRouteImport.update({
+    id: '/my-performance/commission',
+    path: '/my-performance/commission',
+    getParentRoute: () => AuthenticatedAppRoute,
+  } as any)
+const AuthenticatedAppMyPerformanceDealsRoute =
+  AuthenticatedAppMyPerformanceDealsRouteImport.update({
+    id: '/my-performance/deals',
+    path: '/my-performance/deals',
+    getParentRoute: () => AuthenticatedAppRoute,
+  } as any)
+const AuthenticatedAppMyPerformanceRevenueRoute =
+  AuthenticatedAppMyPerformanceRevenueRouteImport.update({
+    id: '/my-performance/revenue',
+    path: '/my-performance/revenue',
+    getParentRoute: () => AuthenticatedAppRoute,
+  } as any)
+const AuthenticatedAppMyPerformanceStatementsRoute =
+  AuthenticatedAppMyPerformanceStatementsRouteImport.update({
+    id: '/my-performance/statements',
+    path: '/my-performance/statements',
+    getParentRoute: () => AuthenticatedAppRoute,
+  } as any)
+const AuthenticatedAppMyPerformanceTargetsRoute =
+  AuthenticatedAppMyPerformanceTargetsRouteImport.update({
+    id: '/my-performance/targets',
+    path: '/my-performance/targets',
     getParentRoute: () => AuthenticatedAppRoute,
   } as any)
 const AuthenticatedAppPropertiesIndexRoute =
@@ -554,7 +666,6 @@ export interface FileRoutesByFullPath {
   '/app/contacts': typeof AuthenticatedAppContactsRoute
   '/app/correspondence': typeof AuthenticatedAppCorrespondenceRoute
   '/app/dashboard': typeof AuthenticatedAppDashboardRoute
-  '/app/email-requests': typeof AuthenticatedAppEmailRequestsRoute
   '/app/escalations': typeof AuthenticatedAppEscalationsRoute
   '/app/followups': typeof AuthenticatedAppFollowupsRoute
   '/app/interview-submissions': typeof AuthenticatedAppInterviewSubmissionsRoute
@@ -583,18 +694,34 @@ export interface FileRoutesByFullPath {
   '/api/microsoft/status': typeof ApiMicrosoftStatusRoute
   '/api/properties/sync': typeof ApiPropertiesSyncRoute
   '/app/': typeof AuthenticatedAppIndexRoute
+  '/app/admin/career-progression': typeof AuthenticatedAppAdminCareerProgressionRoute
   '/app/admin/commission': typeof AuthenticatedAppAdminCommissionRoute
+  '/app/admin/compensation': typeof AuthenticatedAppAdminCompensationRoute
   '/app/admin/countries': typeof AuthenticatedAppAdminCountriesRoute
-  '/app/admin/email-requests': typeof AuthenticatedAppAdminEmailRequestsRoute
+  '/app/admin/deals': typeof AuthenticatedAppAdminDealsRoute
+  '/app/admin/department-performance': typeof AuthenticatedAppAdminDepartmentPerformanceRoute
+  '/app/admin/employee-performance': typeof AuthenticatedAppAdminEmployeePerformanceRoute
   '/app/admin/investors': typeof AuthenticatedAppAdminInvestorsRoute
   '/app/admin/investors-portal': typeof AuthenticatedAppAdminInvestorsPortalRoute
   '/app/admin/investors-studio': typeof AuthenticatedAppAdminInvestorsStudioRoute
   '/app/admin/onboarding': typeof AuthenticatedAppAdminOnboardingRoute
+  '/app/admin/performance': typeof AuthenticatedAppAdminPerformanceRoute
   '/app/admin/revenue-attribution': typeof AuthenticatedAppAdminRevenueAttributionRoute
+  '/app/admin/revenue-audit': typeof AuthenticatedAppAdminRevenueAuditRoute
+  '/app/admin/revenue-collections': typeof AuthenticatedAppAdminRevenueCollectionsRoute
+  '/app/admin/revenue-reports': typeof AuthenticatedAppAdminRevenueReportsRoute
+  '/app/admin/revenue-settings': typeof AuthenticatedAppAdminRevenueSettingsRoute
+  '/app/admin/targets': typeof AuthenticatedAppAdminTargetsRoute
   '/app/admin/training': typeof AuthenticatedAppAdminTrainingRoute
   '/app/appointments/$appointmentId': typeof AuthenticatedAppAppointmentsAppointmentIdRoute
   '/app/auctions/properties': typeof AuthenticatedAppAuctionsPropertiesRoute
   '/app/inquiries/$inquiryId': typeof AuthenticatedAppInquiriesInquiryIdRoute
+  '/app/my-performance/career': typeof AuthenticatedAppMyPerformanceCareerRoute
+  '/app/my-performance/commission': typeof AuthenticatedAppMyPerformanceCommissionRoute
+  '/app/my-performance/deals': typeof AuthenticatedAppMyPerformanceDealsRoute
+  '/app/my-performance/revenue': typeof AuthenticatedAppMyPerformanceRevenueRoute
+  '/app/my-performance/statements': typeof AuthenticatedAppMyPerformanceStatementsRoute
+  '/app/my-performance/targets': typeof AuthenticatedAppMyPerformanceTargetsRoute
   '/app/properties/$propertyId': typeof AuthenticatedAppPropertiesPropertyIdRoute
   '/app/tasks/$taskId': typeof AuthenticatedAppTasksTaskIdRoute
   '/app/training/$moduleId': typeof AuthenticatedAppTrainingModuleIdRoute
@@ -605,6 +732,7 @@ export interface FileRoutesByFullPath {
   '/app/website/subscriptions': typeof AuthenticatedAppWebsiteSubscriptionsRoute
   '/api/microsoft/files/$itemId': typeof ApiMicrosoftFilesItemIdRoute
   '/app/inquiries/': typeof AuthenticatedAppInquiriesIndexRoute
+  '/app/my-performance/': typeof AuthenticatedAppMyPerformanceIndexRoute
   '/app/properties/': typeof AuthenticatedAppPropertiesIndexRoute
   '/app/website-inquiries-detail/': typeof AuthenticatedAppWebsiteInquiriesDetailIndexRoute
   '/api/microsoft/files/': typeof ApiMicrosoftFilesIndexRoute
@@ -633,7 +761,6 @@ export interface FileRoutesByTo {
   '/app/contacts': typeof AuthenticatedAppContactsRoute
   '/app/correspondence': typeof AuthenticatedAppCorrespondenceRoute
   '/app/dashboard': typeof AuthenticatedAppDashboardRoute
-  '/app/email-requests': typeof AuthenticatedAppEmailRequestsRoute
   '/app/escalations': typeof AuthenticatedAppEscalationsRoute
   '/app/followups': typeof AuthenticatedAppFollowupsRoute
   '/app/interview-submissions': typeof AuthenticatedAppInterviewSubmissionsRoute
@@ -662,18 +789,34 @@ export interface FileRoutesByTo {
   '/api/microsoft/status': typeof ApiMicrosoftStatusRoute
   '/api/properties/sync': typeof ApiPropertiesSyncRoute
   '/app': typeof AuthenticatedAppIndexRoute
+  '/app/admin/career-progression': typeof AuthenticatedAppAdminCareerProgressionRoute
   '/app/admin/commission': typeof AuthenticatedAppAdminCommissionRoute
+  '/app/admin/compensation': typeof AuthenticatedAppAdminCompensationRoute
   '/app/admin/countries': typeof AuthenticatedAppAdminCountriesRoute
-  '/app/admin/email-requests': typeof AuthenticatedAppAdminEmailRequestsRoute
+  '/app/admin/deals': typeof AuthenticatedAppAdminDealsRoute
+  '/app/admin/department-performance': typeof AuthenticatedAppAdminDepartmentPerformanceRoute
+  '/app/admin/employee-performance': typeof AuthenticatedAppAdminEmployeePerformanceRoute
   '/app/admin/investors': typeof AuthenticatedAppAdminInvestorsRoute
   '/app/admin/investors-portal': typeof AuthenticatedAppAdminInvestorsPortalRoute
   '/app/admin/investors-studio': typeof AuthenticatedAppAdminInvestorsStudioRoute
   '/app/admin/onboarding': typeof AuthenticatedAppAdminOnboardingRoute
+  '/app/admin/performance': typeof AuthenticatedAppAdminPerformanceRoute
   '/app/admin/revenue-attribution': typeof AuthenticatedAppAdminRevenueAttributionRoute
+  '/app/admin/revenue-audit': typeof AuthenticatedAppAdminRevenueAuditRoute
+  '/app/admin/revenue-collections': typeof AuthenticatedAppAdminRevenueCollectionsRoute
+  '/app/admin/revenue-reports': typeof AuthenticatedAppAdminRevenueReportsRoute
+  '/app/admin/revenue-settings': typeof AuthenticatedAppAdminRevenueSettingsRoute
+  '/app/admin/targets': typeof AuthenticatedAppAdminTargetsRoute
   '/app/admin/training': typeof AuthenticatedAppAdminTrainingRoute
   '/app/appointments/$appointmentId': typeof AuthenticatedAppAppointmentsAppointmentIdRoute
   '/app/auctions/properties': typeof AuthenticatedAppAuctionsPropertiesRoute
   '/app/inquiries/$inquiryId': typeof AuthenticatedAppInquiriesInquiryIdRoute
+  '/app/my-performance/career': typeof AuthenticatedAppMyPerformanceCareerRoute
+  '/app/my-performance/commission': typeof AuthenticatedAppMyPerformanceCommissionRoute
+  '/app/my-performance/deals': typeof AuthenticatedAppMyPerformanceDealsRoute
+  '/app/my-performance/revenue': typeof AuthenticatedAppMyPerformanceRevenueRoute
+  '/app/my-performance/statements': typeof AuthenticatedAppMyPerformanceStatementsRoute
+  '/app/my-performance/targets': typeof AuthenticatedAppMyPerformanceTargetsRoute
   '/app/properties/$propertyId': typeof AuthenticatedAppPropertiesPropertyIdRoute
   '/app/tasks/$taskId': typeof AuthenticatedAppTasksTaskIdRoute
   '/app/training/$moduleId': typeof AuthenticatedAppTrainingModuleIdRoute
@@ -684,6 +827,7 @@ export interface FileRoutesByTo {
   '/app/website/subscriptions': typeof AuthenticatedAppWebsiteSubscriptionsRoute
   '/api/microsoft/files/$itemId': typeof ApiMicrosoftFilesItemIdRoute
   '/app/inquiries': typeof AuthenticatedAppInquiriesIndexRoute
+  '/app/my-performance': typeof AuthenticatedAppMyPerformanceIndexRoute
   '/app/properties': typeof AuthenticatedAppPropertiesIndexRoute
   '/app/website-inquiries-detail': typeof AuthenticatedAppWebsiteInquiriesDetailIndexRoute
   '/api/microsoft/files': typeof ApiMicrosoftFilesIndexRoute
@@ -715,7 +859,6 @@ export interface FileRoutesById {
   '/_authenticated/app/contacts': typeof AuthenticatedAppContactsRoute
   '/_authenticated/app/correspondence': typeof AuthenticatedAppCorrespondenceRoute
   '/_authenticated/app/dashboard': typeof AuthenticatedAppDashboardRoute
-  '/_authenticated/app/email-requests': typeof AuthenticatedAppEmailRequestsRoute
   '/_authenticated/app/escalations': typeof AuthenticatedAppEscalationsRoute
   '/_authenticated/app/followups': typeof AuthenticatedAppFollowupsRoute
   '/_authenticated/app/interview-submissions': typeof AuthenticatedAppInterviewSubmissionsRoute
@@ -744,18 +887,34 @@ export interface FileRoutesById {
   '/api/microsoft/status': typeof ApiMicrosoftStatusRoute
   '/api/properties/sync': typeof ApiPropertiesSyncRoute
   '/_authenticated/app/': typeof AuthenticatedAppIndexRoute
+  '/_authenticated/app/admin/career-progression': typeof AuthenticatedAppAdminCareerProgressionRoute
   '/_authenticated/app/admin/commission': typeof AuthenticatedAppAdminCommissionRoute
+  '/_authenticated/app/admin/compensation': typeof AuthenticatedAppAdminCompensationRoute
   '/_authenticated/app/admin/countries': typeof AuthenticatedAppAdminCountriesRoute
-  '/_authenticated/app/admin/email-requests': typeof AuthenticatedAppAdminEmailRequestsRoute
+  '/_authenticated/app/admin/deals': typeof AuthenticatedAppAdminDealsRoute
+  '/_authenticated/app/admin/department-performance': typeof AuthenticatedAppAdminDepartmentPerformanceRoute
+  '/_authenticated/app/admin/employee-performance': typeof AuthenticatedAppAdminEmployeePerformanceRoute
   '/_authenticated/app/admin/investors': typeof AuthenticatedAppAdminInvestorsRoute
   '/_authenticated/app/admin/investors-portal': typeof AuthenticatedAppAdminInvestorsPortalRoute
   '/_authenticated/app/admin/investors-studio': typeof AuthenticatedAppAdminInvestorsStudioRoute
   '/_authenticated/app/admin/onboarding': typeof AuthenticatedAppAdminOnboardingRoute
+  '/_authenticated/app/admin/performance': typeof AuthenticatedAppAdminPerformanceRoute
   '/_authenticated/app/admin/revenue-attribution': typeof AuthenticatedAppAdminRevenueAttributionRoute
+  '/_authenticated/app/admin/revenue-audit': typeof AuthenticatedAppAdminRevenueAuditRoute
+  '/_authenticated/app/admin/revenue-collections': typeof AuthenticatedAppAdminRevenueCollectionsRoute
+  '/_authenticated/app/admin/revenue-reports': typeof AuthenticatedAppAdminRevenueReportsRoute
+  '/_authenticated/app/admin/revenue-settings': typeof AuthenticatedAppAdminRevenueSettingsRoute
+  '/_authenticated/app/admin/targets': typeof AuthenticatedAppAdminTargetsRoute
   '/_authenticated/app/admin/training': typeof AuthenticatedAppAdminTrainingRoute
   '/_authenticated/app/appointments/$appointmentId': typeof AuthenticatedAppAppointmentsAppointmentIdRoute
   '/_authenticated/app/auctions/properties': typeof AuthenticatedAppAuctionsPropertiesRoute
   '/_authenticated/app/inquiries/$inquiryId': typeof AuthenticatedAppInquiriesInquiryIdRoute
+  '/_authenticated/app/my-performance/career': typeof AuthenticatedAppMyPerformanceCareerRoute
+  '/_authenticated/app/my-performance/commission': typeof AuthenticatedAppMyPerformanceCommissionRoute
+  '/_authenticated/app/my-performance/deals': typeof AuthenticatedAppMyPerformanceDealsRoute
+  '/_authenticated/app/my-performance/revenue': typeof AuthenticatedAppMyPerformanceRevenueRoute
+  '/_authenticated/app/my-performance/statements': typeof AuthenticatedAppMyPerformanceStatementsRoute
+  '/_authenticated/app/my-performance/targets': typeof AuthenticatedAppMyPerformanceTargetsRoute
   '/_authenticated/app/properties/$propertyId': typeof AuthenticatedAppPropertiesPropertyIdRoute
   '/_authenticated/app/tasks/$taskId': typeof AuthenticatedAppTasksTaskIdRoute
   '/_authenticated/app/training/$moduleId': typeof AuthenticatedAppTrainingModuleIdRoute
@@ -766,6 +925,7 @@ export interface FileRoutesById {
   '/_authenticated/app/website/subscriptions': typeof AuthenticatedAppWebsiteSubscriptionsRoute
   '/api/microsoft/files/$itemId': typeof ApiMicrosoftFilesItemIdRoute
   '/_authenticated/app/inquiries/': typeof AuthenticatedAppInquiriesIndexRoute
+  '/_authenticated/app/my-performance/': typeof AuthenticatedAppMyPerformanceIndexRoute
   '/_authenticated/app/properties/': typeof AuthenticatedAppPropertiesIndexRoute
   '/_authenticated/app/website-inquiries-detail/': typeof AuthenticatedAppWebsiteInquiriesDetailIndexRoute
   '/api/microsoft/files/': typeof ApiMicrosoftFilesIndexRoute
@@ -797,7 +957,6 @@ export interface FileRouteTypes {
     | '/app/contacts'
     | '/app/correspondence'
     | '/app/dashboard'
-    | '/app/email-requests'
     | '/app/escalations'
     | '/app/followups'
     | '/app/interview-submissions'
@@ -826,18 +985,34 @@ export interface FileRouteTypes {
     | '/api/microsoft/status'
     | '/api/properties/sync'
     | '/app/'
+    | '/app/admin/career-progression'
     | '/app/admin/commission'
+    | '/app/admin/compensation'
     | '/app/admin/countries'
-    | '/app/admin/email-requests'
+    | '/app/admin/deals'
+    | '/app/admin/department-performance'
+    | '/app/admin/employee-performance'
     | '/app/admin/investors'
     | '/app/admin/investors-portal'
     | '/app/admin/investors-studio'
     | '/app/admin/onboarding'
+    | '/app/admin/performance'
     | '/app/admin/revenue-attribution'
+    | '/app/admin/revenue-audit'
+    | '/app/admin/revenue-collections'
+    | '/app/admin/revenue-reports'
+    | '/app/admin/revenue-settings'
+    | '/app/admin/targets'
     | '/app/admin/training'
     | '/app/appointments/$appointmentId'
     | '/app/auctions/properties'
     | '/app/inquiries/$inquiryId'
+    | '/app/my-performance/career'
+    | '/app/my-performance/commission'
+    | '/app/my-performance/deals'
+    | '/app/my-performance/revenue'
+    | '/app/my-performance/statements'
+    | '/app/my-performance/targets'
     | '/app/properties/$propertyId'
     | '/app/tasks/$taskId'
     | '/app/training/$moduleId'
@@ -848,6 +1023,7 @@ export interface FileRouteTypes {
     | '/app/website/subscriptions'
     | '/api/microsoft/files/$itemId'
     | '/app/inquiries/'
+    | '/app/my-performance/'
     | '/app/properties/'
     | '/app/website-inquiries-detail/'
     | '/api/microsoft/files/'
@@ -876,7 +1052,6 @@ export interface FileRouteTypes {
     | '/app/contacts'
     | '/app/correspondence'
     | '/app/dashboard'
-    | '/app/email-requests'
     | '/app/escalations'
     | '/app/followups'
     | '/app/interview-submissions'
@@ -905,18 +1080,34 @@ export interface FileRouteTypes {
     | '/api/microsoft/status'
     | '/api/properties/sync'
     | '/app'
+    | '/app/admin/career-progression'
     | '/app/admin/commission'
+    | '/app/admin/compensation'
     | '/app/admin/countries'
-    | '/app/admin/email-requests'
+    | '/app/admin/deals'
+    | '/app/admin/department-performance'
+    | '/app/admin/employee-performance'
     | '/app/admin/investors'
     | '/app/admin/investors-portal'
     | '/app/admin/investors-studio'
     | '/app/admin/onboarding'
+    | '/app/admin/performance'
     | '/app/admin/revenue-attribution'
+    | '/app/admin/revenue-audit'
+    | '/app/admin/revenue-collections'
+    | '/app/admin/revenue-reports'
+    | '/app/admin/revenue-settings'
+    | '/app/admin/targets'
     | '/app/admin/training'
     | '/app/appointments/$appointmentId'
     | '/app/auctions/properties'
     | '/app/inquiries/$inquiryId'
+    | '/app/my-performance/career'
+    | '/app/my-performance/commission'
+    | '/app/my-performance/deals'
+    | '/app/my-performance/revenue'
+    | '/app/my-performance/statements'
+    | '/app/my-performance/targets'
     | '/app/properties/$propertyId'
     | '/app/tasks/$taskId'
     | '/app/training/$moduleId'
@@ -927,6 +1118,7 @@ export interface FileRouteTypes {
     | '/app/website/subscriptions'
     | '/api/microsoft/files/$itemId'
     | '/app/inquiries'
+    | '/app/my-performance'
     | '/app/properties'
     | '/app/website-inquiries-detail'
     | '/api/microsoft/files'
@@ -957,7 +1149,6 @@ export interface FileRouteTypes {
     | '/_authenticated/app/contacts'
     | '/_authenticated/app/correspondence'
     | '/_authenticated/app/dashboard'
-    | '/_authenticated/app/email-requests'
     | '/_authenticated/app/escalations'
     | '/_authenticated/app/followups'
     | '/_authenticated/app/interview-submissions'
@@ -986,18 +1177,34 @@ export interface FileRouteTypes {
     | '/api/microsoft/status'
     | '/api/properties/sync'
     | '/_authenticated/app/'
+    | '/_authenticated/app/admin/career-progression'
     | '/_authenticated/app/admin/commission'
+    | '/_authenticated/app/admin/compensation'
     | '/_authenticated/app/admin/countries'
-    | '/_authenticated/app/admin/email-requests'
+    | '/_authenticated/app/admin/deals'
+    | '/_authenticated/app/admin/department-performance'
+    | '/_authenticated/app/admin/employee-performance'
     | '/_authenticated/app/admin/investors'
     | '/_authenticated/app/admin/investors-portal'
     | '/_authenticated/app/admin/investors-studio'
     | '/_authenticated/app/admin/onboarding'
+    | '/_authenticated/app/admin/performance'
     | '/_authenticated/app/admin/revenue-attribution'
+    | '/_authenticated/app/admin/revenue-audit'
+    | '/_authenticated/app/admin/revenue-collections'
+    | '/_authenticated/app/admin/revenue-reports'
+    | '/_authenticated/app/admin/revenue-settings'
+    | '/_authenticated/app/admin/targets'
     | '/_authenticated/app/admin/training'
     | '/_authenticated/app/appointments/$appointmentId'
     | '/_authenticated/app/auctions/properties'
     | '/_authenticated/app/inquiries/$inquiryId'
+    | '/_authenticated/app/my-performance/career'
+    | '/_authenticated/app/my-performance/commission'
+    | '/_authenticated/app/my-performance/deals'
+    | '/_authenticated/app/my-performance/revenue'
+    | '/_authenticated/app/my-performance/statements'
+    | '/_authenticated/app/my-performance/targets'
     | '/_authenticated/app/properties/$propertyId'
     | '/_authenticated/app/tasks/$taskId'
     | '/_authenticated/app/training/$moduleId'
@@ -1008,6 +1215,7 @@ export interface FileRouteTypes {
     | '/_authenticated/app/website/subscriptions'
     | '/api/microsoft/files/$itemId'
     | '/_authenticated/app/inquiries/'
+    | '/_authenticated/app/my-performance/'
     | '/_authenticated/app/properties/'
     | '/_authenticated/app/website-inquiries-detail/'
     | '/api/microsoft/files/'
@@ -1160,13 +1368,6 @@ declare module '@tanstack/react-router' {
       path: '/dashboard'
       fullPath: '/app/dashboard'
       preLoaderRoute: typeof AuthenticatedAppDashboardRouteImport
-      parentRoute: typeof AuthenticatedAppRoute
-    }
-    '/_authenticated/app/email-requests': {
-      id: '/_authenticated/app/email-requests'
-      path: '/email-requests'
-      fullPath: '/app/email-requests'
-      preLoaderRoute: typeof AuthenticatedAppEmailRequestsRouteImport
       parentRoute: typeof AuthenticatedAppRoute
     }
     '/_authenticated/app/escalations': {
@@ -1358,11 +1559,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPropertiesSyncRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_authenticated/app/admin/career-progression': {
+      id: '/_authenticated/app/admin/career-progression'
+      path: '/admin/career-progression'
+      fullPath: '/app/admin/career-progression'
+      preLoaderRoute: typeof AuthenticatedAppAdminCareerProgressionRouteImport
+      parentRoute: typeof AuthenticatedAppRoute
+    }
     '/_authenticated/app/admin/commission': {
       id: '/_authenticated/app/admin/commission'
       path: '/admin/commission'
       fullPath: '/app/admin/commission'
       preLoaderRoute: typeof AuthenticatedAppAdminCommissionRouteImport
+      parentRoute: typeof AuthenticatedAppRoute
+    }
+    '/_authenticated/app/admin/compensation': {
+      id: '/_authenticated/app/admin/compensation'
+      path: '/admin/compensation'
+      fullPath: '/app/admin/compensation'
+      preLoaderRoute: typeof AuthenticatedAppAdminCompensationRouteImport
       parentRoute: typeof AuthenticatedAppRoute
     }
     '/_authenticated/app/admin/countries': {
@@ -1372,11 +1587,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAppAdminCountriesRouteImport
       parentRoute: typeof AuthenticatedAppRoute
     }
-    '/_authenticated/app/admin/email-requests': {
-      id: '/_authenticated/app/admin/email-requests'
-      path: '/admin/email-requests'
-      fullPath: '/app/admin/email-requests'
-      preLoaderRoute: typeof AuthenticatedAppAdminEmailRequestsRouteImport
+    '/_authenticated/app/admin/deals': {
+      id: '/_authenticated/app/admin/deals'
+      path: '/admin/deals'
+      fullPath: '/app/admin/deals'
+      preLoaderRoute: typeof AuthenticatedAppAdminDealsRouteImport
+      parentRoute: typeof AuthenticatedAppRoute
+    }
+    '/_authenticated/app/admin/department-performance': {
+      id: '/_authenticated/app/admin/department-performance'
+      path: '/admin/department-performance'
+      fullPath: '/app/admin/department-performance'
+      preLoaderRoute: typeof AuthenticatedAppAdminDepartmentPerformanceRouteImport
+      parentRoute: typeof AuthenticatedAppRoute
+    }
+    '/_authenticated/app/admin/employee-performance': {
+      id: '/_authenticated/app/admin/employee-performance'
+      path: '/admin/employee-performance'
+      fullPath: '/app/admin/employee-performance'
+      preLoaderRoute: typeof AuthenticatedAppAdminEmployeePerformanceRouteImport
       parentRoute: typeof AuthenticatedAppRoute
     }
     '/_authenticated/app/admin/investors': {
@@ -1407,11 +1636,53 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAppAdminOnboardingRouteImport
       parentRoute: typeof AuthenticatedAppRoute
     }
+    '/_authenticated/app/admin/performance': {
+      id: '/_authenticated/app/admin/performance'
+      path: '/admin/performance'
+      fullPath: '/app/admin/performance'
+      preLoaderRoute: typeof AuthenticatedAppAdminPerformanceRouteImport
+      parentRoute: typeof AuthenticatedAppRoute
+    }
     '/_authenticated/app/admin/revenue-attribution': {
       id: '/_authenticated/app/admin/revenue-attribution'
       path: '/admin/revenue-attribution'
       fullPath: '/app/admin/revenue-attribution'
       preLoaderRoute: typeof AuthenticatedAppAdminRevenueAttributionRouteImport
+      parentRoute: typeof AuthenticatedAppRoute
+    }
+    '/_authenticated/app/admin/revenue-audit': {
+      id: '/_authenticated/app/admin/revenue-audit'
+      path: '/admin/revenue-audit'
+      fullPath: '/app/admin/revenue-audit'
+      preLoaderRoute: typeof AuthenticatedAppAdminRevenueAuditRouteImport
+      parentRoute: typeof AuthenticatedAppRoute
+    }
+    '/_authenticated/app/admin/revenue-collections': {
+      id: '/_authenticated/app/admin/revenue-collections'
+      path: '/admin/revenue-collections'
+      fullPath: '/app/admin/revenue-collections'
+      preLoaderRoute: typeof AuthenticatedAppAdminRevenueCollectionsRouteImport
+      parentRoute: typeof AuthenticatedAppRoute
+    }
+    '/_authenticated/app/admin/revenue-reports': {
+      id: '/_authenticated/app/admin/revenue-reports'
+      path: '/admin/revenue-reports'
+      fullPath: '/app/admin/revenue-reports'
+      preLoaderRoute: typeof AuthenticatedAppAdminRevenueReportsRouteImport
+      parentRoute: typeof AuthenticatedAppRoute
+    }
+    '/_authenticated/app/admin/revenue-settings': {
+      id: '/_authenticated/app/admin/revenue-settings'
+      path: '/admin/revenue-settings'
+      fullPath: '/app/admin/revenue-settings'
+      preLoaderRoute: typeof AuthenticatedAppAdminRevenueSettingsRouteImport
+      parentRoute: typeof AuthenticatedAppRoute
+    }
+    '/_authenticated/app/admin/targets': {
+      id: '/_authenticated/app/admin/targets'
+      path: '/admin/targets'
+      fullPath: '/app/admin/targets'
+      preLoaderRoute: typeof AuthenticatedAppAdminTargetsRouteImport
       parentRoute: typeof AuthenticatedAppRoute
     }
     '/_authenticated/app/admin/training': {
@@ -1447,6 +1718,55 @@ declare module '@tanstack/react-router' {
       path: '/inquiries/$inquiryId'
       fullPath: '/app/inquiries/$inquiryId'
       preLoaderRoute: typeof AuthenticatedAppInquiriesInquiryIdRouteImport
+      parentRoute: typeof AuthenticatedAppRoute
+    }
+    '/_authenticated/app/my-performance/': {
+      id: '/_authenticated/app/my-performance/'
+      path: '/my-performance'
+      fullPath: '/app/my-performance/'
+      preLoaderRoute: typeof AuthenticatedAppMyPerformanceIndexRouteImport
+      parentRoute: typeof AuthenticatedAppRoute
+    }
+    '/_authenticated/app/my-performance/career': {
+      id: '/_authenticated/app/my-performance/career'
+      path: '/my-performance/career'
+      fullPath: '/app/my-performance/career'
+      preLoaderRoute: typeof AuthenticatedAppMyPerformanceCareerRouteImport
+      parentRoute: typeof AuthenticatedAppRoute
+    }
+    '/_authenticated/app/my-performance/commission': {
+      id: '/_authenticated/app/my-performance/commission'
+      path: '/my-performance/commission'
+      fullPath: '/app/my-performance/commission'
+      preLoaderRoute: typeof AuthenticatedAppMyPerformanceCommissionRouteImport
+      parentRoute: typeof AuthenticatedAppRoute
+    }
+    '/_authenticated/app/my-performance/deals': {
+      id: '/_authenticated/app/my-performance/deals'
+      path: '/my-performance/deals'
+      fullPath: '/app/my-performance/deals'
+      preLoaderRoute: typeof AuthenticatedAppMyPerformanceDealsRouteImport
+      parentRoute: typeof AuthenticatedAppRoute
+    }
+    '/_authenticated/app/my-performance/revenue': {
+      id: '/_authenticated/app/my-performance/revenue'
+      path: '/my-performance/revenue'
+      fullPath: '/app/my-performance/revenue'
+      preLoaderRoute: typeof AuthenticatedAppMyPerformanceRevenueRouteImport
+      parentRoute: typeof AuthenticatedAppRoute
+    }
+    '/_authenticated/app/my-performance/statements': {
+      id: '/_authenticated/app/my-performance/statements'
+      path: '/my-performance/statements'
+      fullPath: '/app/my-performance/statements'
+      preLoaderRoute: typeof AuthenticatedAppMyPerformanceStatementsRouteImport
+      parentRoute: typeof AuthenticatedAppRoute
+    }
+    '/_authenticated/app/my-performance/targets': {
+      id: '/_authenticated/app/my-performance/targets'
+      path: '/my-performance/targets'
+      fullPath: '/app/my-performance/targets'
+      preLoaderRoute: typeof AuthenticatedAppMyPerformanceTargetsRouteImport
       parentRoute: typeof AuthenticatedAppRoute
     }
     '/_authenticated/app/properties/': {
@@ -1676,7 +1996,6 @@ interface AuthenticatedAppRouteChildren {
   AuthenticatedAppContactsRoute: typeof AuthenticatedAppContactsRoute
   AuthenticatedAppCorrespondenceRoute: typeof AuthenticatedAppCorrespondenceRoute
   AuthenticatedAppDashboardRoute: typeof AuthenticatedAppDashboardRoute
-  AuthenticatedAppEmailRequestsRoute: typeof AuthenticatedAppEmailRequestsRoute
   AuthenticatedAppEscalationsRoute: typeof AuthenticatedAppEscalationsRoute
   AuthenticatedAppFollowupsRoute: typeof AuthenticatedAppFollowupsRoute
   AuthenticatedAppInterviewSubmissionsRoute: typeof AuthenticatedAppInterviewSubmissionsRoute
@@ -1697,21 +2016,38 @@ interface AuthenticatedAppRouteChildren {
   AuthenticatedAppWebsiteInquiriesRoute: typeof AuthenticatedAppWebsiteInquiriesRoute
   AuthenticatedAppWorkLogRoute: typeof AuthenticatedAppWorkLogRoute
   AuthenticatedAppIndexRoute: typeof AuthenticatedAppIndexRoute
+  AuthenticatedAppAdminCareerProgressionRoute: typeof AuthenticatedAppAdminCareerProgressionRoute
   AuthenticatedAppAdminCommissionRoute: typeof AuthenticatedAppAdminCommissionRoute
+  AuthenticatedAppAdminCompensationRoute: typeof AuthenticatedAppAdminCompensationRoute
   AuthenticatedAppAdminCountriesRoute: typeof AuthenticatedAppAdminCountriesRoute
-  AuthenticatedAppAdminEmailRequestsRoute: typeof AuthenticatedAppAdminEmailRequestsRoute
+  AuthenticatedAppAdminDealsRoute: typeof AuthenticatedAppAdminDealsRoute
+  AuthenticatedAppAdminDepartmentPerformanceRoute: typeof AuthenticatedAppAdminDepartmentPerformanceRoute
+  AuthenticatedAppAdminEmployeePerformanceRoute: typeof AuthenticatedAppAdminEmployeePerformanceRoute
   AuthenticatedAppAdminInvestorsRoute: typeof AuthenticatedAppAdminInvestorsRoute
   AuthenticatedAppAdminInvestorsPortalRoute: typeof AuthenticatedAppAdminInvestorsPortalRoute
   AuthenticatedAppAdminInvestorsStudioRoute: typeof AuthenticatedAppAdminInvestorsStudioRoute
   AuthenticatedAppAdminOnboardingRoute: typeof AuthenticatedAppAdminOnboardingRoute
+  AuthenticatedAppAdminPerformanceRoute: typeof AuthenticatedAppAdminPerformanceRoute
   AuthenticatedAppAdminRevenueAttributionRoute: typeof AuthenticatedAppAdminRevenueAttributionRoute
+  AuthenticatedAppAdminRevenueAuditRoute: typeof AuthenticatedAppAdminRevenueAuditRoute
+  AuthenticatedAppAdminRevenueCollectionsRoute: typeof AuthenticatedAppAdminRevenueCollectionsRoute
+  AuthenticatedAppAdminRevenueReportsRoute: typeof AuthenticatedAppAdminRevenueReportsRoute
+  AuthenticatedAppAdminRevenueSettingsRoute: typeof AuthenticatedAppAdminRevenueSettingsRoute
+  AuthenticatedAppAdminTargetsRoute: typeof AuthenticatedAppAdminTargetsRoute
   AuthenticatedAppAdminTrainingRoute: typeof AuthenticatedAppAdminTrainingRoute
   AuthenticatedAppInquiriesInquiryIdRoute: typeof AuthenticatedAppInquiriesInquiryIdRoute
+  AuthenticatedAppMyPerformanceCareerRoute: typeof AuthenticatedAppMyPerformanceCareerRoute
+  AuthenticatedAppMyPerformanceCommissionRoute: typeof AuthenticatedAppMyPerformanceCommissionRoute
+  AuthenticatedAppMyPerformanceDealsRoute: typeof AuthenticatedAppMyPerformanceDealsRoute
+  AuthenticatedAppMyPerformanceRevenueRoute: typeof AuthenticatedAppMyPerformanceRevenueRoute
+  AuthenticatedAppMyPerformanceStatementsRoute: typeof AuthenticatedAppMyPerformanceStatementsRoute
+  AuthenticatedAppMyPerformanceTargetsRoute: typeof AuthenticatedAppMyPerformanceTargetsRoute
   AuthenticatedAppPropertiesPropertyIdRoute: typeof AuthenticatedAppPropertiesPropertyIdRoute
   AuthenticatedAppWebsiteAnalyticsRoute: typeof AuthenticatedAppWebsiteAnalyticsRoute
   AuthenticatedAppWebsiteInvestorsRoute: typeof AuthenticatedAppWebsiteInvestorsRoute
   AuthenticatedAppWebsiteSubscriptionsRoute: typeof AuthenticatedAppWebsiteSubscriptionsRoute
   AuthenticatedAppInquiriesIndexRoute: typeof AuthenticatedAppInquiriesIndexRoute
+  AuthenticatedAppMyPerformanceIndexRoute: typeof AuthenticatedAppMyPerformanceIndexRoute
   AuthenticatedAppPropertiesIndexRoute: typeof AuthenticatedAppPropertiesIndexRoute
   AuthenticatedAppWebsiteInquiriesDetailIndexRoute: typeof AuthenticatedAppWebsiteInquiriesDetailIndexRoute
   AuthenticatedAppAdminPortalActivityRoute: typeof AuthenticatedAppAdminPortalActivityRoute
@@ -1735,7 +2071,6 @@ const AuthenticatedAppRouteChildren: AuthenticatedAppRouteChildren = {
   AuthenticatedAppContactsRoute: AuthenticatedAppContactsRoute,
   AuthenticatedAppCorrespondenceRoute: AuthenticatedAppCorrespondenceRoute,
   AuthenticatedAppDashboardRoute: AuthenticatedAppDashboardRoute,
-  AuthenticatedAppEmailRequestsRoute: AuthenticatedAppEmailRequestsRoute,
   AuthenticatedAppEscalationsRoute: AuthenticatedAppEscalationsRoute,
   AuthenticatedAppFollowupsRoute: AuthenticatedAppFollowupsRoute,
   AuthenticatedAppInterviewSubmissionsRoute:
@@ -1757,21 +2092,50 @@ const AuthenticatedAppRouteChildren: AuthenticatedAppRouteChildren = {
   AuthenticatedAppWebsiteInquiriesRoute: AuthenticatedAppWebsiteInquiriesRoute,
   AuthenticatedAppWorkLogRoute: AuthenticatedAppWorkLogRoute,
   AuthenticatedAppIndexRoute: AuthenticatedAppIndexRoute,
+  AuthenticatedAppAdminCareerProgressionRoute:
+    AuthenticatedAppAdminCareerProgressionRoute,
   AuthenticatedAppAdminCommissionRoute: AuthenticatedAppAdminCommissionRoute,
+  AuthenticatedAppAdminCompensationRoute:
+    AuthenticatedAppAdminCompensationRoute,
   AuthenticatedAppAdminCountriesRoute: AuthenticatedAppAdminCountriesRoute,
-  AuthenticatedAppAdminEmailRequestsRoute:
-    AuthenticatedAppAdminEmailRequestsRoute,
+  AuthenticatedAppAdminDealsRoute: AuthenticatedAppAdminDealsRoute,
+  AuthenticatedAppAdminDepartmentPerformanceRoute:
+    AuthenticatedAppAdminDepartmentPerformanceRoute,
+  AuthenticatedAppAdminEmployeePerformanceRoute:
+    AuthenticatedAppAdminEmployeePerformanceRoute,
   AuthenticatedAppAdminInvestorsRoute: AuthenticatedAppAdminInvestorsRoute,
   AuthenticatedAppAdminInvestorsPortalRoute:
     AuthenticatedAppAdminInvestorsPortalRoute,
   AuthenticatedAppAdminInvestorsStudioRoute:
     AuthenticatedAppAdminInvestorsStudioRoute,
   AuthenticatedAppAdminOnboardingRoute: AuthenticatedAppAdminOnboardingRoute,
+  AuthenticatedAppAdminPerformanceRoute: AuthenticatedAppAdminPerformanceRoute,
   AuthenticatedAppAdminRevenueAttributionRoute:
     AuthenticatedAppAdminRevenueAttributionRoute,
+  AuthenticatedAppAdminRevenueAuditRoute:
+    AuthenticatedAppAdminRevenueAuditRoute,
+  AuthenticatedAppAdminRevenueCollectionsRoute:
+    AuthenticatedAppAdminRevenueCollectionsRoute,
+  AuthenticatedAppAdminRevenueReportsRoute:
+    AuthenticatedAppAdminRevenueReportsRoute,
+  AuthenticatedAppAdminRevenueSettingsRoute:
+    AuthenticatedAppAdminRevenueSettingsRoute,
+  AuthenticatedAppAdminTargetsRoute: AuthenticatedAppAdminTargetsRoute,
   AuthenticatedAppAdminTrainingRoute: AuthenticatedAppAdminTrainingRoute,
   AuthenticatedAppInquiriesInquiryIdRoute:
     AuthenticatedAppInquiriesInquiryIdRoute,
+  AuthenticatedAppMyPerformanceCareerRoute:
+    AuthenticatedAppMyPerformanceCareerRoute,
+  AuthenticatedAppMyPerformanceCommissionRoute:
+    AuthenticatedAppMyPerformanceCommissionRoute,
+  AuthenticatedAppMyPerformanceDealsRoute:
+    AuthenticatedAppMyPerformanceDealsRoute,
+  AuthenticatedAppMyPerformanceRevenueRoute:
+    AuthenticatedAppMyPerformanceRevenueRoute,
+  AuthenticatedAppMyPerformanceStatementsRoute:
+    AuthenticatedAppMyPerformanceStatementsRoute,
+  AuthenticatedAppMyPerformanceTargetsRoute:
+    AuthenticatedAppMyPerformanceTargetsRoute,
   AuthenticatedAppPropertiesPropertyIdRoute:
     AuthenticatedAppPropertiesPropertyIdRoute,
   AuthenticatedAppWebsiteAnalyticsRoute: AuthenticatedAppWebsiteAnalyticsRoute,
@@ -1779,6 +2143,8 @@ const AuthenticatedAppRouteChildren: AuthenticatedAppRouteChildren = {
   AuthenticatedAppWebsiteSubscriptionsRoute:
     AuthenticatedAppWebsiteSubscriptionsRoute,
   AuthenticatedAppInquiriesIndexRoute: AuthenticatedAppInquiriesIndexRoute,
+  AuthenticatedAppMyPerformanceIndexRoute:
+    AuthenticatedAppMyPerformanceIndexRoute,
   AuthenticatedAppPropertiesIndexRoute: AuthenticatedAppPropertiesIndexRoute,
   AuthenticatedAppWebsiteInquiriesDetailIndexRoute:
     AuthenticatedAppWebsiteInquiriesDetailIndexRoute,

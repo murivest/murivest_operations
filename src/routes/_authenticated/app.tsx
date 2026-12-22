@@ -31,7 +31,7 @@ export const Route = createFileRoute("/_authenticated/app")({
   component: AppLayout,
 });
 
-const ONBOARDING_ALLOWED_PATHS = ["/app/onboarding", "/app/training", "/app/settings", "/app/email-requests", "/app/commission"];
+const ONBOARDING_ALLOWED_PATHS = ["/app/onboarding", "/app/training", "/app/settings", "/app/commission"];
 
 type OnboardingRow = {
   status: string | null;

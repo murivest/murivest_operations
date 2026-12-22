@@ -296,7 +296,7 @@ function StaffTargetsSection() {
   }
 
   const managementAction = can("targets.manage") ? (
-    <Button asChild size="sm" variant="outline"><Link to="/app/targets">Manage targets</Link></Button>
+    <Button asChild size="sm" variant="outline"><Link to="/app/admin/targets">Manage targets</Link></Button>
   ) : undefined;
 
   if (rows.length === 0) {

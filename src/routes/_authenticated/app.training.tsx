@@ -430,7 +430,7 @@ function TrainingDashboardPage() {
         title="Murivest Training Academy"
         description={
           role === "junior_capital_advisor" || role === "applicant"
-            ? "Complete all 12 mandatory modules to unlock full operational access. Earn points and verified revenue to progress through the five analyst career ranks."
+            ? `Complete all ${mandatory.length} mandatory modules to unlock full operational access. Earn points and verified revenue to progress through the five analyst career ranks.`
             : "Monitor analyst progress, completion rates, revenue attribution and career rankings. Executive appointments are separate."
         }
         actions={
