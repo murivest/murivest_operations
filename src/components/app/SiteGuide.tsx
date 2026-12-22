@@ -114,6 +114,13 @@ function buildSteps(can: (permission: string) => boolean, role: string | null): 
       permission: "properties.view",
     },
     {
+      title: "Property portfolio",
+      body: "Switch to the Property portfolio tab on the Properties page to explore read-only listings imported from Murivest's configured Sanity content projects. Filter by country, market, asset class, status, price range and currency, then open a listing for its descriptions, photos, metrics, documents and source provenance. Administrators with import permission can refresh the listings with Import latest listings; imports never change the internal property register.",
+      route: "/app/properties",
+      selector: PAGE_HEADER,
+      permission: "properties.view",
+    },
+    {
       title: "Lettings & auctions",
       body: "Rental listings live under Lettings; auction mandates and bidding administration live under Auction back office and Auction properties. Each keeps its own pipeline, stages and documents separate from sales.",
       route: "/app/lettings",
@@ -203,6 +210,13 @@ function buildSteps(can: (permission: string) => boolean, role: string | null): 
       permission: "reports.view",
     },
     {
+      title: "MURIVEST_MASTER — live company files",
+      body: "The live Microsoft OneDrive company folder is connected here. Browse folders, preview or download files, upload new documents, create folders, and rename, move or delete items according to your permissions. Changes apply directly to the shared OneDrive folder, and the activity history records who changed what.",
+      route: "/app/company-files",
+      selector: PAGE_HEADER,
+      permission: "files.view",
+    },
+    {
       title: "Knowledge guide & call scripts",
       body: "The playbooks: how Murivest works (Knowledge guide) and word-for-word call scripts that convert. Use them before calls, not after.",
       route: "/app/knowledge",
@@ -211,10 +225,17 @@ function buildSteps(can: (permission: string) => boolean, role: string | null): 
     },
     {
       title: "Staff & roles (admin)",
-      body: "Administrators manage user accounts here: add users, edit profiles, change roles, deactivate or delete accounts, and send password-change emails.",
+      body: "The Managing Director and administrators manage user accounts here: add users, edit staff profiles (including job title, phone and secondary login email), change roles, deactivate or delete accounts, and send password-change emails.",
       route: "/app/users",
       selector: PAGE_HEADER,
       permission: "users.view",
+    },
+    {
+      title: "Staff performance targets",
+      body: "Management defines role-specific KPI targets here — category, period (daily, weekly, monthly or quarterly), target value and unit — and records each employee's actual performance. Staff see only their own active targets and progress on the dashboard; these are performance targets, separate from the career-rank requirements in your personal next-rank panel.",
+      route: "/app/targets",
+      selector: PAGE_HEADER,
+      permission: "targets.manage",
     },
     {
       title: "Countries & markets (admin)",
@@ -231,8 +252,8 @@ function buildSteps(can: (permission: string) => boolean, role: string | null): 
       permission: "company_accounts.view",
     },
     {
-      title: "Settings & notifications",
-      body: "Your profile and notification preferences live here — delivery methods (email, desktop, in-app) and which events alert you. Tailor them so the system nudges you about what matters.",
+      title: "Settings, secondary email & notifications",
+      body: "Your profile and notification preferences live here. Add an optional secondary email (such as Gmail): you can sign in with either your work or secondary email using the same password, and email notifications are copied to both addresses. Password resets requested with either address go to your primary work email. You can also choose delivery methods (email, desktop, in-app) and which events alert you.",
       route: "/app/settings",
       selector: PAGE_HEADER,
     },
