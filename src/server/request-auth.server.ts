@@ -21,7 +21,7 @@ export class ApiError extends Error {
 export function serverAdminClient(): SupabaseClient {
   const url = process.env['SUPABASE_URL'] || process.env['SUPABASE_PROJECT_URL'];
   const serviceKey =
-    process.env['SUPABASE_SERVICE_ROLE_KEY'] || process.env['SUPABASE_A_SERVICE_ROLE_KEY'];
+    process.env['SUPABASE_A_SERVICE_ROLE_KEY'] || process.env['SUPABASE_A_SERVICE_ROLE_KEY'];
   if (!url || !serviceKey) {
     throw new ApiError(503, "The server-side Supabase service is not configured.");
   }
