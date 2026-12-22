@@ -1,4 +1,4 @@
-# Internal system: dual email, targets, Company Files and property portfolio
+# Internal system: dual email, targets, MURIVEST_MASTER and property portfolio
 
 All changes live in `C:\xampp\htdocs\murivest_operations`. Existing visual components and the internal asset register are preserved. The Institutional Operations modules (documents, contracts, vendors, purchase orders, projects, compliance, help desk, expenses, time entries and board meetings) were removed from navigation, routes, UI components and the database schema; staff performance targets remain under **People & Admin**.
 
@@ -9,6 +9,7 @@ Apply the repository migrations in timestamp order, including:
 1. `supabase/migrations/20261221000001_dual_email_institutional_features.sql`
 2. `supabase/migrations/20261221000002_secure_aliases_storage_property_portfolio.sql`
 3. `supabase/migrations/20261222000001_remove_institutional_modules.sql`
+4. `supabase/migrations/20261222000002_restore_profile_notify_inquiry.sql`
 
 Deploy `supabase/functions/send-email/index.ts` after the migrations. Run the usual SQL lint/type checks in CI where available.
 
@@ -23,7 +24,7 @@ The OAuth attempts table and encrypted credentials table are deliberately not gr
 
 ## 2. Two staff email addresses with one password
 
-1. In **Settings -> My profile**, enter the optional secondary address (normally Gmail).
+1. In **Settings -> My profile**, or as the Managing Director / an administrator via **People & Admin -> Staff & roles -> Edit**, enter the optional secondary address (normally Gmail).
 2. Validation normalises the address, prevents it matching a primary address and prevents cross-staff duplicates.
 3. Sign in using either address and the existing primary Supabase Auth password.
 4. Primary-email login still goes directly to Supabase. Alias login uses `/api/auth/alias-login`, resolves privately on the server, verifies the password with Supabase, and returns a normal session. It never publishes a primary/alias mapping.

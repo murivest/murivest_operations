@@ -8,7 +8,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/lib/auth";
 import { ROLE_LABEL, optionsOf } from "@/lib/constants";
 import { formatDate, friendlyError, text } from "@/lib/format";
-import { callRpc, rpcErrorMessage } from "@/lib/queries";
+import { callRpc, newTables, rpcErrorMessage } from "@/lib/queries";
 import {
   Cell,
   DataTable,
@@ -46,6 +46,7 @@ type UserRow = {
   id: string;
   full_name: string;
   email: string;
+  secondary_email: string | null;
   job_title: string;
   phone: string | null;
   active: boolean;
@@ -63,6 +64,7 @@ function UsersPage() {
     fullName: "",
     jobTitle: "",
     phone: "",
+    secondaryEmail: "",
     active: true,
   });
   const [creating, setCreating] = useState(false);
@@ -88,7 +90,7 @@ function UsersPage() {
       return (profiles ?? []).map((p) => ({
         ...p,
         role: roles?.find((r) => r.user_id === p.id)?.role ?? null,
-      })) as UserRow[];
+      })) as unknown as UserRow[];
     },
   });
 
@@ -117,12 +119,21 @@ function UsersPage() {
       if (editingUser.id === profile?.id && !editForm.active) {
         throw new Error("You cannot deactivate your own account.");
       }
-      const { data: updated, error } = await supabase
+      const primaryEmail = editingUser.email.trim().toLowerCase();
+      const secondaryEmail = editForm.secondaryEmail.trim().toLowerCase();
+      if (secondaryEmail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(secondaryEmail)) {
+        throw new Error("Enter a valid secondary email address.");
+      }
+      if (secondaryEmail && secondaryEmail === primaryEmail) {
+        throw new Error("The secondary email must be different from the primary work email.");
+      }
+      const { data: updated, error } = await newTables
         .from("profiles")
         .update({
           full_name: editForm.fullName.trim(),
           job_title: editForm.jobTitle.trim(),
           phone: editForm.phone.trim() || null,
+          secondary_email: secondaryEmail || null,
           active: editForm.active,
           updated_at: new Date().toISOString(),
         })
@@ -138,7 +149,18 @@ function UsersPage() {
       setEditingUser(null);
       invalidateUsers();
     },
-    onError: (e) => toast.error(friendlyError(e, "Unable to update the user.")),
+    onError: (e) => {
+      const message = e instanceof Error ? e.message : "";
+      if (
+        /^(Full name is required|You cannot deactivate your own account|Enter a valid secondary email address|The secondary email|This email is already)/i.test(
+          message,
+        )
+      ) {
+        toast.error(message);
+        return;
+      }
+      toast.error(friendlyError(e, "Unable to update the user."));
+    },
   });
 
   const createUser = useMutation({
@@ -234,6 +256,7 @@ function UsersPage() {
       fullName: user.full_name ?? "",
       jobTitle: user.job_title ?? "",
       phone: user.phone ?? "",
+      secondaryEmail: user.secondary_email ?? "",
       active: user.active,
     });
     setEditingUser(user);
@@ -243,7 +266,7 @@ function UsersPage() {
     <div className="space-y-5">
       <PageHeader
         title="Users & Roles"
-        description="Staff accounts and the role that determines what each person can see and do. Administrators can create, edit, deactivate and delete accounts, and send password-change emails."
+        description="Staff accounts and the role that determines what each person can see and do. The Managing Director and administrators can create, edit and deactivate accounts, set secondary login emails, and send password-change emails."
         actions={
           canManage ? (
             <Button
@@ -287,7 +310,12 @@ function UsersPage() {
                     ) : null}
                   </p>
                 </Cell>
-                <Cell muted>{u.email}</Cell>
+                <Cell muted>
+                  <p>{u.email}</p>
+                  {u.secondary_email ? (
+                    <p className="text-xs text-muted-foreground">Secondary: {u.secondary_email}</p>
+                  ) : null}
+                </Cell>
                 <Cell muted>{text(u.job_title)}</Cell>
                 <Cell muted>{formatDate(u.created_at)}</Cell>
                 <Cell>
@@ -380,6 +408,21 @@ function UsersPage() {
                 onChange={(e) => setEditForm((f) => ({ ...f, phone: e.target.value }))}
                 placeholder="e.g. +254 7XX XXX XXX"
               />
+            </Field>
+            <Field label="Secondary email (login + notifications copy)">
+              <Input
+                type="email"
+                value={editForm.secondaryEmail}
+                onChange={(e) =>
+                  setEditForm((f) => ({ ...f, secondaryEmail: e.target.value }))
+                }
+                placeholder="you@gmail.com"
+              />
+              <p className="text-xs text-muted-foreground">
+                Optional second email (e.g. Gmail). The staff member can sign in with either
+                address using the same password, and notifications are copied to both addresses.
+                Leave blank to remove it.
+              </p>
             </Field>
             <label className="flex items-center gap-2 text-sm text-foreground">
               <Checkbox
