@@ -345,7 +345,7 @@ export function CompanyFilesPage() {
   return (
     <div className="space-y-5">
       <PageHeader
-        title="Company Files"
+        title="MURIVEST_MASTER"
         description="Browse and manage live Microsoft OneDrive content. Changes are applied directly to the connected company drive."
         actions={
           <>
@@ -511,7 +511,7 @@ function FolderExplorer({
   const uploadInputRef = useRef<HTMLInputElement>(null);
   const rootItemId = connection.root_item_id || "root";
   const [breadcrumbs, setBreadcrumbs] = useState<Breadcrumb[]>([
-    { id: rootItemId, name: "Company files" },
+    { id: rootItemId, name: "MURIVEST_MASTER" },
   ]);
   const currentFolderId = breadcrumbs[breadcrumbs.length - 1]?.id ?? rootItemId;
   const [search, setSearch] = useState("");
@@ -1149,7 +1149,7 @@ function FolderExplorer({
           >
             <Field
               label="Destination folder OneDrive item ID"
-              hint="Open the destination in Company Files and choose Copy folder ID, then paste it here. Enter an existing OneDrive folder ID, not a folder name or web link."
+              hint="Open the destination in MURIVEST_MASTER and choose Copy folder ID, then paste it here. Enter an existing OneDrive folder ID, not a folder name or web link."
             >
               <Input
                 autoFocus
@@ -1617,7 +1617,7 @@ function ActivityDialog({ item, onClose }: { item: CompanyFileItem | null; onClo
       <DialogContent className="max-h-[88vh] w-[calc(100%-2rem)] overflow-y-auto sm:max-w-3xl">
         <DialogHeader>
           <DialogTitle>
-            {item ? `File history · ${item.name}` : "Company Files activity"}
+            {item ? `File history · ${item.name}` : "MURIVEST_MASTER activity"}
           </DialogTitle>
           <DialogDescription>
             {item
@@ -1630,7 +1630,7 @@ function ActivityDialog({ item, onClose }: { item: CompanyFileItem | null; onClo
         ) : query.isError ? (
           <div className="space-y-3">
             <EmptyState
-              message="Could not load Company Files activity."
+              message="Could not load MURIVEST_MASTER activity."
               hint={readableError(query.error, "Try opening the activity log again.")}
             />
             <Button type="button" size="sm" variant="outline" onClick={() => query.refetch()}>

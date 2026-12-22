@@ -37,7 +37,7 @@ function LoginPage() {
   async function handleForgotPassword() {
     if (resetting) return;
     if (!email.trim()) {
-      toast.error("Enter your work or secondary email above, then choose “Forgot password”.");
+      toast.error("Enter your work or personal email above, then choose “Forgot password”.");
       return;
     }
     setResetting(true);
@@ -184,7 +184,7 @@ function LoginPage() {
                 </Field>
               </>
             ) : null}
-            <Field label="Email (work or secondary)">
+            <Field label="Email (work or personal)">
               <Input
                 type="email"
                 value={email}
@@ -194,7 +194,7 @@ function LoginPage() {
                 placeholder="you@work.com or you@gmail.com"
               />
               <p className="text-xs text-muted-foreground">
-                Sign in with your work email or your registered secondary email
+                Sign in with your work email or your registered personal email
                 (e.g. Gmail) — same password for both.
               </p>
             </Field>
