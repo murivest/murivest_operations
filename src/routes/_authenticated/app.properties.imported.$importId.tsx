@@ -102,7 +102,7 @@ function ImportedPropertyPage() {
           {Object.keys(property.conditions_of_sale).length > 0 ? (
             <Panel title="Conditions of sale" description="Terms are specific to this source lot and must be verified against the legal pack.">
               <div className="grid gap-4 sm:grid-cols-2">{conditionMetrics(property).map((metric) => <DetailItem key={metric.label} label={metric.label} value={metric.value} />)}</div>
-              {stringArray(property.conditions_of_sale.summaryPoints).length ? <div className="mt-5"><p className="label-caps mb-2">Summary</p><StringList values={stringArray(property.conditions_of_sale.summaryPoints)} /></div> : null}
+              {stringArray(property.conditions_of_sale['summaryPoints']).length ? <div className="mt-5"><p className="label-caps mb-2">Summary</p><StringList values={stringArray(property.conditions_of_sale['summaryPoints'])} /></div> : null}
             </Panel>
           ) : null}
         </div>

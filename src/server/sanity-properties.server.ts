@@ -79,7 +79,7 @@ type SourceConfig = {
   displayName: string;
   projectId: string;
   dataset: string;
-  token?: string;
+  token?: string | undefined;
   documentTypes: string[];
 };
 
@@ -139,7 +139,7 @@ export async function synchronisePropertyPortfolio(
         projectId: source.projectId,
         dataset: source.dataset,
         apiVersion: process.env['SANITY_API_VERSION'] || "2026-11-16",
-        token: source.token,
+        ...(source.token ? { token: source.token } : {}),
         useCdn: false,
         perspective: "published",
       });
@@ -157,15 +157,15 @@ export async function synchronisePropertyPortfolio(
       }
       summary.upserted += rows.length;
 
-      const currentKeys = new Set(rows.map((row) => `${row.project_id}:${row.dataset}:${row.document_type}:${row.document_id}`));
+      const currentKeys = new Set(rows.map((row) => `${row['project_id']}:${row['dataset']}:${row['document_type']}:${row['document_id']}`));
       const { data: existing } = await admin
         .from("imported_properties")
         .select("id, project_id, dataset, document_type, document_id")
         .eq("source_id", sourceId)
         .eq("is_active", true);
       const staleIds = (existing ?? [])
-        .filter((row) => !currentKeys.has(`${row.project_id}:${row.dataset}:${row.document_type}:${row.document_id}`))
-        .map((row) => row.id);
+        .filter((row) => !currentKeys.has(`${row['project_id']}:${row['dataset']}:${row['document_type']}:${row['document_id']}`))
+        .map((row) => row['id']);
       for (let index = 0; index < staleIds.length; index += 500) {
         const { error } = await admin
           .from("imported_properties")
@@ -258,7 +258,7 @@ function configuredSources(): SourceConfig[] {
           displayName: asString(value.displayName) || `Additional portfolio ${index + 1}`,
           projectId,
           dataset: asString(value.dataset) || "production",
-          token: asString(value.token),
+          token: asString(value['token']) ?? undefined,
           documentTypes: parseDocumentTypes(value.documentTypes),
         });
       }
@@ -289,7 +289,7 @@ async function hasPermission(admin: SupabaseClient, userId: string, permission: 
 }
 
 function normaliseDocument(
-  document: Record<string, unknown>,
+  document: any,
   source: SourceConfig,
   sourceId: string,
 ): Record<string, unknown> {
@@ -371,7 +371,7 @@ function normaliseDocument(
   };
 }
 
-function normaliseImage(image: Record<string, unknown>): { url: string; alt?: string | null; key?: string } | null {
+function normaliseImage(image: any): { url: string; alt?: string | null; key?: string } | null {
   const url = validHttpUrl(asRecord(image.asset).url);
   if (!url) return null;
   return { url, alt: asString(image.alt), ...(asString(image._key) ? { key: asString(image._key)! } : {}) };
@@ -412,7 +412,7 @@ function countryFromType(type: string): string | null {
   }[type] ?? null;
 }
 
-function displaySize(facts: Record<string, unknown>): string | null {
+function displaySize(facts: any): string | null {
   const building = asNumber(facts.buildingSf);
   const lot = asNumber(facts.lotSizeAc);
   if (building !== null) return `${building.toLocaleString("en-US")} sq ft`;
@@ -429,7 +429,7 @@ function sanitiseJson(value: unknown): unknown {
   return value === undefined ? null : value;
 }
 
-function asRecord(value: unknown): Record<string, any> {
+function asRecord(value: unknown): any {
   return value !== null && typeof value === "object" && !Array.isArray(value)
     ? (value as Record<string, any>)
     : {};

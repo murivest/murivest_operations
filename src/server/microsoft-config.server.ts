@@ -20,8 +20,25 @@ export function microsoftAuthority(): string {
 export function microsoftScopes(): string {
   const configured = (process.env['MICROSOFT_SCOPES'] || "").split(/[\s,]+/).filter(Boolean);
   return Array.from(
-    new Set(["offline_access", "User.Read", "Files.ReadWrite.All", ...configured]),
+    new Set(["offline_access", "User.Read", "Files.ReadWrite", ...configured]),
   ).join(" ");
+}
+
+// The company folder lives under Desktop inside the user's OneDrive. The
+// value is a OneDrive path relative to the drive root, not a local Windows path.
+export function microsoftRootPath(): string {
+  const configured = (process.env['MICROSOFT_ROOT_PATH'] || "Desktop/MURIVEST_MASTER")
+    .trim()
+    .replace(/^\/+|\/+$/g, "");
+  return configured || "Desktop/MURIVEST_MASTER";
+}
+
+export function encodedMicrosoftRootPath(): string {
+  return microsoftRootPath()
+    .split("/")
+    .filter(Boolean)
+    .map((segment) => encodeURIComponent(segment))
+    .join("/");
 }
 
 export function microsoftRedirectUri(request: Request): string {

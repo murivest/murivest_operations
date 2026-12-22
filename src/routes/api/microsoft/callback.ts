@@ -9,8 +9,10 @@ import {
 } from "@/server/request-auth.server";
 import {
   MICROSOFT_ATTEMPT_COOKIE,
+  encodedMicrosoftRootPath,
   microsoftAuthority,
   microsoftRedirectUri,
+  microsoftRootPath,
   microsoftScopes,
   requireMicrosoftConfig,
 } from "@/server/microsoft-config.server";
@@ -80,6 +82,28 @@ export const Route = createFileRoute("/api/microsoft/callback")({
           ]);
           if (!account.id) return oauthResult(request, false);
 
+          // Resolve the configured company folder immediately so the
+          // connection is pinned to the real OneDrive folder before any file
+          // listing. Fail the callback clearly if the folder is inaccessible.
+          const rootPath = microsoftRootPath();
+          let rootFolder: { id?: string; folder?: unknown };
+          try {
+            rootFolder = await graphJson<{ id?: string; folder?: unknown }>(
+              `https://graph.microsoft.com/v1.0/me/drive/root:/${encodedMicrosoftRootPath()}?$select=id,name,folder`,
+              tokens.access_token,
+            );
+          } catch (rootError) {
+            console.error(
+              "Microsoft OneDrive company folder could not be resolved",
+              rootError instanceof Error ? rootError.message : "Unknown error",
+            );
+            return oauthResult(request, false);
+          }
+          if (!rootFolder.id || !rootFolder.folder) {
+            console.error("Microsoft OneDrive company folder was not found or is not a folder");
+            return oauthResult(request, false);
+          }
+
           const connectionValues: Record<string, unknown> = {
             provider: "microsoft",
             connected_by: attempt.user_id,
@@ -89,17 +113,13 @@ export const Route = createFileRoute("/api/microsoft/callback")({
             account_display_name: account.displayName || null,
             drive_id: drive.id ?? null,
             drive_name: drive.name ?? null,
+            root_item_id: rootFolder.id,
+            root_path: rootPath,
             scopes: (tokens.scope || microsoftScopes()).split(" ").filter(Boolean),
             status: "active",
             token_expires_at: new Date(Date.now() + Number(tokens.expires_in || 3600) * 1000).toISOString(),
             last_error: null,
           };
-          if (process.env['MICROSOFT_ROOT_ITEM_ID']) {
-            connectionValues.root_item_id = process.env['MICROSOFT_ROOT_ITEM_ID'];
-          }
-          if (process.env['MICROSOFT_ROOT_PATH']) {
-            connectionValues.root_path = process.env['MICROSOFT_ROOT_PATH'];
-          }
 
           const { data: connection, error: connectionError } = await admin
             .from("storage_connections")

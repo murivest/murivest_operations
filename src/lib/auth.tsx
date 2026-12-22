@@ -101,7 +101,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           .eq("role", role as never);
         permissions = (perms.data ?? []).map((p) => p.permission);
       }
-      return { profile: (profileRes.data as Profile) ?? null, role, permissions };
+      return { profile: (profileRes.data as unknown as Profile) ?? null, role, permissions };
     },
   });
 

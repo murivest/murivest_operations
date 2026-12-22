@@ -16,6 +16,7 @@ import { listTrainingProgress, newTables } from "@/lib/queries";
 import { LEADERBOARD_CONFIG, MODULES, resolveRank } from "@/lib/trainingAcademy";
 import { CRE_POINTS_PER_LESSON, CRE_TERMS } from "@/lib/creTerms";
 import { formatKsh } from "@/lib/commission";
+import { propertySearch } from "@/lib/property-search";
 import {
   EmptyState,
   LoadingState,
@@ -206,7 +207,7 @@ function useStaffTargets(role: AppRole | null, userId: string | null) {
       const today = todayISO();
       // Active targets for this role that cover today
       const [targetsResult, progressResult] = await Promise.all([
-        supabase
+        newTables
           .from("staff_targets")
           .select("*")
           .eq("role", role)
@@ -214,7 +215,7 @@ function useStaffTargets(role: AppRole | null, userId: string | null) {
           .lte("period_start", today)
           .gte("period_end", today)
           .order("kpi_category"),
-        supabase
+        newTables
           .from("staff_target_progress")
           .select("*")
           .eq("staff_id", userId)
@@ -273,6 +274,7 @@ function StaffTargetsSection() {
     unit: string;
     met: boolean;
     progress: number;
+    period_type: string;
   }[] = [];
 
   for (const t of data.targets) {
@@ -289,6 +291,7 @@ function StaffTargetsSection() {
       unit: t.unit,
       met,
       progress,
+      period_type: t.period_type,
     });
   }
 
@@ -302,7 +305,9 @@ function StaffTargetsSection() {
         title="Your performance targets"
         description="No active KPI target covers today for your role. Management can add one in Staff performance targets."
         actions={managementAction}
-      />
+      >
+        {null}
+      </Panel>
     );
   }
 
@@ -1137,7 +1142,7 @@ function DashboardPage() {
             description="Drafts and properties awaiting verification"
             actions={
               <Button asChild size="sm" variant="ghost">
-                <Link to="/app/properties">Open properties</Link>
+                <Link to="/app/properties" search={propertySearch("internal")}>Open properties</Link>
               </Button>
             }
           >

@@ -5,7 +5,12 @@ import {
   requestIp,
   type RequestAuth,
 } from "./request-auth.server";
-import { microsoftAuthority, microsoftScopes } from "./microsoft-config.server";
+import {
+  encodedMicrosoftRootPath,
+  microsoftAuthority,
+  microsoftRootPath,
+  microsoftScopes,
+} from "./microsoft-config.server";
 
 const GRAPH_ROOT = "https://graph.microsoft.com/v1.0";
 const ITEM_SELECT = [
@@ -145,20 +150,19 @@ export async function storageContext(
     connection: connection as ConnectionRow,
     accessToken,
   };
-  if (!context.connection.root_item_id && context.connection.root_path) {
-    const encodedPath = context.connection.root_path
-      .replace(/^\/+/, "")
-      .split("/")
-      .filter(Boolean)
-      .map((segment) => encodeURIComponent(segment))
-      .join("/");
+  const configuredRootPath = microsoftRootPath();
+  if (context.connection.root_path !== configuredRootPath || !context.connection.root_item_id) {
     const resolved = await graphJson<RemoteItem>(
       context,
-      `/me/drive/root:/${encodedPath}?$select=id,name,folder,parentReference`,
+      `/me/drive/root:/${encodedMicrosoftRootPath()}?$select=id,name,folder,parentReference`,
     );
     if (!resolved.folder) throw new ApiError(400, "The configured company-files root is not a folder.");
     context.connection.root_item_id = resolved.id;
-    await auth.admin.from("storage_connections").update({ root_item_id: resolved.id }).eq("id", connection.id);
+    context.connection.root_path = configuredRootPath;
+    await auth.admin
+      .from("storage_connections")
+      .update({ root_item_id: resolved.id, root_path: configuredRootPath })
+      .eq("id", connection.id);
   }
   return context;
 }
@@ -253,7 +257,7 @@ async function assertWithinConfiguredRoot(context: StorageContext, item: RemoteI
   let current: RemoteItem | undefined = item;
   for (let depth = 0; current && depth < 32; depth += 1) {
     if (current.id === configuredRoot) return;
-    const parentId = current.parentReference?.id;
+    const parentId: string | undefined = current.parentReference?.id;
     if (!parentId) break;
     current = await graphJson<RemoteItem>(
       context,

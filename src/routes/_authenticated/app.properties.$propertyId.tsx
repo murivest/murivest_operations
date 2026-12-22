@@ -1,3 +1,4 @@
+import { propertySearch } from "@/lib/property-search";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, createFileRoute, useParams } from "@tanstack/react-router";
 import { useCallback, useEffect, useState } from "react";
@@ -348,6 +349,7 @@ function PropertyDetailPage() {
     <div className="space-y-5">
       <Link
         to="/app/properties"
+        search={propertySearch("internal")}
         className="text-xs text-muted-foreground hover:underline"
       >
         ← Back to properties

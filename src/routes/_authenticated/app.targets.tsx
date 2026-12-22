@@ -57,7 +57,7 @@ function StaffTargetsAdminPage() {
   const [periodStart, setPeriodStart] = useState(bounds.start);
   const [periodEnd, setPeriodEnd] = useState(bounds.end);
   const [category, setCategory] = useState("calls");
-  const [label, setLabel] = useState("Completed client calls");
+  const [kpiLabel, setKpiLabel] = useState("Completed client calls");
   const [targetValue, setTargetValue] = useState("1");
   const [unit, setUnit] = useState("count");
   const [staffId, setStaffId] = useState(profile?.id ?? "");
@@ -89,7 +89,7 @@ function StaffTargetsAdminPage() {
       if (!periodStart || !periodEnd || periodEnd < periodStart) throw new Error("The target period end must be on or after its start.");
       const { error } = await newTables.from("staff_targets").insert({
         role, period_type: periodType, period_start: periodStart, period_end: periodEnd,
-        kpi_category: category, kpi_label: label.trim(), target_value: value, unit,
+        kpi_category: category, kpi_label: kpiLabel.trim(), target_value: value, unit,
         is_active: true, created_by: profile?.id,
       });
       if (error) throw error;
@@ -174,14 +174,14 @@ function StaffTargetsAdminPage() {
           <div className="grid gap-4 sm:grid-cols-2">
             <Field label="Staff role"><Select value={role} onValueChange={(value) => setRole(value as keyof typeof ROLE_LABEL)}><SelectTrigger><SelectValue /></SelectTrigger><SelectContent>{Object.entries(ROLE_LABEL).map(([value, roleLabel]) => <SelectItem key={value} value={value}>{roleLabel}</SelectItem>)}</SelectContent></Select></Field>
             <Field label="KPI category"><Select value={category} onValueChange={setCategory}><SelectTrigger><SelectValue /></SelectTrigger><SelectContent>{CATEGORIES.map((value) => <SelectItem key={value} value={value}>{label(value)}</SelectItem>)}</SelectContent></Select></Field>
-            <Field label="Target label"><Input value={label} onChange={(event) => setLabel(event.target.value)} placeholder="e.g. Completed client calls" /></Field>
+            <Field label="Target label"><Input value={kpiLabel} onChange={(event) => setKpiLabel(event.target.value)} placeholder="e.g. Completed client calls" /></Field>
             <Field label="Period type"><Select value={periodType} onValueChange={setPeriodType}><SelectTrigger><SelectValue /></SelectTrigger><SelectContent>{PERIODS.map((value) => <SelectItem key={value} value={value}>{label(value)}</SelectItem>)}</SelectContent></Select></Field>
             <Field label="Period start"><Input type="date" value={periodStart} onChange={(event) => setPeriodStart(event.target.value)} /></Field>
             <Field label="Period end"><Input type="date" value={periodEnd} onChange={(event) => setPeriodEnd(event.target.value)} /></Field>
             <Field label="Target value"><Input type="number" min="0" step="any" value={targetValue} onChange={(event) => setTargetValue(event.target.value)} /></Field>
             <Field label="Unit"><Select value={unit} onValueChange={setUnit}><SelectTrigger><SelectValue /></SelectTrigger><SelectContent>{UNITS.map((value) => <SelectItem key={value} value={value}>{label(value)}</SelectItem>)}</SelectContent></Select></Field>
           </div>
-          <DialogFooter><Button variant="outline" onClick={() => setTargetOpen(false)}>Cancel</Button><Button onClick={() => saveTarget.mutate()} disabled={saveTarget.isPending || !label.trim()}>{saveTarget.isPending ? "Saving…" : "Add target"}</Button></DialogFooter>
+          <DialogFooter><Button variant="outline" onClick={() => setTargetOpen(false)}>Cancel</Button><Button onClick={() => saveTarget.mutate()} disabled={saveTarget.isPending || !kpiLabel.trim()}>{saveTarget.isPending ? "Saving…" : "Add target"}</Button></DialogFooter>
         </DialogContent>
       </Dialog>
 
