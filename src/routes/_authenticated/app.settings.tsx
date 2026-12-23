@@ -44,7 +44,6 @@ function SettingsPage() {
   const [jobTitle, setJobTitle] = useState(profile?.job_title ?? "");
   const [phone, setPhone] = useState(profile?.phone ?? "");
   const [secondaryEmail, setSecondaryEmail] = useState(profileWithNotifications?.secondary_email ?? "");
-  const [emailNotifications, setEmailNotifications] = useState(profileWithNotifications?.email_notifications ?? true);
   const [desktopNotifications, setDesktopNotifications] = useState(profileWithNotifications?.desktop_notifications ?? true);
   const [inAppNotifications, setInAppNotifications] = useState(profileWithNotifications?.in_app_notifications ?? true);
   const [notifyTaskAssigned, setNotifyTaskAssigned] = useState(profileWithNotifications?.notify_task_assigned ?? true);
@@ -115,7 +114,7 @@ function SettingsPage() {
           job_title: jobTitle,
           phone: phone || null,
           secondary_email: secondaryEmail || null,
-          email_notifications: emailNotifications,
+          email_notifications: true,
           desktop_notifications: desktopNotifications,
           in_app_notifications: inAppNotifications,
           notify_task_assigned: notifyTaskAssigned,
@@ -240,16 +239,6 @@ function SettingsPage() {
             <div className="border-b border-border pb-4">
               <h4 className="font-medium mb-3">Delivery Methods</h4>
               <div className="grid gap-3 sm:grid-cols-3">
-                <Field label="">
-                  <div className="flex items-center gap-2">
-                    <Checkbox
-                      id="emailNotifications"
-                      checked={emailNotifications}
-                      onCheckedChange={(checked) => setEmailNotifications(checked === true)}
-                    />
-                    <label htmlFor="emailNotifications" className="text-sm">Email</label>
-                  </div>
-                </Field>
                 <Field label="">
                   <div className="flex items-center gap-2">
                     <Checkbox

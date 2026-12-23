@@ -15,6 +15,7 @@ Apply the repository migrations in timestamp order, including:
 7. `supabase/migrations/20261222000005_revenue_policy_and_deal_audit.sql`
 8. `supabase/migrations/20261222000006_deal_stage_and_value_constraints.sql`
 9. `supabase/migrations/20261222000007_seed_revenue_training_module.sql` (seeds training module M13)
+10. `supabase/migrations/20261223000001_notifications_everywhere.sql` (universal email/app/device notifications; payment, claim, account and revenue workflow alerts)
 
 Deploy `supabase/functions/send-email/index.ts` after the migrations. Run the usual SQL lint/type checks in CI where available.
 
@@ -144,7 +145,23 @@ Finance records invoices and receipts in **Revenue Collection**, then verifies/d
 
 Training Academy includes **Module 13 — Revenue attribution, commission, compensation & career management**, and Module 1 has been revised to the current 3% commission-based Associate terms and versioned approval rules.
 
-## 6. Local run and production build
+## 6. Universal notifications (email + in-app + device)
+
+Every row inserted into `notifications` now automatically queues:
+- an email to the staff member's primary address and every registered secondary alias, and
+- a device push notification through `push_queue` and the `send-push` edge function.
+
+Staff email delivery is unconditional: `email_notifications` can no longer block delivery, and the email opt-out was removed from the Settings notification tab. No blocking statement is shown in the UI. Deploy the updated `send-email` and notification-related edge functions.
+
+Notifications cover payment recording and payment claims:
+- Commission payments (`commission_payments`) notify the staff member and administrators when recorded or reversed.
+- Work-log payment claims (`work_log_entries` inserts) notify the staff member and administrators.
+- Revenue collections awaiting verification notify finance administrators; verified/disputed/reversed collections notify deal participants and administrators.
+- Commission ledger eligibility, approval, rejection and reversal notify the staff member and commission administrators.
+- Compensation records/agreements, targets, performance reviews, career/promotion decisions, deals, attribution submissions, invoices, revenue settings, approval requests, staff profile updates and role changes all generate in-app, email and device notifications.
+- Existing notifications (tasks, inquiries, appointments, follow-ups, outcomes, training, contacts, social posting, interviews, wallet payments, etc.) automatically inherit email and device delivery through the central notification triggers.
+
+## 7. Local run and production build
 
 The npm scripts call Vite's JavaScript entry with Node rather than using `node_modules/.bin/vite.exe`; this avoids Windows Device Guard blocking the generated executable shim:
 

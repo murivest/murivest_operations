@@ -45,7 +45,7 @@ function NotificationsPage() {
     <div className="space-y-5">
       <PageHeader
         title="Notifications"
-        description="Assignments, escalations, review outcomes and system alerts."
+        description="Payments, assignments, escalations, account changes, review outcomes and system alerts."
         actions={
           <Button size="sm" variant="outline" onClick={() => markAll.mutate()}>
             Mark all read

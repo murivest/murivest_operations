@@ -30,7 +30,6 @@ interface Profile {
   id: string
   email: string
   full_name: string
-  email_notifications: boolean
 }
 
 interface EmailHtmlParams {
@@ -136,7 +135,7 @@ serve(async (req: Request) => {
             module: item.module,
             recordId: item.record_id,
             type: item.type,
-            systemUrl: `${appUrl}/app/${item.module}`,
+            systemUrl: moduleUrlFor(appUrl, item.module, item.record_id),
             logoUrl
           })
           const emailText = buildEmailText({
@@ -146,7 +145,7 @@ serve(async (req: Request) => {
             module: item.module,
             recordId: item.record_id,
             type: item.type,
-            systemUrl: `${appUrl}/app/${item.module}`,
+            systemUrl: moduleUrlFor(appUrl, item.module, item.record_id),
             logoUrl
           })
           await smtp.send({
@@ -165,7 +164,7 @@ serve(async (req: Request) => {
         // Get recipient profile
         const { data: profile, error: profileError } = await supabase
           .from('profiles')
-          .select('email, full_name, email_notifications')
+          .select('email, full_name')
           .eq('id', item.recipient_id)
           .single()
 
@@ -173,8 +172,9 @@ serve(async (req: Request) => {
         // Formal HR warnings (and post-28-day weekly reminders) are always
         // delivered — they are queued unconditionally by the login-check RPC
         // precisely because they must reach the staff member.
-        const isMandatoryAlert = item.type === 'hr_login_warning' || item.type === 'login_reminder_weekly'
-        if (!profile || (!profile.email_notifications && !isMandatoryAlert)) {
+        // Every staff notification is emailed to the primary address and
+        // every registered secondary alias; no profile preference can stop it.
+        if (!profile) {
           // Mark as sent (skip)
           await supabase.from('email_queue').update({ sent_at: new Date().toISOString() }).eq('id', item.id)
           continue
@@ -191,7 +191,7 @@ serve(async (req: Request) => {
           module: item.module,
           recordId: item.record_id,
           type: item.type,
-          systemUrl: `${appUrl}/app/${item.module}`,
+          systemUrl: moduleUrlFor(appUrl, item.module, item.record_id),
           logoUrl
         })
         const emailText = buildEmailText({
@@ -201,7 +201,7 @@ serve(async (req: Request) => {
           module: item.module,
           recordId: item.record_id,
           type: item.type,
-          systemUrl: `${appUrl}/app/${item.module}`,
+          systemUrl: moduleUrlFor(appUrl, item.module, item.record_id),
           logoUrl
         })
 
@@ -269,9 +269,61 @@ function moduleLabelFor(module: string | null): string {
     training: 'Training Academy',
     onboarding: 'Engagement Form & Onboarding',
     notifications: 'Notifications',
-    settings: 'Settings'
+    settings: 'Settings',
+    wallet: 'Wallet',
+    work_log: 'Work Log',
+    deals: 'Transactions & Deals',
+    revenue: 'Revenue & Performance',
+    attribution: 'Revenue Attribution',
+    collections: 'Revenue Collection',
+    commission: 'Commission Management',
+    compensation: 'Compensation & Payroll',
+    payroll: 'Compensation & Payroll',
+    targets: 'Targets & KPIs',
+    performance: 'Employee Performance',
+    career: 'Career Progression',
+    users: 'Staff & Roles',
+    approvals: 'Audit & Approvals',
+    audit: 'Audit Logs',
+    revenue_settings: 'Commission Policies & Settings'
   }
   return module ? moduleLabels[module] || module : 'System'
+}
+
+function moduleUrlFor(appUrl: string, module: string | null, recordId: string | null): string {
+  const paths: Record<string, string> = {
+    tasks: recordId ? `/app/tasks/${recordId}` : '/app/tasks',
+    inquiries: recordId ? `/app/inquiries/${recordId}` : '/app/inquiries',
+    appointments: recordId ? `/app/appointments/${recordId}` : '/app/appointments',
+    properties: recordId ? `/app/properties/${recordId}` : '/app/properties',
+    outcomes: '/app/outcomes',
+    followups: '/app/followups',
+    escalations: '/app/escalations',
+    training: '/app/training',
+    onboarding: '/app/onboarding',
+    website_inquiries: '/app/website-inquiries',
+    contacts: '/app/contacts',
+    investors: '/app/admin/investors',
+    subscriptions: '/app/website/subscriptions',
+    commission: '/app/my-performance/commission',
+    collections: '/app/admin/revenue-collections',
+    revenue: '/app/admin/performance',
+    attribution: '/app/admin/revenue-attribution',
+    deals: '/app/admin/deals',
+    compensation: '/app/my-performance/statements',
+    payroll: '/app/my-performance/statements',
+    targets: '/app/my-performance/targets',
+    performance: '/app/my-performance',
+    career: '/app/my-performance/career',
+    wallet: '/app/wallet',
+    work_log: '/app/work-log',
+    users: '/app/users',
+    approvals: '/app/admin/revenue-audit',
+    audit: '/app/audit-log',
+    settings: '/app/settings',
+    revenue_settings: '/app/admin/revenue-settings'
+  }
+  return `${appUrl}${(module && paths[module]) || '/app/notifications'}`
 }
 
 function typeLabelFor(type: string): string {
@@ -315,7 +367,54 @@ function typeLabelFor(type: string): string {
     interview_received: 'Application Received — Assessment Result',
     interview_submission: 'New Interview Accelerator Result',
     interview_rejected: 'Interview Outcome',
-    interview_accepted: 'Interview Outcome — Account Setup'
+    interview_accepted: 'Interview Outcome — Account Setup',
+    commission_payment_recorded: 'Commission Payment Recorded',
+    commission_payment_reversed: 'Commission Payment Reversed',
+    commission_eligible: 'Commission Calculated',
+    commission_approval_required: 'Commission Awaiting Approval',
+    commission_approved: 'Commission Approved',
+    commission_rejected: 'Commission Rejected',
+    commission_reversed: 'Commission Reversed',
+    commission_disputed: 'Commission Disputed',
+    commission_reversal_recorded: 'Commission Reversal Recorded',
+    work_log_claim_submitted: 'Work Log / Payment Claim Submitted',
+    revenue_collection_claimed: 'Payment Recorded — Awaiting Verification',
+    revenue_collection_submitted: 'Payment Record Submitted',
+    revenue_collection_verified: 'Payment Verified',
+    revenue_collection_disputed: 'Payment Disputed',
+    revenue_collection_reversed: 'Payment Reversed',
+    compensation_record_added: 'Compensation Record Added',
+    compensation_payment_recorded: 'Compensation Payment Recorded',
+    compensation_record_approved: 'Compensation Record Approved',
+    compensation_record_rejected: 'Compensation Record Rejected',
+    compensation_agreement_submitted: 'Compensation Agreement Submitted',
+    compensation_agreement_approved: 'Compensation Agreement Approved',
+    compensation_agreement_rejected: 'Compensation Agreement Rejected',
+    target_assigned: 'Target Assigned',
+    target_updated: 'Target Updated',
+    performance_review_recorded: 'Performance Review Recorded',
+    performance_review_completed: 'Performance Review Completed',
+    performance_review_updated: 'Performance Review Updated',
+    career_review_submitted: 'Career Review Submitted',
+    promotion_review_submitted: 'Promotion Review Submitted',
+    promotion_approved: 'Promotion Approved',
+    promotion_rejected: 'Promotion Not Approved',
+    career_review_updated: 'Career Review Updated',
+    deal_created: 'New Deal Created',
+    deal_stage_changed: 'Deal Status Updated',
+    attribution_submitted: 'Attribution Schedule Submitted',
+    attribution_approved: 'Attribution Approved',
+    attribution_rejected: 'Attribution Returned',
+    invoice_issued: 'Invoice Issued',
+    revenue_source_updated: 'Revenue Source Updated',
+    approval_requested: 'Approval Requested',
+    approval_request_submitted: 'Approval Request Submitted',
+    approval_request_approved: 'Approval Request Approved',
+    approval_request_rejected: 'Approval Request Rejected',
+    staff_account_created: 'Staff Account Created',
+    staff_profile_updated: 'Staff Profile Updated',
+    staff_role_changed: 'Staff Role Updated',
+    wallet_payment: 'Wallet Payment Recorded'
   }
   return typeLabels[type] || type.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase())
 }
