@@ -8,6 +8,7 @@ import type { Tables, TablesUpdate } from "@/integrations/supabase/types";
 import { useAuth } from "@/lib/auth";
 import { flushEmailQueue } from "@/lib/email-dispatch";
 import { listStaff, listTaskComments, getTask, listPropertyOptions, newTables } from "@/lib/queries";
+import { calendarRecurrenceLabel, downloadCalendarEvent } from "@/lib/calendar";
 import { PRIORITY, TASK_STATUS, optionsOf, type TaskStatus } from "@/lib/constants";
 import { formatDate, formatDateTime, friendlyError, text } from "@/lib/format";
 import {
@@ -42,7 +43,11 @@ function TaskDetailPage() {
 
   const { data: task, isLoading } = useQuery({
     queryKey: ["task", taskId],
-    queryFn: () => getTask(taskId),
+    queryFn: async () => {
+      const { data, error } = await newTables.from("tasks").select("*").eq("id", taskId).maybeSingle();
+      if (error) throw error;
+      return data;
+    },
     enabled: !!taskId,
   });
   const { data: comments } = useQuery({
@@ -162,17 +167,24 @@ function TaskDetailPage() {
 
   const saveDetails = useMutation({
     mutationFn: async () => {
-      const patch: TablesUpdate<"tasks"> = {
+      const recurrence = form["recurrence_frequency"] ?? task?.recurrence_frequency ?? "none";
+      if (recurrence !== "none" && !(form["due_date"] ?? task?.due_date ?? "")) {
+        throw new Error("Set a due date for a recurring task.");
+      }
+      const patch: Record<string, unknown> = {
         title: form["title"] ?? task?.title ?? "",
         description: form["description"] ?? null,
         priority: (form["priority"] ?? task?.priority ?? "normal") as Tables<"tasks">["priority"],
-        due_date: form["due_date"] || null,
+        due_date: form["due_date"] !== undefined ? (form["due_date"] || null) : (task?.due_date ?? null),
+        recurrence_frequency: recurrence,
+        recurrence_interval: Math.max(1, Number(form["recurrence_interval"] ?? task?.recurrence_interval ?? 1) || 1),
+        recurrence_end_date: recurrence === "none" ? null : form["recurrence_end_date"] || task?.recurrence_end_date || null,
         related_client: form["related_client"] || null,
         related_property_id: form["related_property_id"] || null,
         related_inquiry_id: form["related_inquiry_id"] || null,
         related_appointment_id: form["related_appointment_id"] || null,
       };
-      const { error } = await supabase.from("tasks").update(patch).eq("id", taskId);
+      const { error } = await newTables.from("tasks").update(patch).eq("id", taskId);
       if (error) throw error;
     },
     onSuccess: () => {
@@ -223,6 +235,28 @@ function TaskDetailPage() {
         description={`Task #${task.id.slice(0, 8)} · ${TASK_STATUS[task.status as TaskStatus]}`}
         actions={
           <div className="flex flex-wrap gap-2">
+            <Button
+              size="sm"
+              variant="outline"
+              disabled={!task.due_date}
+              title={task.due_date ? "Download calendar file (.ics)" : "Set a due date to add to calendar"}
+              onClick={() => {
+                const ok = downloadCalendarEvent({
+                  uid: `task-${task.id}`,
+                  title: `Task: ${task.title}`,
+                  description: task.description,
+                  date: task.due_date,
+                  recurrence: task.recurrence_frequency,
+                  recurrenceInterval: task.recurrence_interval,
+                  recurrenceEndDate: task.recurrence_end_date,
+                  url: typeof window !== "undefined" ? window.location.href : null,
+                });
+                if (ok) toast.success("Calendar file downloaded.");
+                else toast.error("Set a due date before adding to calendar.");
+              }}
+            >
+              Add to calendar
+            </Button>
             {can("tasks.edit") && task.status !== "cancelled" ? (
               <Button size="sm" onClick={() => updateStatus.mutate("in_progress")} disabled={task.status === "in_progress"}>
                 Start
@@ -269,7 +303,7 @@ function TaskDetailPage() {
 
       <div className="flex flex-wrap items-center gap-2">
         <StatusBadge tone={task.priority === "urgent" ? "danger" : task.priority === "high" ? "warning" : "neutral"}>
-          {PRIORITY[task.priority]}
+          {PRIORITY[task.priority as keyof typeof PRIORITY]}
         </StatusBadge>
         <StatusBadge tone={task.status === "completed" || task.status === "reviewed" ? "success" : task.status === "in_progress" ? "info" : task.status === "submitted" ? "warning" : task.status === "cancelled" ? "danger" : "neutral"}>
           {TASK_STATUS[task.status as TaskStatus]}
@@ -307,6 +341,47 @@ function TaskDetailPage() {
                 </Select>
               </Field>
               {input("due_date", "Due date", !can("tasks.edit"))}
+              <Field label="Recurrence">
+                <Select
+                  value={form["recurrence_frequency"] ?? task.recurrence_frequency ?? "none"}
+                  onValueChange={(v) => setForm({ ...form, recurrence_frequency: v })}
+                  disabled={!can("tasks.edit")}
+                >
+                  <SelectTrigger>
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="none">Does not repeat</SelectItem>
+                    <SelectItem value="daily">Daily</SelectItem>
+                    <SelectItem value="weekly">Weekly</SelectItem>
+                    <SelectItem value="monthly">Monthly</SelectItem>
+                    <SelectItem value="quarterly">Quarterly</SelectItem>
+                    <SelectItem value="annual">Annual</SelectItem>
+                  </SelectContent>
+                </Select>
+              </Field>
+              {(form["recurrence_frequency"] ?? task.recurrence_frequency ?? "none") !== "none" ? (
+                <>
+                  <Field label="Repeat every">
+                    <Input
+                      type="number"
+                      min={1}
+                      max={365}
+                      disabled={!can("tasks.edit")}
+                      value={form["recurrence_interval"] ?? String(task.recurrence_interval ?? 1)}
+                      onChange={(e) => setForm({ ...form, recurrence_interval: e.target.value })}
+                    />
+                  </Field>
+                  <Field label="Repeat until (optional)" hint="Next occurrence is created automatically when this one is completed/reviewed.">
+                    <Input
+                      type="date"
+                      disabled={!can("tasks.edit")}
+                      value={form["recurrence_end_date"] ?? task.recurrence_end_date ?? ""}
+                      onChange={(e) => setForm({ ...form, recurrence_end_date: e.target.value })}
+                    />
+                  </Field>
+                </>
+              ) : null}
               {input("related_client", "Related client")}
               <Field label="Related property">
                 <Select
@@ -341,6 +416,10 @@ function TaskDetailPage() {
             <div className="grid gap-4 sm:grid-cols-2">
               <DetailItem label="Assigned to" value={staffName(task.assigned_to)} />
               <DetailItem label="Created by" value={staffName(task.created_by)} />
+              <DetailItem label="Recurrence" value={calendarRecurrenceLabel(task.recurrence_frequency, task.recurrence_interval)} />
+              {task.recurrence_frequency && task.recurrence_frequency !== "none" && task.recurrence_end_date ? (
+                <DetailItem label="Recurrence ends" value={formatDate(task.recurrence_end_date)} />
+              ) : null}
               <DetailItem label="Created" value={formatDateTime(task.created_at)} />
               {task.started_at && <DetailItem label="Started" value={formatDateTime(task.started_at)} />}
               {task.submitted_at && <DetailItem label="Submitted" value={formatDateTime(task.submitted_at)} />}

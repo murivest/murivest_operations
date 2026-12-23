@@ -7,6 +7,7 @@ import { useAuth } from "@/lib/auth";
 import { flushEmailQueue } from "@/lib/email-dispatch";
 import { formatDate, formatDateTime, friendlyError, todayISO } from "@/lib/format";
 import { listCountries, listStaff, newTables } from "@/lib/queries";
+import { calendarUrlForOutcome, downloadCalendarEvent } from "@/lib/calendar";
 import {
   EmptyState,
   Field,
@@ -239,6 +240,9 @@ function OutcomeBriefsPage() {
       if (form.outcomeType === "by_date" && !form.dueDate) {
         throw new Error("Set the date this outcome must be achieved by.");
       }
+      if (form.outcomeType === "recurring" && !form.dueDate) {
+        throw new Error("Set the next due date for this recurring outcome.");
+      }
       const targetValue = form.targetValue.trim() === "" ? null : Number(form.targetValue);
       const baselineValue = form.baselineValue.trim() === "" ? null : Number(form.baselineValue);
       if (targetValue != null && (!Number.isFinite(targetValue) || targetValue <= 0)) {
@@ -377,6 +381,18 @@ function OutcomeBriefsPage() {
     (b) => b.status === "under_review" && (b.assigned_by === myId || canManage),
   );
 
+  function addBriefToCalendar(brief: Brief): boolean {
+    return downloadCalendarEvent({
+      uid: `outcome-${brief.id}`,
+      title: `Outcome: ${brief.title}`,
+      description: `${brief.expected_outcome}\nAssigned to ${staffName(brief.assignee_id)}`,
+      date: brief.due_date,
+      recurrence: brief.outcome_type === "recurring" ? brief.frequency : "none",
+      recurrenceInterval: 1,
+      url: calendarUrlForOutcome(),
+    });
+  }
+
   function renderBrief(brief: Brief) {
     const meta = STATUS_META[brief.status];
     const progress = Math.round(progressOf(brief, updates));
@@ -411,9 +427,21 @@ function OutcomeBriefsPage() {
             Manager note: {brief.admin_notes}
           </p>
         ) : null}
-        <div className="mt-3">
+        <div className="mt-3 flex flex-wrap gap-2">
           <Button size="sm" variant="outline" onClick={() => { setReviewNotes(""); setConfirmCancelId(null); setSelectedId(brief.id); }}>
             {brief.assignee_id === myId ? "Report progress / details" : "View brief"}
+          </Button>
+          <Button
+            size="sm"
+            variant="outline"
+            disabled={!brief.due_date}
+            title={brief.due_date ? "Download calendar file (.ics)" : "Set a due date to add to calendar"}
+            onClick={() => {
+              if (addBriefToCalendar(brief)) toast.success("Calendar file downloaded.");
+              else toast.error("Set a due date before adding to calendar.");
+            }}
+          >
+            Add to calendar
           </Button>
         </div>
       </li>
@@ -594,7 +622,7 @@ function OutcomeBriefsPage() {
                     </SelectContent>
                   </Select>
                 </Field>
-                <Field label="Next due date">
+                <Field label="Next due date *">
                   <Input type="date" value={form.dueDate} onChange={(e) => setForm((f) => ({ ...f, dueDate: e.target.value }))} />
                 </Field>
               </div>
@@ -639,6 +667,17 @@ function OutcomeBriefsPage() {
                   </StatusBadge>
                   {isOverdue(selectedBrief) ? <StatusBadge tone="danger">Overdue</StatusBadge> : null}
                   {selectedBrief.outcome_type === "recurring" ? <StatusBadge tone="info">Recurring</StatusBadge> : null}
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    disabled={!selectedBrief.due_date}
+                    onClick={() => {
+                      if (addBriefToCalendar(selectedBrief)) toast.success("Calendar file downloaded.");
+                      else toast.error("Set a due date before adding to calendar.");
+                    }}
+                  >
+                    Add to calendar
+                  </Button>
                 </div>
                 <p className="text-muted-foreground">{selectedBrief.expected_outcome}</p>
                 <div className="grid gap-2 sm:grid-cols-3">
@@ -803,29 +842,10 @@ function OutcomeBriefsPage() {
                   </div>
                 ) : null}
 
-                {selectedCanReview && selectedBrief.status === "achieved" && selectedBrief.outcome_type === "recurring" ? (
-                  <div className="flex flex-wrap items-center gap-2">
-                    <Button
-                      size="sm"
-                      variant="outline"
-                      disabled={updateBrief.isPending}
-                      onClick={() =>
-                        updateBrief.mutate({
-                          id: selectedBrief.id,
-                          patch: {
-                            status: "in_progress",
-                            current_value: selectedBrief.baseline_value ?? 0,
-                            due_date: nextCycleDate(selectedBrief),
-                            achieved_at: null,
-                            admin_notes: null,
-                            _toast: "New cycle started for the next period.",
-                          },
-                        })
-                      }
-                    >
-                      Start next cycle ({selectedBrief.frequency})
-                    </Button>
-                  </div>
+                {selectedBrief.status === "achieved" && selectedBrief.outcome_type === "recurring" ? (
+                  <p className="rounded-md border border-info/30 bg-info/10 p-2 text-xs">
+                    The next {selectedBrief.frequency ?? "recurring"} cycle was created automatically with the next due date, recurring reminders, device alerts and calendar entry.
+                  </p>
                 ) : null}
 
                 {selectedCanReview && OPEN_STATUSES.includes(selectedBrief.status) ? (

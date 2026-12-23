@@ -68,6 +68,13 @@ serve(async (req) => {
     if (socialError) console.error('Social posting reminders failed:', socialError.message)
     else results.socialPostingReminders = 1
 
+    // 4c. Recurring operations reminders: tasks, outcomes and targets
+    //     (due tomorrow / due today / overdue and target period milestones).
+    //     Creates notifications, which automatically queue email + device push.
+    const { data: recurringCount, error: recurringError } = await supabase.rpc('run_recurring_reminders')
+    if (recurringError) console.error('Recurring reminders failed:', recurringError.message)
+    else results.recurringReminders = Number(recurringCount ?? 0)
+
     // 5. Process email queue (trigger send-email function)
     // We'll call the send-email function via HTTP
     const sendEmailUrl = `${supabaseUrl}/functions/v1/send-email`

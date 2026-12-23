@@ -669,7 +669,7 @@ export function MyTargetsPage() {
     <div className="space-y-5">
       <PageHeader
         title="My Targets"
-        description="Your monthly, quarterly and annual targets with live actual performance and historical target outcomes."
+        description="Your monthly, quarterly and annual targets with live actual performance and historical target outcomes. Automated email, in-app and device reminders are sent at period start, three days before period end and at period end."
         actions={
           <select className={SELECT} value={periodFilter} onChange={(e) => setPeriodFilter(e.target.value)}>
             <option value="">All periods</option>

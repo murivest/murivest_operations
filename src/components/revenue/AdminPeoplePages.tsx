@@ -462,7 +462,7 @@ export function TargetsAdminPage() {
         actions={<Button size="sm" onClick={() => openTarget(null)}><Plus className="size-4" /> Add target</Button>}
       />
 
-      <Panel title="Target register" description="Archived and suspended targets remain visible as target history.">
+      <Panel title="Target register" description="Archived and suspended targets remain visible as target history. Active recurring targets automatically send email, in-app and device reminders at period start, three days before period end and at period end.">
         {ws.targets.length === 0 ? (
           <EmptyState message="No targets have been created." hint="Create a group, department or employee target." />
         ) : (

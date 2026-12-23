@@ -16,6 +16,7 @@ Apply the repository migrations in timestamp order, including:
 8. `supabase/migrations/20261222000006_deal_stage_and_value_constraints.sql`
 9. `supabase/migrations/20261222000007_seed_revenue_training_module.sql` (seeds training module M13)
 10. `supabase/migrations/20261223000001_notifications_everywhere.sql` (universal email/app/device notifications; payment, claim, account and revenue workflow alerts)
+11. `supabase/migrations/20261223000002_recurring_reminders_and_calendar.sql` (task recurrence, automatic next cycles, recurring outcome/task/target reminders, reminder dedupe log)
 
 Deploy `supabase/functions/send-email/index.ts` after the migrations. Run the usual SQL lint/type checks in CI where available.
 
@@ -161,7 +162,18 @@ Notifications cover payment recording and payment claims:
 - Compensation records/agreements, targets, performance reviews, career/promotion decisions, deals, attribution submissions, invoices, revenue settings, approval requests, staff profile updates and role changes all generate in-app, email and device notifications.
 - Existing notifications (tasks, inquiries, appointments, follow-ups, outcomes, training, contacts, social posting, interviews, wallet payments, etc.) automatically inherit email and device delivery through the central notification triggers.
 
-## 7. Local run and production build
+## 7. Recurring tasks, outcomes, targets, reminders & calendar
+
+- Tasks support recurrence: `none`, `daily`, `weekly`, `monthly`, `quarterly` or `annual`, with repeat interval and optional end date. Completing or reviewing a recurring task automatically creates the next occurrence with the next due date (linked via `recurrence_parent_id`) until the end date.
+- Recurring outcome briefs automatically create the next cycle when the current cycle is verified as achieved, with the next due date calculated from the frequency.
+- `run_recurring_reminders()` is called by `notification-cron` and scheduled every 15 minutes by pg_cron when available. It sends deduplicated notifications (which automatically queue email to both staff addresses, in-app alert and device push) for:
+  - Tasks: due tomorrow, due today and overdue.
+  - Outcomes: due tomorrow, due today and overdue, including recurring cycles.
+  - Active targets (individual, department and group): period start, three days before period end, period end and overdue.
+- Reminder dedupe is stored in `recurring_reminder_log` by source, kind and date, so repeated cron runs do not duplicate alerts.
+- Tasks and outcomes have **Add to calendar** buttons that download `.ics` files for Outlook, Apple Calendar and Google Calendar. Recurring tasks/outcomes include an `RRULE` recurrence rule, and every calendar event includes `VALARM` reminders one day before and two hours before.
+
+## 8. Local run and production build
 
 The npm scripts call Vite's JavaScript entry with Node rather than using `node_modules/.bin/vite.exe`; this avoids Windows Device Guard blocking the generated executable shim:
 

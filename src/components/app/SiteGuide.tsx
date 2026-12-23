@@ -219,14 +219,14 @@ function buildSteps(can: (permission: string) => boolean, role: string | null): 
     },
     {
       title: "Tasks",
-      body: "Work handed to you — or by you. Managers create tasks with the top-right button; assignees update status and comment as work progresses. Overdue tasks are flagged on the dashboard.",
+      body: "Work handed to you — or by you. Managers create tasks with the top-right button; assignees update status and comment as work progresses. Tasks can repeat daily, weekly, monthly, quarterly or annual: completing a recurring task automatically creates the next occurrence, reminders are sent to email, in-app and device before/on/after due dates, and Add to calendar downloads an .ics event with recurrence and alerts.",
       route: "/app/tasks",
       selector: PAGE_HEADER,
       permission: "tasks.view",
     },
     {
       title: "Outcome briefs",
-      body: "Bigger than tasks: management hands out the outcome expected — by a date, or at a daily/weekly/monthly rhythm if create is allowed. Report progress with notes, percentages and evidence links, then submit for verification; your manager confirms the outcome is achieved or returns it.",
+      body: "Bigger than tasks: management hands out the outcome expected — by a date, or at a daily/weekly/monthly/quarterly rhythm. Report progress with notes, percentages and evidence links, then submit for verification; your manager confirms the outcome is achieved or returns it. Recurring outcomes automatically start the next cycle when verified, send email/app/device reminders before and on the due date, and include Add to calendar with recurring alerts.",
       route: "/app/outcomes",
       selector: PAGE_HEADER,
       permission: "outcomes.view",
@@ -287,7 +287,7 @@ function buildSteps(can: (permission: string) => boolean, role: string | null): 
     },
     {
       title: "Targets & KPIs",
-      body: "Management defines group, department and individual targets — revenue, lead generation, client conversion, transaction completion and property management service — across monthly, quarterly and annual periods. Configure scorecard weights per position (totals must equal 100%). Targets are archived or suspended rather than deleted so historical performance stays comparable; staff see relevant targets and live progress in My Targets.",
+      body: "Management defines group, department and individual targets — revenue, lead generation, client conversion, transaction completion and property management service — across monthly, quarterly and annual periods. Configure scorecard weights per position (totals must equal 100%). Active targets automatically send email, in-app and device reminders at period start, three days before period end and at period end. Targets are archived or suspended rather than deleted so historical performance stays comparable; staff see relevant targets and live progress in My Targets.",
       route: "/app/admin/targets",
       selector: PAGE_HEADER,
       permission: "targets.manage",

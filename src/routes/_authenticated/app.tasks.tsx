@@ -6,7 +6,8 @@ import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { flushEmailQueue } from "@/lib/email-dispatch";
 import { useAuth } from "@/lib/auth";
-import { listStaff, listTasks, getTask, listTaskComments, listPropertyOptions } from "@/lib/queries";
+import { listStaff, listTasks, getTask, listTaskComments, listPropertyOptions, newTables } from "@/lib/queries";
+import { calendarUrlForTask, calendarRecurrenceLabel, downloadCalendarEvent } from "@/lib/calendar";
 import {
   ESCALATION,
   PRIORITY,
@@ -65,6 +66,9 @@ function NewTaskDialog() {
     priority: "normal",
     assigned_to: "",
     due_date: "",
+    recurrence_frequency: "none",
+    recurrence_interval: "1",
+    recurrence_end_date: "",
     related_property_id: "",
     related_inquiry_id: "",
     related_appointment_id: "",
@@ -75,12 +79,20 @@ function NewTaskDialog() {
   const mutation = useMutation({
     mutationFn: async () => {
       const { data: auth } = await supabase.auth.getUser();
-      const { error } = await supabase.from("tasks").insert({
+      if (!form.title.trim()) throw new Error("Title is required.");
+      if (form.recurrence_frequency !== "none" && !form.due_date) {
+        throw new Error("Set a due date for a recurring task.");
+      }
+      const interval = Math.max(1, Number(form.recurrence_interval) || 1);
+      const { error } = await newTables.from("tasks").insert({
         title: form.title,
         description: form.description || null,
         priority: form.priority as never,
         assigned_to: form.assigned_to || auth.user?.id || null,
         due_date: form.due_date || null,
+        recurrence_frequency: form.recurrence_frequency,
+        recurrence_interval: interval,
+        recurrence_end_date: form.recurrence_frequency === "none" ? null : form.recurrence_end_date || null,
         related_property_id: form.related_property_id || null,
         related_inquiry_id: form.related_inquiry_id || null,
         related_appointment_id: form.related_appointment_id || null,
@@ -90,13 +102,17 @@ function NewTaskDialog() {
       if (error) throw error;
     },
     onSuccess: () => {
-      toast.success("Task created.");
+      toast.success(
+        form.recurrence_frequency !== "none"
+          ? "Recurring task created. The next occurrence will be scheduled automatically and reminders will be sent."
+          : "Task created.",
+      );
       queryClient.invalidateQueries({ queryKey: ["tasks"] });
       setForm(empty);
       setOpen(false);
       void flushEmailQueue();
     },
-    onError: (e) => toast.error(friendlyError(e, "Unable to create the task.")),
+    onError: (e) => toast.error(e instanceof Error ? e.message : friendlyError(e, "Unable to create the task.")),
   });
 
   return (
@@ -154,6 +170,44 @@ function NewTaskDialog() {
               onChange={(e) => setForm({ ...form, due_date: e.target.value })}
             />
           </Field>
+          <Field label="Recurrence">
+            <Select
+              value={form.recurrence_frequency}
+              onValueChange={(v) => setForm({ ...form, recurrence_frequency: v })}
+            >
+              <SelectTrigger>
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="none">Does not repeat</SelectItem>
+                <SelectItem value="daily">Daily</SelectItem>
+                <SelectItem value="weekly">Weekly</SelectItem>
+                <SelectItem value="monthly">Monthly</SelectItem>
+                <SelectItem value="quarterly">Quarterly</SelectItem>
+                <SelectItem value="annual">Annual</SelectItem>
+              </SelectContent>
+            </Select>
+          </Field>
+          {form.recurrence_frequency !== "none" ? (
+            <>
+              <Field label="Repeat every">
+                <Input
+                  type="number"
+                  min={1}
+                  max={365}
+                  value={form.recurrence_interval}
+                  onChange={(e) => setForm({ ...form, recurrence_interval: e.target.value })}
+                />
+              </Field>
+              <Field label="Repeat until (optional)" hint="Leave blank to repeat indefinitely; completing a cycle auto-creates the next task.">
+                <Input
+                  type="date"
+                  value={form.recurrence_end_date}
+                  onChange={(e) => setForm({ ...form, recurrence_end_date: e.target.value })}
+                />
+              </Field>
+            </>
+          ) : null}
           <Field label="Assign to">
             <Select
               value={form.assigned_to || "none"}
@@ -366,7 +420,7 @@ function TasksPage() {
   const { data, isLoading } = useQuery({
     queryKey: ["tasks", status, assignee],
     queryFn: async () => {
-      let query = supabase.from("tasks").select("*").is("deleted_at", null).order("due_date", { ascending: true });
+      let query = newTables.from("tasks").select("*").is("deleted_at", null).order("due_date", { ascending: true });
       if (status !== ALL) query = query.eq("status", status);
       if (assignee !== ALL) query = query.eq("assigned_to", assignee);
       const { data, error } = await query;
@@ -389,10 +443,10 @@ function TasksPage() {
 
   const queryClient = useQueryClient();
 
-  const rows = (data ?? []).filter((t) =>
+  const rows = ((data ?? []) as any[]).filter((t) =>
     [t.title, t.description, t.related_client]
       .filter(Boolean)
-      .some((v) => v!.toLowerCase().includes(search.toLowerCase())),
+      .some((v) => String(v).toLowerCase().includes(search.toLowerCase())),
   );
 
   const today = new Date().toISOString().slice(0, 10);
@@ -461,11 +515,17 @@ function TasksPage() {
                     {t.title}
                   </Link>
                   {t.description ? <p className="text-xs text-muted-foreground">{text(t.description)}</p> : null}
+                  {t.recurrence_frequency && t.recurrence_frequency !== "none" ? (
+                    <p className="mt-0.5 text-xs text-primary">
+                      Recurring: {calendarRecurrenceLabel(t.recurrence_frequency, t.recurrence_interval)}
+                      {t.recurrence_end_date ? ` · until ${formatDate(t.recurrence_end_date)}` : ""}
+                    </p>
+                  ) : null}
                 </Cell>
                 <Cell muted>{staffName(t.assigned_to)}</Cell>
                 <Cell>
                   <StatusBadge tone={t.priority === "urgent" ? "danger" : t.priority === "high" ? "warning" : "neutral"}>
-                    {PRIORITY[t.priority]}
+                    {PRIORITY[t.priority as keyof typeof PRIORITY]}
                   </StatusBadge>
                 </Cell>
                 <Cell muted className="whitespace-nowrap text-xs">
@@ -484,24 +544,48 @@ function TasksPage() {
                   {t.related_appointment_id && <span className="mr-2">Appointment</span>}
                 </Cell>
                 <Cell>
-                  {can("tasks.edit") ? (
-                    <Select value={t.status} onValueChange={(v) => updateStatus.mutate({ id: t.id, status: v })}>
-                      <SelectTrigger className="h-8 w-36 text-xs">
-                        <SelectValue />
-                      </SelectTrigger>
-                      <SelectContent>
-                        {optionsOf(TASK_STATUS).map((o) => (
-                          <SelectItem key={o.value} value={o.value}>
-                            {o.label}
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                  ) : (
-                    <Link to={`/app/tasks/${t.id}` as never} className="text-xs font-medium text-primary hover:underline">
-                      Open
-                    </Link>
-                  )}
+                  <div className="flex flex-wrap items-center gap-1">
+                    {can("tasks.edit") ? (
+                      <Select value={t.status} onValueChange={(v) => updateStatus.mutate({ id: t.id, status: v })}>
+                        <SelectTrigger className="h-8 w-36 text-xs">
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                          {optionsOf(TASK_STATUS).map((o) => (
+                            <SelectItem key={o.value} value={o.value}>
+                              {o.label}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                    ) : (
+                      <Link to={`/app/tasks/${t.id}` as never} className="text-xs font-medium text-primary hover:underline">
+                        Open
+                      </Link>
+                    )}
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      disabled={!t.due_date}
+                      title={t.due_date ? "Add to calendar (.ics)" : "Set a due date to add to calendar"}
+                      onClick={() => {
+                        const ok = downloadCalendarEvent({
+                          uid: `task-${t.id}`,
+                          title: `Task: ${t.title}`,
+                          description: t.description,
+                          date: t.due_date,
+                          recurrence: t.recurrence_frequency,
+                          recurrenceInterval: t.recurrence_interval,
+                          recurrenceEndDate: t.recurrence_end_date,
+                          url: calendarUrlForTask(t.id),
+                        });
+                        if (ok) toast.success("Calendar file downloaded.");
+                        else toast.error("Set a due date before adding to calendar.");
+                      }}
+                    >
+                      Calendar
+                    </Button>
+                  </div>
                 </Cell>
               </Row>
             );
