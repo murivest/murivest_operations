@@ -13,6 +13,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as InterviewAcceleratorRouteImport } from './routes/interview-accelerator'
 import { Route as AuthenticatedAppRouteImport } from './routes/_authenticated/app'
+import { Route as AuthCallbackRouteImport } from './routes/auth.callback'
 import { Route as AuthLoginRouteImport } from './routes/auth.login'
 import { Route as AuthResetPasswordRouteImport } from './routes/auth.reset-password'
 import { Route as AuthenticatedAppIndexRouteImport } from './routes/_authenticated/app.index'
@@ -124,6 +125,11 @@ const AuthenticatedAppRoute = AuthenticatedAppRouteImport.update({
   id: '/app',
   path: '/app',
   getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthCallbackRoute = AuthCallbackRouteImport.update({
+  id: '/auth/callback',
+  path: '/auth/callback',
+  getParentRoute: () => rootRouteImport,
 } as any)
 const AuthLoginRoute = AuthLoginRouteImport.update({
   id: '/auth/login',
@@ -660,6 +666,7 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/interview-accelerator': typeof InterviewAcceleratorRoute
   '/app': typeof AuthenticatedAppRouteWithChildren
+  '/auth/callback': typeof AuthCallbackRoute
   '/auth/login': typeof AuthLoginRoute
   '/auth/reset-password': typeof AuthResetPasswordRoute
   '/app/appointments': typeof AuthenticatedAppAppointmentsRouteWithChildren
@@ -756,6 +763,7 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/interview-accelerator': typeof InterviewAcceleratorRoute
+  '/auth/callback': typeof AuthCallbackRoute
   '/auth/login': typeof AuthLoginRoute
   '/auth/reset-password': typeof AuthResetPasswordRoute
   '/app/appointments': typeof AuthenticatedAppAppointmentsRouteWithChildren
@@ -855,6 +863,7 @@ export interface FileRoutesById {
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
   '/interview-accelerator': typeof InterviewAcceleratorRoute
   '/_authenticated/app': typeof AuthenticatedAppRouteWithChildren
+  '/auth/callback': typeof AuthCallbackRoute
   '/auth/login': typeof AuthLoginRoute
   '/auth/reset-password': typeof AuthResetPasswordRoute
   '/_authenticated/app/appointments': typeof AuthenticatedAppAppointmentsRouteWithChildren
@@ -954,6 +963,7 @@ export interface FileRouteTypes {
     | '/'
     | '/interview-accelerator'
     | '/app'
+    | '/auth/callback'
     | '/auth/login'
     | '/auth/reset-password'
     | '/app/appointments'
@@ -1050,6 +1060,7 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/interview-accelerator'
+    | '/auth/callback'
     | '/auth/login'
     | '/auth/reset-password'
     | '/app/appointments'
@@ -1148,6 +1159,7 @@ export interface FileRouteTypes {
     | '/_authenticated'
     | '/interview-accelerator'
     | '/_authenticated/app'
+    | '/auth/callback'
     | '/auth/login'
     | '/auth/reset-password'
     | '/_authenticated/app/appointments'
@@ -1246,6 +1258,7 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
   InterviewAcceleratorRoute: typeof InterviewAcceleratorRoute
+  AuthCallbackRoute: typeof AuthCallbackRoute
   AuthLoginRoute: typeof AuthLoginRoute
   AuthResetPasswordRoute: typeof AuthResetPasswordRoute
   ApiAuthAliasLoginRoute: typeof ApiAuthAliasLoginRoute
@@ -1291,6 +1304,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/app'
       preLoaderRoute: typeof AuthenticatedAppRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/auth/callback': {
+      id: '/auth/callback'
+      path: '/auth/callback'
+      fullPath: '/auth/callback'
+      preLoaderRoute: typeof AuthCallbackRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/auth/login': {
       id: '/auth/login'
@@ -2202,6 +2222,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
   InterviewAcceleratorRoute: InterviewAcceleratorRoute,
+  AuthCallbackRoute: AuthCallbackRoute,
   AuthLoginRoute: AuthLoginRoute,
   AuthResetPasswordRoute: AuthResetPasswordRoute,
   ApiAuthAliasLoginRoute: ApiAuthAliasLoginRoute,
