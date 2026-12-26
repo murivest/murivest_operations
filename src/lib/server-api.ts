@@ -56,7 +56,20 @@ export async function signInWithEmailAlias(
 }
 
 export async function requestEmailAliasPasswordReset(email: string): Promise<void> {
-  // The server response is deliberately identical whether or not an alias is
-  // registered. Never reveal the resolved primary address in the browser.
-  await aliasRequest("alias-reset", email).catch(() => undefined);
+  // Backwards-compatible helper: the unified server endpoint resolves primary,
+  // secondary and alias addresses and sends the reset link to the staff member.
+  await fetch(`/api/auth/password-reset`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ email }),
+  }).catch(() => undefined);
+}
+
+export async function requestPasswordReset(email: string): Promise<void> {
+  const response = await fetch(`/api/auth/password-reset`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ email }),
+  });
+  if (!response.ok) throw new Error("Unable to request a password reset.");
 }

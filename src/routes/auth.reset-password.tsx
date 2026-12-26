@@ -40,11 +40,48 @@ function ResetPasswordPage() {
         setReady(true);
       }
     });
-    supabase.auth.getSession().then(({ data }) => {
-      if (cancelled) return;
-      if (data.session) setHasSession(true);
-      setReady(true);
-    });
+
+    const search = new URLSearchParams(window.location.search);
+    const tokenHash = search.get("token_hash");
+    const type = search.get("type");
+    const code = search.get("code");
+
+    if (tokenHash && type === "recovery") {
+      // Direct Murivest recovery link: verify the single-use token hash.
+      void supabase.auth
+        .verifyOtp({ token_hash: tokenHash, type: "recovery" })
+        .then(({ data: verified, error }) => {
+          if (cancelled) return;
+          if (!error && verified.session) setHasSession(true);
+          if (error) console.warn("Reset link verification failed:", error.message);
+          // Remove the single-use token from the visible URL.
+          window.history.replaceState({}, "", "/auth/reset-password");
+          setReady(true);
+        })
+        .catch(() => {
+          if (!cancelled) setReady(true);
+        });
+    } else if (code) {
+      // PKCE callback fallback.
+      void supabase.auth
+        .exchangeCodeForSession(code)
+        .then(({ data: exchanged, error }) => {
+          if (cancelled) return;
+          if (!error && exchanged.session) setHasSession(true);
+          window.history.replaceState({}, "", "/auth/reset-password");
+          setReady(true);
+        })
+        .catch(() => {
+          if (!cancelled) setReady(true);
+        });
+    } else {
+      supabase.auth.getSession().then(({ data }) => {
+        if (cancelled) return;
+        if (data.session) setHasSession(true);
+        setReady(true);
+      });
+    }
+
     return () => {
       cancelled = true;
       sub.subscription.unsubscribe();

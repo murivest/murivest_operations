@@ -4,7 +4,8 @@ import { toast } from "sonner";
 import { Loader2 } from "lucide-react";
 
 import { supabase } from "@/integrations/supabase/client";
-import { requestEmailAliasPasswordReset, signInWithEmailAlias } from "@/lib/server-api";
+import { requestPasswordReset, signInWithEmailAlias } from "@/lib/server-api";
+import { flushEmailQueue } from "@/lib/email-dispatch";
 import { COMPANY } from "@/lib/constants";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -42,12 +43,13 @@ function LoginPage() {
     }
     setResetting(true);
     try {
-      const redirectTo = `${window.location.origin}/auth/reset-password`;
-      await supabase.auth.resetPasswordForEmail(email.trim(), { redirectTo });
-      await requestEmailAliasPasswordReset(email.trim());
+      await requestPasswordReset(email.trim());
+      await flushEmailQueue();
       toast.success(
         "If this login is registered, a password-change email has been sent to the primary address.",
       );
+    } catch {
+      toast.error("Unable to request a password reset. Please try again.");
     } finally {
       setResetting(false);
     }

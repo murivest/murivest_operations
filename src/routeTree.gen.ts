@@ -47,6 +47,7 @@ import { Route as AuthenticatedAppWebsiteInquiriesRouteImport } from './routes/_
 import { Route as AuthenticatedAppWorkLogRouteImport } from './routes/_authenticated/app.work-log'
 import { Route as ApiAuthAliasLoginRouteImport } from './routes/api/auth/alias-login'
 import { Route as ApiAuthAliasResetRouteImport } from './routes/api/auth/alias-reset'
+import { Route as ApiAuthPasswordResetRouteImport } from './routes/api/auth/password-reset'
 import { Route as ApiMicrosoftActivityRouteImport } from './routes/api/microsoft/activity'
 import { Route as ApiMicrosoftCallbackRouteImport } from './routes/api/microsoft/callback'
 import { Route as ApiMicrosoftConnectRouteImport } from './routes/api/microsoft/connect'
@@ -313,6 +314,11 @@ const ApiAuthAliasLoginRoute = ApiAuthAliasLoginRouteImport.update({
 const ApiAuthAliasResetRoute = ApiAuthAliasResetRouteImport.update({
   id: '/api/auth/alias-reset',
   path: '/api/auth/alias-reset',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiAuthPasswordResetRoute = ApiAuthPasswordResetRouteImport.update({
+  id: '/api/auth/password-reset',
+  path: '/api/auth/password-reset',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiMicrosoftActivityRoute = ApiMicrosoftActivityRouteImport.update({
@@ -687,6 +693,7 @@ export interface FileRoutesByFullPath {
   '/app/work-log': typeof AuthenticatedAppWorkLogRoute
   '/api/auth/alias-login': typeof ApiAuthAliasLoginRoute
   '/api/auth/alias-reset': typeof ApiAuthAliasResetRoute
+  '/api/auth/password-reset': typeof ApiAuthPasswordResetRoute
   '/api/microsoft/activity': typeof ApiMicrosoftActivityRoute
   '/api/microsoft/callback': typeof ApiMicrosoftCallbackRoute
   '/api/microsoft/connect': typeof ApiMicrosoftConnectRoute
@@ -782,6 +789,7 @@ export interface FileRoutesByTo {
   '/app/work-log': typeof AuthenticatedAppWorkLogRoute
   '/api/auth/alias-login': typeof ApiAuthAliasLoginRoute
   '/api/auth/alias-reset': typeof ApiAuthAliasResetRoute
+  '/api/auth/password-reset': typeof ApiAuthPasswordResetRoute
   '/api/microsoft/activity': typeof ApiMicrosoftActivityRoute
   '/api/microsoft/callback': typeof ApiMicrosoftCallbackRoute
   '/api/microsoft/connect': typeof ApiMicrosoftConnectRoute
@@ -880,6 +888,7 @@ export interface FileRoutesById {
   '/_authenticated/app/work-log': typeof AuthenticatedAppWorkLogRoute
   '/api/auth/alias-login': typeof ApiAuthAliasLoginRoute
   '/api/auth/alias-reset': typeof ApiAuthAliasResetRoute
+  '/api/auth/password-reset': typeof ApiAuthPasswordResetRoute
   '/api/microsoft/activity': typeof ApiMicrosoftActivityRoute
   '/api/microsoft/callback': typeof ApiMicrosoftCallbackRoute
   '/api/microsoft/connect': typeof ApiMicrosoftConnectRoute
@@ -978,6 +987,7 @@ export interface FileRouteTypes {
     | '/app/work-log'
     | '/api/auth/alias-login'
     | '/api/auth/alias-reset'
+    | '/api/auth/password-reset'
     | '/api/microsoft/activity'
     | '/api/microsoft/callback'
     | '/api/microsoft/connect'
@@ -1073,6 +1083,7 @@ export interface FileRouteTypes {
     | '/app/work-log'
     | '/api/auth/alias-login'
     | '/api/auth/alias-reset'
+    | '/api/auth/password-reset'
     | '/api/microsoft/activity'
     | '/api/microsoft/callback'
     | '/api/microsoft/connect'
@@ -1170,6 +1181,7 @@ export interface FileRouteTypes {
     | '/_authenticated/app/work-log'
     | '/api/auth/alias-login'
     | '/api/auth/alias-reset'
+    | '/api/auth/password-reset'
     | '/api/microsoft/activity'
     | '/api/microsoft/callback'
     | '/api/microsoft/connect'
@@ -1238,6 +1250,7 @@ export interface RootRouteChildren {
   AuthResetPasswordRoute: typeof AuthResetPasswordRoute
   ApiAuthAliasLoginRoute: typeof ApiAuthAliasLoginRoute
   ApiAuthAliasResetRoute: typeof ApiAuthAliasResetRoute
+  ApiAuthPasswordResetRoute: typeof ApiAuthPasswordResetRoute
   ApiMicrosoftActivityRoute: typeof ApiMicrosoftActivityRoute
   ApiMicrosoftCallbackRoute: typeof ApiMicrosoftCallbackRoute
   ApiMicrosoftConnectRoute: typeof ApiMicrosoftConnectRoute
@@ -1515,6 +1528,13 @@ declare module '@tanstack/react-router' {
       path: '/api/auth/alias-reset'
       fullPath: '/api/auth/alias-reset'
       preLoaderRoute: typeof ApiAuthAliasResetRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/auth/password-reset': {
+      id: '/api/auth/password-reset'
+      path: '/api/auth/password-reset'
+      fullPath: '/api/auth/password-reset'
+      preLoaderRoute: typeof ApiAuthPasswordResetRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/microsoft/activity': {
@@ -2186,6 +2206,7 @@ const rootRouteChildren: RootRouteChildren = {
   AuthResetPasswordRoute: AuthResetPasswordRoute,
   ApiAuthAliasLoginRoute: ApiAuthAliasLoginRoute,
   ApiAuthAliasResetRoute: ApiAuthAliasResetRoute,
+  ApiAuthPasswordResetRoute: ApiAuthPasswordResetRoute,
   ApiMicrosoftActivityRoute: ApiMicrosoftActivityRoute,
   ApiMicrosoftCallbackRoute: ApiMicrosoftCallbackRoute,
   ApiMicrosoftConnectRoute: ApiMicrosoftConnectRoute,

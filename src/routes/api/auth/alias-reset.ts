@@ -1,11 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
-import {
-  apiErrorResponse,
-  jsonResponse,
-  readJson,
-  serverAdminClient,
-  serverAuthClient,
-} from "@/server/request-auth.server";
+
+import { requestStaffPasswordReset, PASSWORD_RESET_GENERIC_MESSAGE } from "@/server/password-reset.server";
+import { ApiError, jsonResponse, readJson } from "@/server/request-auth.server";
 
 export const Route = createFileRoute("/api/auth/alias-reset")({
   server: {
@@ -14,33 +10,23 @@ export const Route = createFileRoute("/api/auth/alias-reset")({
         try {
           const body = await readJson<{ email?: unknown }>(request);
           const email = typeof body.email === "string" ? body.email.trim().toLowerCase() : "";
-          if (email && email.length <= 320) {
-            const admin = serverAdminClient();
-            const { data: alias } = await admin
-              .from("staff_login_aliases")
-              .select("user_id")
-              .eq("alias_email", email)
-              .maybeSingle();
-            if (alias?.user_id) {
-              const { data: profile } = await admin
-                .from("profiles")
-                .select("email, active")
-                .eq("id", alias.user_id)
-                .maybeSingle();
-              if (profile?.active && profile.email) {
-                await serverAuthClient().auth.resetPasswordForEmail(profile.email, {
-                  redirectTo: `${new URL(request.url).origin}/auth/reset-password`,
-                });
-              }
+          if (email.length > 320) throw new ApiError(400, "Enter a valid email address.");
+          if (email) {
+            try {
+              await requestStaffPasswordReset(new URL(request.url).origin, email);
+            } catch (error) {
+              console.error(
+                "Password reset request failed",
+                error instanceof Error ? error.message : "Unknown error",
+              );
             }
           }
-          // Generic success prevents this endpoint from disclosing which
-          // secondary aliases or primary addresses exist.
-          return jsonResponse({
-            message: "If this login is registered, a password-change email has been sent to the primary address.",
-          });
+          return jsonResponse({ message: PASSWORD_RESET_GENERIC_MESSAGE });
         } catch (error) {
-          return apiErrorResponse(error);
+          if (error instanceof ApiError) {
+            return jsonResponse({ error: error.message }, error.status);
+          }
+          return jsonResponse({ message: PASSWORD_RESET_GENERIC_MESSAGE });
         }
       },
     },

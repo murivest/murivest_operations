@@ -9,6 +9,8 @@ import { useAuth } from "@/lib/auth";
 import { ROLE_LABEL, optionsOf } from "@/lib/constants";
 import { formatDate, friendlyError, text } from "@/lib/format";
 import { callRpc, newTables, rpcErrorMessage } from "@/lib/queries";
+import { requestPasswordReset } from "@/lib/server-api";
+import { flushEmailQueue } from "@/lib/email-dispatch";
 import {
   Cell,
   DataTable,
@@ -239,10 +241,8 @@ function UsersPage() {
 
   const sendPasswordReset = useMutation({
     mutationFn: async (user: UserRow) => {
-      const { error } = await supabase.auth.resetPasswordForEmail(user.email, {
-        redirectTo: `${window.location.origin}/auth/reset-password`,
-      });
-      if (error) throw error;
+      await requestPasswordReset(user.email);
+      await flushEmailQueue();
     },
     onSuccess: (_data, user) => {
       toast.success(`Password-change email sent to ${user.email}.`);
