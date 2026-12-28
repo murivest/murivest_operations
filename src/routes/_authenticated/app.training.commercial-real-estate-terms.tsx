@@ -56,24 +56,32 @@ const BRAND = {
   dim: "#2E4033",
 } as const;
 
-const STORAGE_KEY = "mv-cre-terms-quiz-results-v1";
+const storageKey = (userId: string | null | undefined) =>
+  `mv-cre-terms-quiz-results-v1:${userId ?? "anonymous"}`;
 type QuizResults = Record<string, { best: number; total: number }>;
 
-function loadResults(): QuizResults {
+function loadResults(userId: string | null | undefined): QuizResults {
+  if (!userId) return {};
   try {
-    const raw = window.localStorage.getItem(STORAGE_KEY);
+    const raw = window.localStorage.getItem(storageKey(userId));
     return raw ? (JSON.parse(raw) as QuizResults) : {};
   } catch {
     return {};
   }
 }
 
-function saveBest(key: string, score: number, total: number): void {
+function saveBest(
+  userId: string | null | undefined,
+  key: string,
+  score: number,
+  total: number,
+): void {
+  if (!userId) return;
   try {
-    const results = loadResults();
+    const results = loadResults(userId);
     const prev = results[key];
     if (!prev || score > prev.best) results[key] = { best: score, total };
-    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(results));
+    window.localStorage.setItem(storageKey(userId), JSON.stringify(results));
   } catch {
     // storage unavailable — scores stay session-only
   }
@@ -178,7 +186,15 @@ function TermCard({
 }
 
 // ── Quiz runner (module quiz or full exam) ────────────────────────
-function QuizRunner({ category, onExit }: { category: string | null; onExit: () => void }) {
+function QuizRunner({
+  category,
+  userId,
+  onExit,
+}: {
+  category: string | null;
+  userId: string | null;
+  onExit: () => void;
+}) {
   const [questions, setQuestions] = useState<CreQuizQuestion[]>(() => buildQuiz(category));
   const [idx, setIdx] = useState(0);
   const [picks, setPicks] = useState<Record<number, number>>({});
@@ -201,9 +217,9 @@ function QuizRunner({ category, onExit }: { category: string | null; onExit: () 
       return;
     }
     const key = category ?? "full";
-    const prev = loadResults()[key];
+    const prev = loadResults(userId)[key];
     const isNewBest = !prev || correctCount > prev.best;
-    saveBest(key, correctCount, total);
+    saveBest(userId, key, correctCount, total);
     setOutcome({ prevBest: prev ? prev.best : null, newBest: isNewBest, score: correctCount });
     setStage("done");
   }
@@ -385,9 +401,9 @@ function QuizRunner({ category, onExit }: { category: string | null; onExit: () 
 function CommercialRealEstateTermsPage() {
   const [query, setQuery] = useState("");
   const [quiz, setQuiz] = useState<{ category: string | null; attempt: number } | null>(null);
-  const { profile } = useAuth();
+  const { profile, session } = useAuth();
   const queryClient = useQueryClient();
-  const userId = profile?.id ?? null;
+  const userId = session?.user.id ?? profile?.id ?? null;
 
   const progressQ = useQuery({
     queryKey: ["course-lesson-progress", "commercial-real-estate-terms", userId],
@@ -449,7 +465,7 @@ function CommercialRealEstateTermsPage() {
     [needle],
   );
 
-  const results = loadResults();
+  const results = loadResults(userId);
   const quizTotal = MODULE_ORDER.reduce((sum, c) => sum + (CRE_QUIZZES[c]?.length ?? 0), 0);
 
   const mastery = (() => {
@@ -475,7 +491,7 @@ function CommercialRealEstateTermsPage() {
   if (quiz) {
     return (
       <div className="space-y-6">
-        <QuizRunner key={quiz.attempt} category={quiz.category} onExit={() => setQuiz(null)} />
+        <QuizRunner key={quiz.attempt} category={quiz.category} userId={userId} onExit={() => setQuiz(null)} />
       </div>
     );
   }

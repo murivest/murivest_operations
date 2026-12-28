@@ -64,7 +64,8 @@ export const Route = createFileRoute("/_authenticated/app/training/$moduleId")({
   errorComponent: ModuleError,
 });
 
-const lessonKey = (mod: string, lesson: string) => `mv-lesson-${mod}-${lesson}`;
+const lessonKey = (userId: string | null | undefined, mod: string, lesson: string) =>
+  `mv-lesson:${userId ?? "anonymous"}:${mod}:${lesson}`;
 
 interface LocalAssessment {
   status: string;
@@ -72,19 +73,29 @@ interface LocalAssessment {
   attempts: number;
 }
 
-const readLocalAssessment = (moduleNumber: number): LocalAssessment | null => {
-  if (typeof window === "undefined") return null;
+const localAssessmentKey = (userId: string | null | undefined, moduleNumber: number) =>
+  `mv-assessment:${userId ?? "anonymous"}:${moduleNumber}`;
+
+const readLocalAssessment = (
+  userId: string | null | undefined,
+  moduleNumber: number,
+): LocalAssessment | null => {
+  if (typeof window === "undefined" || !userId) return null;
   try {
-    const raw = localStorage.getItem(`mv-assessment-${moduleNumber}`);
+    const raw = localStorage.getItem(localAssessmentKey(userId, moduleNumber));
     return raw ? (JSON.parse(raw) as LocalAssessment) : null;
   } catch {
     return null;
   }
 };
 
-const writeLocalAssessment = (moduleNumber: number, value: LocalAssessment) => {
-  if (typeof window === "undefined") return;
-  localStorage.setItem(`mv-assessment-${moduleNumber}`, JSON.stringify(value));
+const writeLocalAssessment = (
+  userId: string | null | undefined,
+  moduleNumber: number,
+  value: LocalAssessment,
+) => {
+  if (typeof window === "undefined" || !userId) return;
+  localStorage.setItem(localAssessmentKey(userId, moduleNumber), JSON.stringify(value));
 };
 
 // ── Error boundary ───────────────────────────────────────────────
@@ -360,7 +371,7 @@ function Assessment({
         });
         if (aErr) throw aErr;
       } else {
-        writeLocalAssessment(mod.moduleNumber, {
+        writeLocalAssessment(userId, mod.moduleNumber, {
           status: passed ? "completed" : "in_progress",
           score,
           attempts,
@@ -582,6 +593,7 @@ function ModulePage() {
 
   const { session } = useAuth();
   const user = session?.user;
+  const userId = user?.id;
   const queryClient = useQueryClient();
   const [, setTick] = useState(0);
   const forceRender = () => setTick((t) => t + 1);
@@ -591,9 +603,9 @@ function ModulePage() {
     queryFn: listTrainingModules,
   });
   const { data: dbProgress } = useQuery({
-    queryKey: ["training-progress"],
-    queryFn: async () => listTrainingProgress(user!.id),
-    enabled: !!user,
+    queryKey: ["training-progress", userId],
+    queryFn: async () => listTrainingProgress(userId),
+    enabled: !!userId,
   });
 
   const dbRow = useMemo(
@@ -601,22 +613,24 @@ function ModulePage() {
     [dbModules, mod],
   );
   const progress = dbRow ? (dbProgress ?? []).find((x: { module_id: string }) => x.module_id === dbRow.id) : null;
-  const localAssessment = mod ? readLocalAssessment(mod.moduleNumber) : null;
+  const localAssessment = mod ? readLocalAssessment(userId, mod.moduleNumber) : null;
 
   // Opening a module the first time marks it in_progress (10 leaderboard points
-  // are derived from that status in the training_leaderboard view).
+  // are derived from that status in the training_leaderboard view). The
+  // localStorage guard is per user so another account on the same browser does
+  // not inherit this user's opened-module state.
   useEffect(() => {
-    if (!mod || !dbRow || !user || progress) return;
-    const flag = `mv-opened-${mod.code}`;
+    if (!mod || !dbRow || !userId || progress) return;
+    const flag = `mv-opened:${userId}:${mod.code}`;
     if (typeof window !== "undefined" && !localStorage.getItem(flag)) {
       localStorage.setItem(flag, "1");
       void newTables
         .from("training_progress")
-        .upsert({ user_id: user.id, module_id: dbRow.id, status: "in_progress" }, { onConflict: "user_id, module_id" })
+        .upsert({ user_id: userId, module_id: dbRow.id, status: "in_progress" }, { onConflict: "user_id, module_id" })
         .then(() => queryClient.invalidateQueries({ queryKey: ["training-progress"] }));
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [mod?.code, dbRow?.id, user?.id, progress]);
+  }, [mod?.code, dbRow?.id, userId, progress]);
 
   if (!mod) {
     return (
@@ -632,12 +646,12 @@ function ModulePage() {
   }
 
   const lessonIds = mod.lessons.map((l) => l.id);
-  const lessonsDoneCount = lessonsDone(mod.code, lessonIds);
+  const lessonsDoneCount = lessonsDone(userId, mod.code, lessonIds);
   const lessonPct = lessonIds.length ? Math.round((lessonsDoneCount / lessonIds.length) * 100) : 0;
 
   const toggleLesson = (lessonId: string) => {
-    const key = lessonKey(mod.code, lessonId);
-    if (typeof window === "undefined") return;
+    const key = lessonKey(userId, mod.code, lessonId);
+    if (typeof window === "undefined" || !userId) return;
     if (localStorage.getItem(key) === "1") localStorage.removeItem(key);
     else localStorage.setItem(key, "1");
     forceRender();
@@ -712,7 +726,7 @@ function ModulePage() {
       <Panel title="Lessons">
         <div className="space-y-5">
           {mod.lessons.map((lesson) => {
-            const done = typeof window !== "undefined" && localStorage.getItem(lessonKey(mod.code, lesson.id)) === "1";
+            const done = typeof window !== "undefined" && !!userId && localStorage.getItem(lessonKey(userId, mod.code, lesson.id)) === "1";
             return (
               <div key={lesson.id} className="rounded-lg border border-border p-4">
                 <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
@@ -838,7 +852,12 @@ function ModulePage() {
   );
 }
 
-function lessonsDone(modCode: string, lessonIds: string[]): number {
-  if (typeof window === "undefined") return 0;
-  return lessonIds.filter((id) => localStorage.getItem(lessonKey(modCode, id)) === "1").length;
+function lessonsDone(
+  userId: string | null | undefined,
+  modCode: string,
+  lessonIds: string[],
+): number {
+  if (typeof window === "undefined" || !userId) return 0;
+  return lessonIds.filter((id) => localStorage.getItem(lessonKey(userId, modCode, id)) === "1")
+    .length;
 }

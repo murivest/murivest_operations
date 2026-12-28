@@ -292,24 +292,26 @@ export async function listTrainingModules() {
   return data as TrainingModule[];
 }
 
-export async function listTrainingProgress(userId?: string) {
-  let query = newTables
+export async function listTrainingProgress(userId?: string | null) {
+  // Personal training rows are only ever fetched for the signed-in user; the
+  // Managing Director's admin page queries the table directly.
+  if (!userId) return [];
+  const { data, error } = await newTables
     .from("training_progress")
     .select("*, training_modules(module_number, title, pass_mark, max_attempts)")
+    .eq("user_id", userId)
     .order("created_at", { ascending: true });
-  if (userId) query = query.eq("user_id", userId);
-  const { data, error } = await query;
   if (error) throw error;
   return data as TrainingProgress[];
 }
 
-export async function listTrainingAssessments(userId?: string) {
-  let query = newTables
+export async function listTrainingAssessments(userId?: string | null) {
+  if (!userId) return [];
+  const { data, error } = await newTables
     .from("training_assessments")
     .select("*, training_modules(module_number, title)")
+    .eq("user_id", userId)
     .order("submitted_at", { ascending: false });
-  if (userId) query = query.eq("user_id", userId);
-  const { data, error } = await query;
   if (error) throw error;
   return data as TrainingAssessment[];
 }

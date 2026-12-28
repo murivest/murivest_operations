@@ -19,10 +19,13 @@ Apply the repository migrations in timestamp order, including:
 11. `supabase/migrations/20261223000002_recurring_reminders_and_calendar.sql` (task recurrence, automatic next cycles, recurring outcome/task/target reminders, reminder dedupe log)
 12. `supabase/migrations/20261227000001_property_portfolio_documents.sql` (per-property documents and synced document-library assets for the Properties tab)
 13. `supabase/migrations/20261228000001_activity_based_inactivity_reminders.sql` (activity-based inactivity reminders using `profiles.last_active_at`)
+14. `supabase/migrations/20261228000002_training_privacy_and_md_rank.sql` (per-user training privacy, leaderboard aggregate view, Managing Director highest rank)
 
 Deploy `supabase/functions/send-email/index.ts` after the migrations. Run the usual SQL lint/type checks in CI where available.
 
 Staff sessions persist, so inactivity reminders no longer use sign-in time. The client activity tracker updates `profiles.last_active_at` when a signed-in user opens or interacts with the app (at most once per minute, while active), and `run_staff_login_checks()` measures 3-day / 7-day / 14-day / 21-day inactivity from `profiles.last_active_at` (falling back to `created_at` for legacy rows).
+
+Training records are personal per user: `training_progress`, `training_assessments`, `training_course_quiz_results` and `training_course_lesson_progress` are readable only for the signed-in user's own rows (or by the Managing Director with `training.admin`); the public read policy on `training_progress` was removed. The firm `training_leaderboard` view is an aggregate-only security-definer view using roles from `user_roles`, awards 5 points per CRE Terms lesson (and the course's configured points for administrator courses), and assigns the Managing Director the highest rank, Principal, Capital & Investments. Client-side training progress/quiz storage keys are scoped by user id, and training query caches include the user id.
 
 The retained/new tables include:
 

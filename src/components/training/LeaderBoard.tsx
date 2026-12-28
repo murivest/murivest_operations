@@ -8,7 +8,7 @@
 
 import { Crown, Flame, Medal, Wallet } from "lucide-react";
 import { formatKsh } from "@/lib/commission";
-import { rankByTitle, resolveRank, type CareerRank } from "@/lib/trainingAcademy";
+import { HIGHEST_RANK, rankByTitle, resolveRank, type CareerRank } from "@/lib/trainingAcademy";
 
 export interface LeaderboardRow {
   user_id: string;
@@ -93,8 +93,9 @@ export function LeaderboardPanel({
   const meIndex = sorted.findIndex((r) => r.user_id === currentUserId);
   const me = meIndex >= 20 ? sorted[meIndex] : null;
   const careerRank = (row: LeaderboardRow) =>
+    (row.role === "managing_director" ? HIGHEST_RANK : undefined) ??
     (row.career_rank ? rankByTitle(row.career_rank) : undefined) ??
-    resolveRank(row.total_points, row.revenue_generated).rank;
+    resolveRank(row.total_points, row.revenue_generated, row.role).rank;
 
   return (
     <div className="space-y-2">
@@ -135,10 +136,15 @@ export function LeaderboardPanel({
                     </span>
                   )}
                 </p>
-                <p className="text-xs text-muted-foreground">
-                  {row.role === "managing_director"
-                    ? "Managing Director appointment"
-                    : row.role.replace(/_/g, " ")}
+                <p className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-foreground">
+                  {row.role === "managing_director" ? (
+                    <>
+                      <span>Managing Director</span>
+                      {tierChip(HIGHEST_RANK)}
+                    </>
+                  ) : (
+                    row.role.replace(/_/g, " ")
+                  )}
                 </p>
               </div>
               <span className="shrink-0 text-xs text-muted-foreground">

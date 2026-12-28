@@ -29,7 +29,6 @@ import {
   Trophy,
 } from "lucide-react";
 
-import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/lib/auth";
 import { ROLE_LABEL } from "@/lib/constants";
 import { listTrainingModules, listTrainingProgress, newTables } from "@/lib/queries";
@@ -72,18 +71,23 @@ export const Route = createFileRoute("/_authenticated/app/training")({
   component: TrainingRoute,
 });
 
-const lessonKey = (mod: string, lesson: string) => `mv-lesson-${mod}-${lesson}`;
+const lessonKey = (userId: string | null | undefined, mod: string, lesson: string) =>
+  `mv-lesson:${userId ?? "anonymous"}:${mod}:${lesson}`;
 const NON_ANALYST_ROLES = new Set([
   "",
-  "managing_director",
   "secretariat",
   "operations_administrator",
   "applicant",
 ]);
 
-function lessonsDone(modCode: string, lessonIds: string[]): number {
-  if (typeof window === "undefined") return 0;
-  return lessonIds.filter((id) => localStorage.getItem(lessonKey(modCode, id)) === "1").length;
+function lessonsDone(
+  userId: string | null | undefined,
+  modCode: string,
+  lessonIds: string[],
+): number {
+  if (typeof window === "undefined" || !userId) return 0;
+  return lessonIds.filter((id) => localStorage.getItem(lessonKey(userId, modCode, id)) === "1")
+    .length;
 }
 
 
@@ -98,7 +102,17 @@ function TrainingRoute() {
 }
 
 // ── RANK ADVANCEMENT PANEL ────────────────────────────────────────
-function RankProgressCard({ progress, points, revenue }: { progress: RankProgress; points: number; revenue: number }) {
+function RankProgressCard({
+  progress,
+  points,
+  revenue,
+  assignedHighestRank = false,
+}: {
+  progress: RankProgress;
+  points: number;
+  revenue: number;
+  assignedHighestRank?: boolean;
+}) {
   const { rank, next } = progress;
   return (
     <div className="space-y-3">
@@ -150,6 +164,10 @@ function RankProgressCard({ progress, points, revenue }: { progress: RankProgres
             </p>
           )}
         </div>
+      ) : assignedHighestRank ? (
+        <p className="rounded-md border border-success/40 bg-success/5 px-3 py-2 text-xs text-success">
+          Managing Director — assigned the highest rank, Principal, Capital &amp; Investments.
+        </p>
       ) : progress.principalEligible ? (
         <p className="rounded-md border border-yellow-300 bg-yellow-50 px-3 py-2 text-xs text-yellow-900 dark:border-yellow-700/50 dark:bg-yellow-950/30 dark:text-yellow-200">
           You meet the thresholds for Principal, Capital &amp; Investments — an executive
@@ -231,15 +249,10 @@ function WelcomeVideoDialog() {
 // /app/training/commercial-real-estate-terms, and administrator-created
 // courses on /app/training/course/$slug.
 function TrainingDashboardPage() {
-  const { role, profile, can } = useAuth();
+  const { role, profile, can, session } = useAuth();
   const queryClient = useQueryClient();
   const isAdmin = can("training.admin");
-
-  const meQuery = useQuery({
-    queryKey: ["me"],
-    queryFn: async () => (await supabase.auth.getUser()).data.user,
-  });
-  const currentUserId = meQuery.data?.id;
+  const currentUserId = session?.user.id ?? profile?.id;
 
   const { data: dbModules } = useQuery({
     queryKey: ["training-modules"],
@@ -247,8 +260,8 @@ function TrainingDashboardPage() {
   });
 
   const { data: dbProgress } = useQuery({
-    queryKey: ["training-progress"],
-    queryFn: async () => listTrainingProgress(currentUserId!),
+    queryKey: ["training-progress", currentUserId],
+    queryFn: async () => listTrainingProgress(currentUserId),
     enabled: !!currentUserId,
   });
 
@@ -371,7 +384,7 @@ function TrainingDashboardPage() {
   const myPoints = myRow?.total_points ?? 0;
   const myRevenue = myRow?.revenue_generated ?? 0;
   const isExecutive = role === "managing_director";
-  const hasCareerRank = !!role && !NON_ANALYST_ROLES.has(role);
+  const hasCareerRank = !!role && (!NON_ANALYST_ROLES.has(role) || isExecutive);
   const myRankProgress = hasCareerRank
     ? resolveRank(myPoints, myRevenue, role ?? undefined)
     : null;
@@ -470,11 +483,11 @@ function TrainingDashboardPage() {
 
           <section>
             <h3 className="mb-1 text-sm font-semibold">
-              {isExecutive ? "Executive appointment" : "Rank advancement"}
+              {isExecutive ? "Highest rank & executive appointment" : "Rank advancement"}
             </h3>
             <p className="mb-3 text-xs text-muted-foreground">
               {isExecutive
-                ? "Executive appointments are separate from analyst career rankings."
+                ? "The Managing Director is assigned the highest rank, Principal, Capital & Investments. Executive appointments remain separate from analyst career rankings; training points are still tracked below."
                 : "Points open the review · verified revenue moves analysts up the career ranks. Points include every Murivest Academy course you complete — core modules, Commercial Real Estate Terms and administrator-added advanced courses."}
             </p>
             <div className={`mb-4 grid gap-4 ${isExecutive ? "sm:grid-cols-2" : "sm:grid-cols-3"}`}>
@@ -499,7 +512,12 @@ function TrainingDashboardPage() {
               />
             </div>
             {myRankProgress ? (
-              <RankProgressCard progress={myRankProgress} points={myPoints} revenue={myRevenue} />
+              <RankProgressCard
+                progress={myRankProgress}
+                points={myPoints}
+                revenue={myRevenue}
+                assignedHighestRank={isExecutive}
+              />
             ) : (
               <p className="text-xs text-muted-foreground">
                 Training and verified contributions remain visible for development, but do not determine
@@ -536,7 +554,7 @@ function TrainingDashboardPage() {
           <section>
             <h3 className="mb-1 text-sm font-semibold">Firm leaderboard</h3>
             <p className="mb-3 text-xs text-muted-foreground">
-              {`Analyst career rankings by verified score · Executive appointments shown separately · Refreshes every 60 seconds · ${CAREER_RANKS.length} career ranks`}
+              {`Analyst career rankings by verified score · Managing Director shown at the highest rank, Principal, Capital & Investments · Refreshes every 60 seconds · ${CAREER_RANKS.length} analyst career ranks`}
             </p>
             <LeaderboardPanel
               rows={(leaderboard.data ?? []) as LeaderboardRow[]}
@@ -771,15 +789,10 @@ function TrainingDashboardPage() {
 
 // ── MAIN COMPONENT ────────────────────────────────────────────────
 export function TrainingAcademyCoursePage() {
-  const { role, can } = useAuth();
+  const { role, can, session, profile } = useAuth();
   const queryClient = useQueryClient();
   const location = useLocation();
-
-  const meQuery = useQuery({
-    queryKey: ["me"],
-    queryFn: async () => (await supabase.auth.getUser()).data.user,
-  });
-  const currentUserId = meQuery.data?.id;
+  const currentUserId = session?.user.id ?? profile?.id;
 
   const { data: dbModules } = useQuery({
     queryKey: ["training-modules"],
@@ -787,8 +800,8 @@ export function TrainingAcademyCoursePage() {
   });
 
   const { data: dbProgress } = useQuery({
-    queryKey: ["training-progress"],
-    queryFn: async () => listTrainingProgress(currentUserId!),
+    queryKey: ["training-progress", currentUserId],
+    queryFn: async () => listTrainingProgress(currentUserId),
     enabled: !!currentUserId,
   });
 
@@ -804,7 +817,7 @@ export function TrainingAcademyCoursePage() {
           .eq("user_id", currentUserId!);
         if (error) throw error;
       } else {
-        localStorage.removeItem(`mv-assessment-${moduleNumber}`);
+        localStorage.removeItem(`mv-assessment:${currentUserId ?? "anonymous"}:${moduleNumber}`);
       }
     },
     onSuccess: () => {
@@ -819,7 +832,7 @@ export function TrainingAcademyCoursePage() {
     const dbRow = (dbModules ?? []).find((m) => m.module_number === mod.moduleNumber);
     const p = dbRow ? (dbProgress ?? []).find((x) => x.module_id === dbRow.id) : null;
     const lessonIds = mod.lessons.map((l) => l.id);
-    const doneCount = lessonsDone(mod.code, lessonIds);
+    const doneCount = lessonsDone(currentUserId, mod.code, lessonIds);
     return {
       mod,
       dbRow,

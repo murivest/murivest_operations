@@ -212,6 +212,8 @@ export const RANKS: CareerRank[] = [
 ];
 
 export const CAREER_RANKS = RANKS.filter((rank) => !rank.appointmentOnly);
+/** Highest rank in the framework: Principal, Capital & Investments. */
+export const HIGHEST_RANK = RANKS[RANKS.length - 1]!;
 
 export const LEADERBOARD_CONFIG = {
   currency: "KSh",
@@ -235,6 +237,19 @@ export interface RankProgress {
 
 /** Highest rank whose points AND verified revenue thresholds are both met. */
 export function resolveRank(points: number, revenueGenerated: number, role?: string): RankProgress {
+  // The Managing Director is assigned the highest rank in the framework.
+  if (role === "managing_director") {
+    return {
+      rank: HIGHEST_RANK,
+      next: null,
+      pointsToNext: 0,
+      revenueToNext: 0,
+      pointsProgress: 1,
+      revenueProgress: 1,
+      revenueBlocked: false,
+      principalEligible: true,
+    };
+  }
   let rank = CAREER_RANKS[0]!;
   for (const r of CAREER_RANKS) {
     if (points >= r.pointsMin && revenueGenerated >= r.revenueMin) rank = r;
@@ -246,9 +261,8 @@ export function resolveRank(points: number, revenueGenerated: number, role?: str
   const revenueProgress = next ? Math.min(1, revenueGenerated / Math.max(1, next.revenueMin)) : 1;
   const revenueBlocked = !!next && points >= next.pointsMin && revenueGenerated < next.revenueMin;
   const principalEligible =
-    role === "managing_director" ||
-    (points >= LEADERBOARD_CONFIG.principalEligibility.points &&
-      revenueGenerated >= LEADERBOARD_CONFIG.principalEligibility.revenue);
+    points >= LEADERBOARD_CONFIG.principalEligibility.points &&
+    revenueGenerated >= LEADERBOARD_CONFIG.principalEligibility.revenue;
   return { rank, next, pointsToNext, revenueToNext, pointsProgress, revenueProgress, revenueBlocked, principalEligible };
 }
 

@@ -589,6 +589,7 @@ function NextRankTargetsSection() {
   const dealsClosed = data?.leaderboard?.deals_closed ?? 0;
   const modulesComplete = data?.leaderboard?.modules_complete ?? 0;
   const mandatoryModules = data?.mandatoryModules ?? 0;
+  const isManagingDirector = role === "managing_director";
   const rankProgress = resolveRank(points, revenue, role ?? undefined);
   const currentRank = rankProgress.rank;
   const nextRank = rankProgress.next;
@@ -636,7 +637,9 @@ function NextRankTargetsSection() {
   };
 
   const principal = LEADERBOARD_CONFIG.principalEligibility;
-  const targets = nextRank
+  const targets = isManagingDirector
+    ? [trainingTarget, formTarget]
+    : nextRank
     ? [
         {
           label: `Earn ${nextRank.pointsMin.toLocaleString()} training points`,
@@ -681,9 +684,11 @@ function NextRankTargetsSection() {
   return (
     <div data-tour="rank-targets">
     <Panel
-      title="Your targets to the next rank"
+      title={isManagingDirector ? "Your rank & training targets" : "Your targets to the next rank"}
       description={
-        nextRank
+        isManagingDirector
+          ? `${currentRank.icon} ${currentRank.title} · Highest rank (Managing Director)`
+          : nextRank
           ? `${currentRank.icon} ${currentRank.title} → ${nextRank.title}`
           : `${currentRank.icon} ${currentRank.title} → Principal, Capital & Investments (executive appointment)`
       }
@@ -702,7 +707,15 @@ function NextRankTargetsSection() {
       ) : (
         <div className="space-y-4">
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-            <StatCard label="Current rank" value={`${currentRank.icon} Rank ${currentRank.rank}`} tone="info" />
+            <StatCard
+              label={isManagingDirector ? "Current career rank" : "Current rank"}
+              value={
+                isManagingDirector
+                  ? `${currentRank.icon} ${currentRank.title}`
+                  : `${currentRank.icon} Rank ${currentRank.rank}`
+              }
+              tone="info"
+            />
             <StatCard label="Training points" value={points.toLocaleString()} tone="info" />
             <StatCard label="Verified revenue" value={formatKsh(revenue)} tone="success" />
             <StatCard label="Deals closed" value={dealsClosed} />
