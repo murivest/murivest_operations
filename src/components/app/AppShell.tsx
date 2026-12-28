@@ -350,11 +350,12 @@ function LoginBanner() {
     <div className="mb-4 flex items-start gap-3 rounded-md border border-primary/25 bg-primary/5 px-4 py-3 text-sm">
       <Bell className="mt-0.5 size-4 shrink-0 text-primary" />
       <p className="flex-1 text-muted-foreground">
-        <span className="font-semibold text-foreground">Regular login required:</span> all
-        Murivest staff must log in to Internal Operations regularly and stay updated on their
-        tasks, outcome briefs, training, appointments and company updates. Staff inactive for
-        over 3 days receive login reminders by email; over 1 week further reminders; over 3
-        weeks a formal HR warning is issued.
+        <span className="font-semibold text-foreground">Regular app use required:</span> all
+        Murivest staff must use Internal Operations regularly and stay updated on their
+        tasks, outcome briefs, training, appointments and company updates. Staying signed in
+        does not count as activity. Staff with no app activity for over 3 days receive
+        reminders by email; over 1 week further reminders; over 3 weeks a formal HR warning
+        is issued.
       </p>
       <button
         type="button"

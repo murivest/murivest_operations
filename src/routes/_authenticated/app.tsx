@@ -153,25 +153,9 @@ function AppLayout() {
       });
   }, [session?.user.id, engagementForm?.passport_photo_path, profile?.avatar_url, queryClient]);
 
-  // Keep profiles.last_login_at current (drives the login-reminder emails):
-  // refresh it when it is missing or more than 12 hours old.
-  useEffect(() => {
-    const userId = session?.user.id;
-    if (!userId || !profile || profile.id !== userId) return;
-    const lastLogin = profile.last_login_at ? new Date(profile.last_login_at).getTime() : 0;
-    if (Date.now() - lastLogin < 12 * 60 * 60 * 1000) return;
-    void newTables
-      .from("profiles")
-      .update({ last_login_at: new Date().toISOString() })
-      .eq("id", userId)
-      .then(({ error }: { error: unknown }) => {
-        if (!error) queryClient.invalidateQueries({ queryKey: ["identity"] });
-      });
-  }, [session?.user.id, profile, queryClient]);
-
-  // Trigger the scheduled notification pipeline (staff login reminders, email
-  // + push drains) on app open, throttled to once per 50 minutes per browser,
-  // so time-based alerts send even if the hosted cron schedule is delayed.
+  // Trigger the scheduled notification pipeline (staff inactivity reminders,
+  // email + push drains) on app open, throttled to once per 50 minutes per
+  // browser, so time-based alerts send even if the hosted cron schedule is delayed.
   const cronTriggeredRef = useRef(false);
   useEffect(() => {
     if (!session?.user.id || cronTriggeredRef.current) return;

@@ -18,8 +18,11 @@ Apply the repository migrations in timestamp order, including:
 10. `supabase/migrations/20261223000001_notifications_everywhere.sql` (universal email/app/device notifications; payment, claim, account and revenue workflow alerts)
 11. `supabase/migrations/20261223000002_recurring_reminders_and_calendar.sql` (task recurrence, automatic next cycles, recurring outcome/task/target reminders, reminder dedupe log)
 12. `supabase/migrations/20261227000001_property_portfolio_documents.sql` (per-property documents and synced document-library assets for the Properties tab)
+13. `supabase/migrations/20261228000001_activity_based_inactivity_reminders.sql` (activity-based inactivity reminders using `profiles.last_active_at`)
 
 Deploy `supabase/functions/send-email/index.ts` after the migrations. Run the usual SQL lint/type checks in CI where available.
+
+Staff sessions persist, so inactivity reminders no longer use sign-in time. The client activity tracker updates `profiles.last_active_at` when a signed-in user opens or interacts with the app (at most once per minute, while active), and `run_staff_login_checks()` measures 3-day / 7-day / 14-day / 21-day inactivity from `profiles.last_active_at` (falling back to `created_at` for legacy rows).
 
 The retained/new tables include:
 

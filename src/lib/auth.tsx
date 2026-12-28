@@ -3,7 +3,6 @@ import type { Session } from "@supabase/supabase-js";
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 
 import { supabase } from "@/integrations/supabase/client";
-import { newTables } from "./queries";
 import type { AppRole } from "./constants";
 
 type Profile = {
@@ -26,6 +25,7 @@ type Profile = {
   phone: string | null;
   avatar_url?: string | null;
   last_login_at?: string | null;
+  last_active_at?: string | null;
   notify_login_reminders?: boolean | null;
   notify_training?: boolean | null;
   notify_outcomes?: boolean | null;
@@ -52,23 +52,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const queryClient = useQueryClient();
 
   useEffect(() => {
-    let lastLoginTouchAt = 0;
-    const touchLastLogin = (userId: string) => {
-      const now = Date.now();
-      if (now - lastLoginTouchAt < 60 * 60 * 1000) return;
-      lastLoginTouchAt = now;
-      void newTables
-        .from("profiles")
-        .update({ last_login_at: new Date().toISOString() })
-        .eq("id", userId)
-        .then(({ error }: { error: unknown }) => {
-          if (error) lastLoginTouchAt = 0;
-        });
-    };
-
     const { data: sub } = supabase.auth.onAuthStateChange((event, next) => {
       setSession(next);
-      if (event === "SIGNED_IN" && next?.user) touchLastLogin(next.user.id);
       if (event === "SIGNED_IN" || event === "SIGNED_OUT" || event === "USER_UPDATED") {
         if (event !== "SIGNED_OUT") queryClient.invalidateQueries();
       }
@@ -76,7 +61,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     supabase.auth.getSession().then(({ data }) => {
       setSession(data.session);
       setLoading(false);
-      if (data.session?.user) touchLastLogin(data.session.user.id);
     });
     return () => sub.subscription.unsubscribe();
   }, [queryClient]);

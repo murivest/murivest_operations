@@ -256,7 +256,7 @@ function SettingsPage() {
                       checked={notifyLoginReminders}
                       onCheckedChange={(checked) => setNotifyLoginReminders(checked === true)}
                     />
-                    <label htmlFor="notifyLoginReminders" className="text-sm">Login reminders (away 3+ days)</label>
+                    <label htmlFor="notifyLoginReminders" className="text-sm">Inactivity reminders (no app activity 3+ days)</label>
                   </div>
                 </Field>
                 <Field label="">

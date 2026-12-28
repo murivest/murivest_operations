@@ -54,9 +54,9 @@ serve(async (req) => {
     if (apptError) console.error('Appointment reminders check failed:', apptError)
     else results.appointmentReminders = 1
 
-    // 4. Staff login accountability: reminders at 3d / 7d / 14d inactive and
-    //    the formal HR warning at 21d (also scheduled daily via pg_cron —
-    //    running it here too is idempotent thanks to staff_login_alerts).
+    // 4. Staff app-activity accountability: reminders at 3d / 7d / 14d with no
+    //    app interaction and the formal HR warning at 21d (also scheduled daily
+    //    via pg_cron - running it here too is idempotent thanks to staff_login_alerts).
     const { error: loginError } = await supabase.rpc('run_staff_login_checks')
     if (loginError) console.error('Staff login checks failed:', loginError.message)
     else results.staffLoginChecks = 1
