@@ -240,7 +240,7 @@ export const PROPERTY_TYPES = [
   "Other",
 ];
 
-export const STUDIO_URL = "https://murivest.com/studio";
+export const STUDIO_URL = "https://operations.murivest.com/studio";
 
 export type WorkLogStatus = "submitted" | "verified" | "approved" | "rejected" | "paid";
 export type MasterDbStatus = "yes" | "no" | "not_applicable";

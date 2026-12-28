@@ -101,7 +101,7 @@ The text attachment is not an inventory and is not imported. Only live OneDrive 
 
 Keep project IDs/tokens in server-only variables shown in `.env.example`. Three configured groups are supported directly: central portfolio, country listings and auction listings. Add more projects through the optional JSON setting without placing tokens in frontend variables.
 
-**Properties** in the sidebar, and `/app/properties`, now open on the read-only **Property portfolio** first; the internal asset register remains available on its tab. Signed-in staff can access Sanity Studio through `/studio` (also linked as **Sanity Studio** under Properties & Deals). `/studio` redirects to the hosted Studio at `https://murivest.com/studio`; set `VITE_SANITY_STUDIO_URL` if that address changes. The Studio is served with `X-Frame-Options: DENY`, so it opens as a direct navigation rather than an iframe.
+**Properties** in the sidebar, and `/app/properties`, now open on the read-only **Property portfolio** first; the internal asset register remains available on its tab. Signed-in staff access the **Sanity Studio** workspace on the operations site through `/studio` (also linked as **Sanity Studio** under Properties & Deals); it stays on `https://operations.murivest.com/studio` and lists the synchronized property documents and document library, with Import latest from Sanity for staff who have `properties.import`. `STUDIO_URL` points to the operations site Studio.
 
 An administrator with `properties.import` opens **Properties -> Property portfolio -> Import latest listings**. The importer:
 

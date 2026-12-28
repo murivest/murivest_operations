@@ -980,9 +980,9 @@ Never publish a yield you cannot defend on a call. If the rent roll is unverifie
         stepNumber: 3,
         title: "Upload to Murivest Studio",
         description:
-          "Open murivest.com/studio, complete every field, upload the minimum five high-resolution exterior photos and the floor plan, set the status, and assign yourself as publishing advisor.",
+          "Open operations.murivest.com/studio, complete every field, upload the minimum five high-resolution exterior photos and the floor plan, set the status, and assign yourself as publishing advisor.",
         imageUrl: "/training/screens/m3-property-workspace.png",
-        imageAltText: "The internal murivest.com/studio form: fields, media upload, status and publishing advisor assignment.",
+        imageAltText: "The internal operations.murivest.com/studio form: fields, media upload, status and publishing advisor assignment.",
         videoUrl: "/training/property_publishing.mp4",
         videoCaption:
           "Watch the full internal-system property upload: fields, media, status, advisor assignment.",
@@ -1056,7 +1056,7 @@ Never publish a yield you cannot defend on a call. If the rent roll is unverifie
         duration: "20 min",
         content: `Required before any upload: property name · slug id (generated in the system) · full address and GPS coordinates · title deed number · land reference number · registered owner (must match the title) · ownership structure · asking price in KES · annual rental income if tenanted · total floor area · number of floors · year built or renovated · building grade (A+/A/A−/B+/B/B−/C) · minimum five high-resolution exterior photos · floor plan if available · seller motivation · exclusivity status.
 
-**In the internal system:** open the murivest.com/studio → complete every field → upload media → set status → assign yourself as publishing advisor. **On the website:** publish the matching listing under the same slug id.
+**In the internal system:** open the operations.murivest.com/studio → complete every field → upload media → set status → assign yourself as publishing advisor. **On the website:** publish the matching listing under the same slug id.
 
 **Deal context is completed within 48 hours of first seller contact:** motivation (liquidity, divestment, loan due, relocation), exclusivity (exclusive, co-exclusive, open), any involved agent with EARB number, seller timeline, and previous marketing history.
 
