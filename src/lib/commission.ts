@@ -4,7 +4,10 @@
 // Financial separation (never use one figure as another):
 //   1. Company revenue       = Murivest's eligible fee actually collected (not transaction value)
 //   2. Employee attributed   = collected eligible company revenue × approved attribution share
-//   3. Employee commission   = attributed revenue × approved career/agreement commission rate
+//                              (used for revenue-target tracking and contribution performance)
+//   3. Employee commission   = approved agreement basis × commission rate
+//                              Associate Capital Analyst: 3% of collected Murivest fee (not attributed revenue)
+//                              Other grades: attributed collected revenue unless their agreement says otherwise
 //
 // All monetary operations are rounded in integer minor currency units (cents) to avoid
 // floating-point drift. Database RPCs store immutable calculation snapshots per collection.
@@ -318,12 +321,54 @@ export function calculateEmployeeAttribution(
   return fromMinor(Math.round(toMinor(Math.max(0, eligibleCollectedRevenue)) * share));
 }
 
+export type CommissionBasis =
+  | "attributed_collected_revenue"
+  | "collected_murivest_fee";
+
+export const COMMISSION_BASIS_LABELS: Record<string, string> = {
+  attributed_collected_revenue: "Attributed collected revenue",
+  collected_murivest_fee: "Collected Murivest fee",
+};
+
+/** Associate Capital Analyst commission is 3% of the collected Murivest fee. */
+export function commissionBasisForCareerLevel(careerLevelName?: string | null): CommissionBasis {
+  return careerLevelName === "Associate Capital Analyst"
+    ? "collected_murivest_fee"
+    : "attributed_collected_revenue";
+}
+
+export function calculateCommissionBase(
+  employeeAttributedRevenue: number,
+  eligibleCollectedCompanyRevenue: number,
+  commissionBasis?: string | null,
+): number {
+  return commissionBasis === "collected_murivest_fee"
+    ? fromMinor(toMinor(Math.max(0, Number(eligibleCollectedCompanyRevenue) || 0)))
+    : fromMinor(toMinor(Math.max(0, Number(employeeAttributedRevenue) || 0)));
+}
+
+/**
+ * Commission = rate x the basis in the approved compensation agreement.
+ * Associate Capital Analyst: basis is the collected Murivest fee (company
+ * revenue). Other grades: basis is attributed collected revenue unless their
+ * agreement says otherwise. Attributed revenue is still recorded separately
+ * for revenue-target tracking.
+ */
 export function calculateEmployeeCommission(
   employeeAttributedRevenue: number,
   commissionRate: number,
+  options: {
+    commissionBasis?: string | null | undefined;
+    eligibleCollectedCompanyRevenue?: number | undefined;
+  } = {},
 ): number {
   const rate = Math.min(1, Math.max(0, Number(commissionRate) || 0));
-  return fromMinor(Math.round(toMinor(employeeAttributedRevenue) * rate));
+  const base = calculateCommissionBase(
+    employeeAttributedRevenue,
+    options.eligibleCollectedCompanyRevenue ?? 0,
+    options.commissionBasis,
+  );
+  return fromMinor(Math.round(toMinor(base) * rate));
 }
 
 export function calculateCompanyRetainedRevenue(

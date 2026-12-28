@@ -5,7 +5,12 @@ import { Download, Plus } from "lucide-react";
 
 import { useAuth } from "@/lib/auth";
 import { formatDate, formatDateTime, friendlyError, text } from "@/lib/format";
-import { formatKsh, formatPct } from "@/lib/commission";
+import {
+  COMMISSION_BASIS_LABELS,
+  commissionBasisForCareerLevel,
+  formatKsh,
+  formatPct,
+} from "@/lib/commission";
 import { callRpc, newTables, rpcErrorMessage } from "@/lib/queries";
 import {
   APPROVAL_STATUS_LABEL,
@@ -801,7 +806,7 @@ export function CompensationAdminPage() {
                     : c.fixed_salary != null ? formatKsh(Number(c.fixed_salary)) : "Not set in agreement"}
                 </Cell>
                 <Cell muted>{formatPct(Number(c.commission_rate))}</Cell>
-                <Cell muted>{labelize(c.commission_basis)}</Cell>
+                <Cell muted>{COMMISSION_BASIS_LABELS[c.commission_basis] ?? labelize(c.commission_basis)}</Cell>
                 <Cell muted>
                   <p>{c.agreement_version}</p>
                   {c.agreement_document_path ? <p className="text-xs truncate max-w-[130px]" title={c.agreement_document_path}>{c.agreement_document_path}</p> : null}
@@ -878,6 +883,7 @@ export function CompensationAdminPage() {
                     ...agreementForm,
                     careerLevelId: e.target.value,
                     commissionRatePercent: level ? String(Number(level.commission_rate) * 100) : agreementForm.commissionRatePercent,
+                    commissionBasis: commissionBasisForCareerLevel(level?.name),
                     classification: isAssociate ? "commission_only" : "salaried",
                     fixedSalary: isAssociate ? "" : agreementForm.fixedSalary,
                   });
@@ -911,8 +917,17 @@ export function CompensationAdminPage() {
             <Field label="Commission rate (%)">
               <Input type="number" step="0.01" min="0" max="100" value={agreementForm.commissionRatePercent} onChange={(e) => setAgreementForm({ ...agreementForm, commissionRatePercent: e.target.value })} />
             </Field>
-            <Field label="Commission basis">
-              <Input value={agreementForm.commissionBasis} onChange={(e) => setAgreementForm({ ...agreementForm, commissionBasis: e.target.value })} />
+            <Field label="Commission basis" hint="Associate Capital Analyst commission is 3% of the collected Murivest fee; attributed revenue is used only for revenue-target tracking.">
+              <select
+                className={SELECT}
+                value={agreementForm.commissionBasis}
+                onChange={(e) => setAgreementForm({ ...agreementForm, commissionBasis: e.target.value })}
+                disabled={selectedLevel?.name === "Associate Capital Analyst"}
+              >
+                {Object.entries(COMMISSION_BASIS_LABELS).map(([key, label]) => (
+                  <option key={key} value={key}>{label}</option>
+                ))}
+              </select>
             </Field>
             <Field label="Agreement version">
               <Input value={agreementForm.agreementVersion} onChange={(e) => setAgreementForm({ ...agreementForm, agreementVersion: e.target.value })} />
@@ -927,7 +942,7 @@ export function CompensationAdminPage() {
               <p className="text-xs text-muted-foreground sm:col-span-2">
                 Career guideline: {selectedLevel.name} — {selectedLevel.salary_min == null ? "no fixed salary" : formatKsh(Number(selectedLevel.salary_min))}
                 {selectedLevel.salary_max ? ` to ${formatKsh(Number(selectedLevel.salary_max))}` : selectedLevel.salary_min != null ? "+ (negotiable)" : ""}; guideline commission {formatPct(Number(selectedLevel.commission_rate))}. Actual salary must follow the individual agreement.
-                {associateLevel && selectedLevel.id === associateLevel.id ? " Associates are commission-based and must not receive a retainer." : ""}
+                {associateLevel && selectedLevel.id === associateLevel.id ? " Associates are commission-based at 3% of the collected Murivest fee, must not receive a retainer, and use attributed revenue only for revenue-target tracking." : ""}
               </p>
             ) : null}
           </div>

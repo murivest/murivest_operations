@@ -128,7 +128,7 @@ export const WELCOME_VIDEO = {
 /* Aligned with the revised Career & Compensation Framework:             */
 /*   · Associate Capital Analyst: commission-based engagement — no      */
 /*     fixed monthly salary or retainer — 3% commission on approved     */
-/*     share of eligible collected company revenue.                      */
+/*     fee; attributed revenue is used only for revenue-target tracking.                      */
 /*   · Salaried grades: salary ranges are guidelines (Capital Analyst    */
 /*     55–70k, Senior 75–100k, Capital Manager 100–130k, Senior         */
 /*     Manager 130–180k, Principal 180k+ negotiable); actual salary is   */
@@ -161,7 +161,7 @@ export const RANKS: CareerRank[] = [
     pointsMin: 0,
     pointsMax: 499,
     revenueMin: 0,
-    employmentBasis: "Commission-based engagement — no fixed monthly salary and no retainer: 3% commission on your approved share of eligible collected company revenue",
+    employmentBasis: "Commission-based engagement — no fixed monthly salary and no retainer: 3% commission on the collected Murivest fee (eligible company revenue); attributed revenue is used only for revenue-target tracking",
   },
   {
     rank: 2,
@@ -492,13 +492,13 @@ Everything in this academy supports those two mandates.`,
 
 **Client fees are Murivest revenue, not employee commission.** The employee's share is calculated from the fee Murivest earns, not from the property's transaction value. The contribution allocation is approved per deal and the total shares must total exactly 100%, unless management explicitly records a firm-retained unallocated share.
 
-**Three separate figures you must never confuse.** Company revenue is the eligible fee Murivest actually collects (verified receipts only, net of refunds and reversals). Employee attributed revenue is the collected eligible company revenue multiplied by your approved attribution share. Employee commission is your attributed revenue multiplied by the commission rate in your approved compensation agreement. Only verified collections generate commission — an invoice or a completed deal alone does not.
+**Three separate figures you must never confuse.** Company revenue is the eligible fee Murivest actually collects (verified receipts only, net of refunds and reversals). Employee attributed revenue is the collected eligible company revenue multiplied by your approved attribution share. Employee commission depends on the commission basis in your approved compensation agreement: the Associate Capital Analyst earns 3% of the eligible collected Murivest fee (company revenue), not attributed revenue; their attributed revenue is used only to track revenue targets and contribution performance. Other grades follow the commission basis recorded in their approved agreement. Only verified collections generate commission — an invoice or a completed deal alone does not.
 
 **Your personal share follows the attribution framework.** Every transaction carries a contribution record recognising six roles: origination, investor acquisition, client conversion, deal execution, negotiation and closing. One employee may hold more than one role, and multiple employees may share a role. When a lead is logged, the original originator is recorded permanently — escalation does not remove origination credit. Management approves the allocation schedule before it becomes payable; approved allocations can only be changed through a controlled, audited amendment.
 
 **How your commission is traced.** Every article and property listing carries your name, direct contact and official names. When an investor enquires through your content, the lead is tagged to you permanently. Protect your attribution as you would protect your income.
 
-Your commission terms follow your individual compensation agreement, which is versioned with an effective date. **The governing principle:** commission is a percentage of your approved attributed share of eligible company revenue actually collected — never a percentage of the property's transaction value. Associate Capital Analysts are commission-based at 3% with no fixed monthly salary or retainer. Salaried grades have a separately recorded fixed salary plus commission; guidelines do not replace the individual employment agreement. Historical commission snapshots keep the rate applicable when the collection was verified, so later promotions or agreement changes do not rewrite past calculations.`,
+Your commission terms follow your individual compensation agreement, which is versioned with an effective date. **The governing principle:** commissioned amounts are always based on eligible company revenue actually collected — never a percentage of the property's transaction value. Associate Capital Analysts are commission-based at 3% of the collected Murivest fee with no fixed monthly salary or retainer; their attributed revenue is used only to check revenue targets and never to calculate commission. Other grades follow the commission basis in their approved compensation agreement. Salaried grades have a separately recorded fixed salary plus commission; guidelines do not replace the individual employment agreement. Historical commission snapshots keep the rate applicable when the collection was verified, so later promotions or agreement changes do not rewrite past calculations.`,
         resources: [DOCS.commissionCard],
       },
       {
@@ -513,7 +513,7 @@ Your commission terms follow your individual compensation agreement, which is ve
 
 **The career path.** The five analyst ranks are Associate Capital Analyst → Capital Analyst → Senior Capital Analyst → Capital Manager → Senior Capital Manager. Principal, Capital & Investments is an executive appointment, not an analyst career rank.
 
-**Two engagement tracks — know yours.** Associate Capital Analysts are commission-based: no fixed monthly salary, no retainer and no KES 2,000 monthly payment — earnings are 3% of your approved share of eligible collected company revenue. Salaried grades have a fixed salary recorded in the individual employment agreement plus variable commission. Salary guidelines are: Capital Analyst KES 55,000–70,000 at 3%; Senior Capital Analyst KES 75,000–100,000 at 5%; Capital Manager KES 100,000–130,000 at 8%; Senior Capital Manager KES 130,000–180,000 at 10%; Principal, Capital & Investments KES 180,000+ negotiable at 15%. Actual salary is always the individually approved agreement amount.
+**Two engagement tracks — know yours.** Associate Capital Analysts are commission-based: no fixed monthly salary, no retainer and no KES 2,000 monthly payment — earnings are 3% of the collected Murivest fee (company revenue); your attributed revenue is used only to track revenue targets, not to calculate commission. Salaried grades have a fixed salary recorded in the individual employment agreement plus variable commission. Salary guidelines are: Capital Analyst KES 55,000–70,000 at 3%; Senior Capital Analyst KES 75,000–100,000 at 5%; Capital Manager KES 100,000–130,000 at 8%; Senior Capital Manager KES 130,000–180,000 at 10%; Principal, Capital & Investments KES 180,000+ negotiable at 15%. Actual salary is always the individually approved agreement amount.
 
 **Promotion is documented, approved and versioned.** Points and verified revenue open the promotion review, but they do not promote anyone automatically. Promotion requires a documented performance assessment, the required training, a manager recommendation, management approval (Managing Director for senior appointments) and an effective date. A promotion does not silently rewrite your commission rate — compensation terms change only through a new approved agreement version with its own effective date. Historical commission entries retain the rate in force when each verified collection occurred. The firm leaderboard ranks analysts on a combined score, refreshed continuously; competence, conduct and management approval remain essential.`,
         resources: [DOCS.kpiScorecard, DOCS.dailyWorkflow, DOCS.commissionCard, DOCS.careerFramework],
@@ -528,8 +528,8 @@ Your commission terms follow your individual compensation agreement, which is ve
       { term: "Attribution", definition: "The contact block on every article and listing that permanently tags the resulting enquiry to the publishing analyst's official names." },
       { term: "Commission allocation record", definition: "The per-transaction record recognising each contribution — origination, investor acquisition, client conversion, deal execution, negotiation and closing — from which personal commission shares are approved." },
       { term: "Origination", definition: "The contribution of logging a new lead or introducing the property or investment opportunity; the first contribution recognised in the allocation record." },
-      { term: "Commission-based engagement", definition: "Associate Capital Analyst terms: no fixed monthly salary and no retainer; earnings are 3% commission on approved attributed revenue from verified eligible collections." },
-      { term: "Commission-only (Associate)", definition: "No fixed monthly salary or retainer is payable — the Associate earns 3% commission on their approved share of eligible collected company revenue." },
+      { term: "Commission-based engagement", definition: "Associate Capital Analyst terms: no fixed monthly salary and no retainer; earnings are 3% commission on the collected Murivest fee from verified eligible collections; attributed revenue is used only for revenue-target tracking." },
+      { term: "Commission-only (Associate)", definition: "No fixed monthly salary or retainer is payable — the Associate earns 3% commission on the collected Murivest fee (verified eligible company revenue), not on attributed revenue." },
       { term: "Eligible fee revenue", definition: "The eligible Murivest fee actually collected and verified — excluding refunds, reversals and non-commissionable amounts — never the underlying property transaction value." },
       { term: "Commission ledger snapshot", definition: "The immutable calculation entry generated for a verified collection and approved attribution, retaining the commission rate and agreement version applicable at that time." },
     ],
@@ -683,12 +683,12 @@ Your commission terms follow your individual compensation agreement, which is ve
         question: "Under the revised Career & Compensation Framework, how is the Associate Capital Analyst engagement structured?",
         options: [
           "As a salaried employee with a KES 2,000 monthly retainer",
-          "As a commission-based engagement with no fixed monthly salary or retainer — 3% commission on the approved share of eligible collected company revenue",
+          "As a commission-based engagement with no fixed monthly salary or retainer — 3% commission on the collected Murivest fee (eligible company revenue), not on attributed revenue",
           "As a partner with equity in the firm",
           "As a fixed 15% commission regardless of collection",
         ],
         correctIndex: 1,
-        explanation: "Associate Capital Analysts are commission-based at 3%: no fixed monthly salary and no retainer (including no KES 2,000 monthly payment). Commission is based on the approved attributable share of eligible Murivest revenue actually collected and verified.",
+        explanation: "Associate Capital Analysts are commission-based at 3%: no fixed monthly salary and no retainer (including no KES 2,000 monthly payment). Commission is 3% of the eligible Murivest fee actually collected and verified; attributed revenue is used only for revenue-target tracking.",
       },
       {
         id: "M1-Q14",
@@ -3009,8 +3009,8 @@ The NDA is a legal instrument, not a formality. It protects the client, the deal
         stepNumber: 1,
         title: "Identify the three financial concepts",
         description:
-          "Never use one figure in place of another: company revenue is the eligible fee Murivest actually collects; employee attributed revenue is collected revenue × approved attribution share; employee commission is attributed revenue × the applicable agreement rate. The underlying property transaction value is not Murivest revenue.",
-        illustration: `<div style="padding:24px;background:#F8F7F4;border:1px solid #E5E2DC;font-family:'Helvetica Neue',system-ui,sans-serif"><div style="font-size:11px;letter-spacing:0.18em;text-transform:uppercase;color:#8B7355;margin-bottom:12px">THREE SEPARATE MEASURES</div><div style="font-family:Georgia,serif;font-size:14px;color:#17251D;line-height:1.8">Collected eligible company revenue<br/>× approved attribution share = employee attributed revenue<br/>× approved commission rate = employee commission</div><div style="font-size:11px;color:#5A5A5A;font-style:italic;margin-top:12px">Company retained after commissions is not net profit — it is before other expenses and taxes.</div></div>`,
+          "Never use one figure in place of another: company revenue is the eligible fee Murivest actually collects; employee attributed revenue is collected revenue × approved attribution share and is used for revenue-target tracking; Associate Capital Analyst commission is 3% of the collected Murivest fee (not attributed revenue), while other grades follow the commission basis in their approved compensation agreement. The underlying property transaction value is not Murivest revenue.",
+        illustration: `<div style="padding:24px;background:#F8F7F4;border:1px solid #E5E2DC;font-family:'Helvetica Neue',system-ui,sans-serif"><div style="font-size:11px;letter-spacing:0.18em;text-transform:uppercase;color:#8B7355;margin-bottom:12px">THREE SEPARATE MEASURES</div><div style="font-family:Georgia,serif;font-size:14px;color:#17251D;line-height:1.8">Collected Murivest fee (company revenue)<br/>× approved attribution share = attributed revenue (for revenue targets)<br/>Associate commission = 3% × collected Murivest fee<br/>Other grades = agreement basis × approved rate</div><div style="font-size:11px;color:#5A5A5A;font-style:italic;margin-top:12px">Company retained after commissions is not net profit — it is before other expenses and taxes.</div></div>`,
       },
       {
         stepNumber: 2,
@@ -3052,7 +3052,7 @@ The NDA is a legal instrument, not a formality. It protects the client, the deal
 
 **Employee attributed revenue** = verified eligible collected company revenue × approved attribution share. If an employee has 40% attribution of KES 1,000,000 collected, their attributed revenue is KES 400,000.
 
-**Employee commission** = attributed revenue × the employee's approved commission rate. At 3%, KES 400,000 attributed revenue produces KES 12,000 commission. Total employee commissions deducted from collected company revenue shows the amount retained by Murivest before other operating expenses and taxes — it is not net profit.
+**Employee commission** follows the commission basis in the approved compensation agreement. For an Associate Capital Analyst at 3%, commission is KES 30,000 on KES 1,000,000 collected Murivest fee — not 3% of attributed revenue; their KES 400,000 attributed revenue (with 40% attribution) is used only to measure revenue targets. Other grades use attributed revenue × the applicable agreement rate. Total employee commissions deducted from collected company revenue shows the amount retained by Murivest before other operating expenses and taxes — it is not net profit.
 
 **Rates by grade:** Associate Capital Analyst 3% commission-based with no fixed salary or retainer; Capital Analyst 3% (salary guideline KES 55,000–70,000); Senior Capital Analyst 5% (75,000–100,000); Capital Manager 8% (100,000–130,000); Senior Capital Manager 10% (130,000–180,000); Principal, Capital & Investments 15% (180,000+ negotiable). Actual salary is always the individually approved agreement amount.
 
@@ -3097,8 +3097,8 @@ The original originator is recorded permanently on the deal and must not lose or
     ],
     keyTerms: [
       { term: "Company revenue", definition: "Eligible Murivest fee actually collected and verified — never the property transaction value." },
-      { term: "Employee attributed revenue", definition: "Verified collected eligible company revenue multiplied by the employee's approved attribution share." },
-      { term: "Employee commission", definition: "Employee attributed revenue multiplied by the approved commission rate in the applicable compensation agreement." },
+      { term: "Employee attributed revenue", definition: "Verified collected eligible company revenue multiplied by the employee's approved attribution share; used for revenue-target tracking and contribution performance." },
+      { term: "Employee commission", definition: "Associate Capital Analyst: collected Murivest fee × the approved commission rate (not attributed revenue). Other grades: the commission basis recorded in their approved compensation agreement × the applicable rate." },
       { term: "Compensation agreement version", definition: "A dated version of employment classification, fixed salary, commission rate and basis; historical commission snapshots retain the version in force." },
       { term: "Attribution schedule", definition: "The complete set of employee contribution roles and shares for a deal, which must total 100% or 100% less an explicit firm-retained share." },
       { term: "Commission ledger snapshot", definition: "An immutable per-collection calculation record generated from verified collections, approved attribution and approved compensation terms." },
@@ -3108,7 +3108,7 @@ The original originator is recorded permanently on the deal and must not lose or
     ],
     assessmentQuestions: [
       { id: "M13-Q1", question: "A property sells for KES 100,000,000 and Murivest's agreed fee is KES 2,000,000. What is Murivest's commissionable company revenue before collection?", options: ["KES 100,000,000", "KES 2,000,000 when eligible fee is collected and verified", "KES 50,000,000", "The employee's salary"], correctIndex: 1, explanation: "Company revenue is the eligible fee actually collected and verified, never the transaction value. Before collection it is only expected/contracted revenue." },
-      { id: "M13-Q2", question: "Murivest collects KES 1,000,000. An employee has 40% approved attribution and a 3% rate. What is their commission?", options: ["KES 400,000", "KES 12,000", "KES 30,000", "KES 40,000"], correctIndex: 1, explanation: "Attributed revenue = 1,000,000 × 40% = 400,000. Commission = 400,000 × 3% = 12,000." },
+      { id: "M13-Q2", question: "Murivest collects KES 1,000,000. An Associate Capital Analyst has 40% approved attribution and a 3% rate. What is their commission?", options: ["KES 400,000", "KES 12,000", "KES 30,000", "KES 40,000"], correctIndex: 2, explanation: "Associate commission = 3% × collected Murivest fee KES 1,000,000 = KES 30,000. Their attributed revenue (KES 400,000) is used only to check revenue targets, not to calculate commission." },
       { id: "M13-Q3", question: "Murivest invoices KES 2,000,000 but has received and verified only KES 1,000,000. What commission is generated at this stage?", options: ["Commission on the full KES 2,000,000", "No commission until the invoice is issued", "Commission proportionally on the collected KES 1,000,000 only", "Commission on the property transaction value"], correctIndex: 2, explanation: "Only verified eligible collections generate commission; partial collections recognise only the collected portion and later receipts generate additional snapshots without duplication." },
       { id: "M13-Q4", question: "What is the Associate Capital Analyst compensation structure?", options: ["KES 2,000 monthly salary plus 1%", "Commission-based at 3%, with no fixed monthly salary or retainer", "KES 55,000 basic salary plus 15%", "Fixed salary only with no commission"], correctIndex: 1, explanation: "Associates are commission-based at 3% with no fixed monthly salary and no retainer; any KES 2,000 monthly payment is prohibited." },
       { id: "M13-Q5", question: "What must an approved attribution schedule total?", options: ["Any amount up to 100% with silent clamping", "Exactly 100%, unless management explicitly records a firm-retained unallocated share", "Always less than 50%", "Whatever balances the leaderboard"], correctIndex: 1, explanation: "Allocations must be validated against the full schedule: 100%, or 100% less an explicitly authorised unallocated firm-retained share." },

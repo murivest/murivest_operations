@@ -20,6 +20,7 @@ Apply the repository migrations in timestamp order, including:
 12. `supabase/migrations/20261227000001_property_portfolio_documents.sql` (per-property documents and synced document-library assets for the Properties tab)
 13. `supabase/migrations/20261228000001_activity_based_inactivity_reminders.sql` (activity-based inactivity reminders using `profiles.last_active_at`)
 14. `supabase/migrations/20261228000002_training_privacy_and_md_rank.sql` (per-user training privacy, leaderboard aggregate view, Managing Director highest rank)
+15. `supabase/migrations/20261229000001_associate_commission_on_murivest_fee.sql` (Associate Capital Analyst commission on collected Murivest fee; ledger basis/base snapshot)
 
 Deploy `supabase/functions/send-email/index.ts` after the migrations. Run the usual SQL lint/type checks in CI where available.
 
@@ -128,8 +129,8 @@ Management navigation is under **Revenue & Performance** and employee navigation
 ### Core financial separation
 
 - **Company revenue** = eligible Murivest fee actually collected and verified (never the property transaction value). Partial collections recognise only the verified collected portion; refunds/reversals are new auditable entries. A completed deal or issued invoice is not collected revenue.
-- **Employee attributed revenue** = verified collected eligible company revenue × approved attribution share.
-- **Employee commission** = attributed revenue × the commission rate in the approved compensation agreement version applicable at the collection date.
+- **Employee attributed revenue** = verified collected eligible company revenue × approved attribution share. It is used for revenue-target tracking and contribution performance.
+- **Employee commission** = the commission basis in the approved compensation agreement version applicable at the collection date × the approved commission rate. For the **Associate Capital Analyst**, the basis is the eligible collected **Murivest fee** (verified collected company revenue), not attributed revenue; attributed revenue is never used to calculate Associate commission. Other grades use the basis recorded in their agreement (attributed collected revenue by default). Commission ledger snapshots store `commission_basis` and `commission_base_kes` alongside attributed revenue.
 - **Retained after employee commissions** = collected company revenue − employee commissions (before other operating expenses and taxes).
 - Monetary calculations use integer minor-currency rounding in `src/lib/commission.ts` (`toMinor`/`fromMinor`/`roundMoney`) and immutable SQL snapshots in `commission_ledger`.
 
@@ -154,7 +155,7 @@ Finance records invoices and receipts in **Revenue Collection**, then verifies/d
 - Employee portal: My Overview, My Revenue Contribution, My Deals & Attribution, My Commission, My Targets, My Career Progress, My Wallet (separate categories) and My Statements (CSV/PDF print).
 - RLS and security-definer RPCs isolate employee records, protect approved financial records, generate append-only `revenue_audit_logs` and prevent duplicate commission snapshots/payment references.
 
-Training Academy includes **Module 13 — Revenue attribution, commission, compensation & career management**, and Module 1 has been revised to the current 3% commission-based Associate terms and versioned approval rules.
+Training Academy includes **Module 13 - Revenue attribution, commission, compensation & career management**, and Module 1 has been revised to the current Associate terms: 3% commission-based with no fixed salary or retainer, calculated on the collected Murivest fee (attributed revenue is used only for revenue targets), plus versioned approval rules.
 
 ## 6. Universal notifications (email + in-app + device)
 

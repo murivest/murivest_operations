@@ -55,7 +55,7 @@ import {
   type AssessmentQuestion,
   type ProcessStep,
 } from "@/lib/trainingAcademy";
-import { PageHeader, Panel } from "@/components/app/ui-kit";
+import { LoadingState, PageHeader, Panel } from "@/components/app/ui-kit";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 
@@ -347,7 +347,8 @@ function Assessment({
       const passed = score >= mod.passMark;
       const attempts = prevAttempts + 1;
 
-      if (dbRow && userId) {
+      if (dbRow) {
+        if (!userId) throw new Error("Sign in again to save your assessment.");
         const { error } = await newTables
           .from("training_progress")
           .upsert(
@@ -598,22 +599,38 @@ function ModulePage() {
   const [, setTick] = useState(0);
   const forceRender = () => setTick((t) => t + 1);
 
-  const { data: dbModules } = useQuery({
+  const dbModulesQuery = useQuery({
     queryKey: ["training-modules"],
     queryFn: listTrainingModules,
   });
-  const { data: dbProgress } = useQuery({
+  const dbProgressQuery = useQuery({
     queryKey: ["training-progress", userId],
     queryFn: async () => listTrainingProgress(userId),
     enabled: !!userId,
   });
+  const dbModules = dbModulesQuery.data;
+  const dbProgress = dbProgressQuery.data;
+  const personalProgressReady = !!userId && dbModulesQuery.isSuccess && dbProgressQuery.isSuccess;
 
   const dbRow = useMemo(
     () => (dbModules ?? []).find((m: { module_number: number }) => m.module_number === mod?.moduleNumber) ?? null,
     [dbModules, mod],
   );
   const progress = dbRow ? (dbProgress ?? []).find((x: { module_id: string }) => x.module_id === dbRow.id) : null;
-  const localAssessment = mod ? readLocalAssessment(userId, mod.moduleNumber) : null;
+  // Local storage is only a fallback when the module does not exist in DB.
+  // Never let a stale local record override a real personal DB record.
+  const localAssessment = mod && !dbRow && personalProgressReady ? readLocalAssessment(userId, mod.moduleNumber) : null;
+
+  // Remove legacy shared (unscoped) training keys once this user opens the
+  // module, so earlier shared-browser data cannot linger.
+  useEffect(() => {
+    if (!mod || !userId || typeof window === "undefined") return;
+    localStorage.removeItem(`mv-assessment-${mod.moduleNumber}`);
+    localStorage.removeItem(`mv-opened-${mod.code}`);
+    for (const lesson of mod.lessons) {
+      localStorage.removeItem(`mv-lesson-${mod.code}-${lesson.id}`);
+    }
+  }, [mod?.code, mod?.moduleNumber, userId]);
 
   // Opening a module the first time marks it in_progress (10 leaderboard points
   // are derived from that status in the training_leaderboard view). The
@@ -661,7 +678,8 @@ function ModulePage() {
   const prev = idx > 0 ? MODULES[idx - 1] : null;
   const next = idx < MODULES.length - 1 ? MODULES[idx + 1] : null;
   const passed =
-    (progress?.status === "completed") || localAssessment?.status === "completed";
+    (progress?.status === "completed") ||
+    (!dbRow && localAssessment?.status === "completed");
 
   return (
     <div className="space-y-6">
@@ -779,19 +797,24 @@ function ModulePage() {
 
       {/* Assessment */}
       <Panel title="Assessment" description={`Auto-scored · pass mark ${mod.passMark}% · ${mod.maxAttempts} attempts`}>
-        <Assessment
-          mod={mod}
-          userId={user?.id}
-          dbRow={dbRow ? { id: dbRow.id, module_number: dbRow.module_number } : null}
-          progressAttempts={progress?.attempts ?? localAssessment?.attempts ?? 0}
-          initiallyPassed={passed}
-          initiallyScore={progress?.score ?? localAssessment?.score ?? null}
-          onCompleted={() => {
-            queryClient.invalidateQueries({ queryKey: ["training-progress"] });
-            queryClient.invalidateQueries({ queryKey: ["training-leaderboard"] });
-            forceRender();
-          }}
-        />
+        {!personalProgressReady ? (
+          <LoadingState label="Loading your assessment record…" />
+        ) : (
+          <Assessment
+            key={`${userId ?? "anonymous"}:${dbRow?.id ?? `local-${mod.moduleNumber}`}`}
+            mod={mod}
+            userId={userId}
+            dbRow={dbRow ? { id: dbRow.id, module_number: dbRow.module_number } : null}
+            progressAttempts={progress?.attempts ?? localAssessment?.attempts ?? 0}
+            initiallyPassed={passed}
+            initiallyScore={progress?.score ?? localAssessment?.score ?? null}
+            onCompleted={() => {
+              queryClient.invalidateQueries({ queryKey: ["training-progress"] });
+              queryClient.invalidateQueries({ queryKey: ["training-leaderboard"] });
+              forceRender();
+            }}
+          />
+        )}
       </Panel>
 
       {/* Key terms */}

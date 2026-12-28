@@ -259,7 +259,7 @@ export function MyRevenueContributionPage() {
     <div className="space-y-5">
       <PageHeader
         title="My Revenue Contribution"
-        description="Your contribution by transaction and role. Employee attributed revenue is shown separately from commission."
+        description="Your contribution by transaction and role. Employee attributed revenue (used for revenue-target tracking) is shown separately from commission, which follows your approved compensation basis."
         actions={
           <select className={SELECT} value={roleFilter} onChange={(e) => setRoleFilter(e.target.value)}>
             <option value="">All contribution roles</option>
@@ -538,7 +538,9 @@ export function MyCommissionPage() {
         title: deal?.title ?? "",
         role: attribution ? dealRoleLabel(attribution.role) : "",
         share: attribution?.share ?? "",
-        attributed_revenue: l.reporting_attributed_revenue_kes,
+        attributed_revenue_targets: l.reporting_attributed_revenue_kes,
+        commission_basis: l.commission_basis ?? "attributed_collected_revenue",
+        commission_base_kes: l.commission_base_kes ?? l.reporting_attributed_revenue_kes,
         rate: l.commission_rate,
         commission: l.reporting_commission_amount_kes,
         paid,
@@ -565,7 +567,11 @@ export function MyCommissionPage() {
     <div className="space-y-5">
       <PageHeader
         title="My Commission"
-        description="Your commission terms and transaction-by-transaction statement. Commission is based only on verified collected company revenue and approved attribution."
+        description={
+          currentComp?.commission_basis === "collected_murivest_fee"
+            ? "Your commission terms and transaction-by-transaction statement. Associate Capital Analyst commission is based on the verified collected Murivest fee; attributed revenue is tracked for revenue targets only."
+            : "Your commission terms and transaction-by-transaction statement. Commission is based on your approved compensation agreement and verified collected company revenue."
+        }
         actions={
           <>
             <Button size="sm" variant="outline" onClick={() => downloadCsv("my-commission-statement.csv", exportRows())}><Download className="size-4" /> CSV</Button>
@@ -575,7 +581,7 @@ export function MyCommissionPage() {
       />
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
         <StatCard label="Career commission rate" value={currentComp ? formatPct(Number(currentComp.commission_rate)) : "Not configured"} hint={currentComp?.agreement_version ?? ""} tone="gold" />
-        <StatCard label="Attributed revenue" value={formatKsh(stats.attributed)} />
+        <StatCard label="Attributed revenue (targets)" value={formatKsh(stats.attributed)} />
         <StatCard label="Commission calculated" value={formatKsh(stats.earned)} />
         <StatCard label="Commission approved" value={formatKsh(stats.approved)} tone="success" />
         <StatCard label="Commission paid / outstanding" value={`${formatKsh(stats.paid)} / ${formatKsh(stats.outstanding)}`} />
@@ -588,12 +594,16 @@ export function MyCommissionPage() {
           <div><span className="text-muted-foreground">Basis:</span> {currentComp ? labelize(currentComp.commission_basis) : "—"}</div>
           <div><span className="text-muted-foreground">Effective from:</span> {formatDate(currentComp?.effective_from)}</div>
         </div>
-        <p className="mt-2 text-xs text-muted-foreground">Commission is payable only on verified eligible collections matched to approved attribution and the compensation agreement in force at the collection date.</p>
+        <p className="mt-2 text-xs text-muted-foreground">
+          {currentComp?.commission_basis === "collected_murivest_fee"
+            ? "Associate Capital Analyst commission is 3% of the verified collected Murivest fee; attributed revenue is used only to measure revenue targets and never to calculate commission."
+            : "Commission is payable only on verified eligible collections matched to approved attribution and the compensation agreement in force at the collection date."}
+        </p>
       </Panel>
 
       <Panel title="Commission statement">
         {ws.ledger.length === 0 ? <EmptyState message="No commission entries yet." hint="Commission appears after a collection is verified against your approved attribution." /> : (
-          <DataTable columns={["Deal", "Attributed revenue", "Rate", "Commission", "Paid", "Outstanding", "Agreement", "Status / explanation"]}>
+          <DataTable columns={["Deal", "Attributed revenue (targets)", "Commission base", "Rate", "Commission", "Paid", "Outstanding", "Agreement", "Status / explanation"]}>
             {ws.ledger.map((l) => {
               const deal = ws.deals.find((d) => d.id === l.deal_id);
               const paid = ws.payments.filter((p) => p.commission_ledger_id === l.id && p.status !== "reversed").reduce((s, p) => s + Number(p.amount), 0);
@@ -604,6 +614,10 @@ export function MyCommissionPage() {
                     <p className="text-xs text-muted-foreground">{deal?.title} · {formatDate(l.created_at)}</p>
                   </Cell>
                   <Cell className="tabular-nums">{formatKsh(Number(l.reporting_attributed_revenue_kes))}</Cell>
+                  <Cell>
+                    <p className="tabular-nums">{formatKsh(Number(l.commission_base_kes ?? l.reporting_attributed_revenue_kes))}</p>
+                    <p className="text-xs text-muted-foreground">{labelize(l.commission_basis ?? "attributed_collected_revenue")}</p>
+                  </Cell>
                   <Cell muted>{formatPct(Number(l.commission_rate))}</Cell>
                   <Cell className="tabular-nums">{formatKsh(Number(l.reporting_commission_amount_kes))}</Cell>
                   <Cell className="tabular-nums">{formatKsh(paid)}</Cell>

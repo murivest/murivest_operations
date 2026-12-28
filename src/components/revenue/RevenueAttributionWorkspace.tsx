@@ -700,11 +700,14 @@ export function RevenueAttributionWorkspace({ mode = "attribution" }: { mode?: "
                     </div>
                   </div>
 
-                  <DataTable columns={["Employee", "Role", "Share", "Eligible collected revenue", "Attributed revenue", "Rate", "Preview commission", "Status", "Action"]}>
+                  <DataTable columns={["Employee", "Role", "Share", "Eligible collected revenue", "Attributed revenue (targets)", "Rate / basis", "Preview commission", "Status", "Action"]}>
                     {openAttributions.map((a) => {
                       const comp = currentComp(a.user_id);
                       const attributed = calculateEmployeeAttribution(eligibleCollected, Number(a.share));
-                      const commission = calculateEmployeeCommission(attributed, Number(comp?.commission_rate ?? 0));
+                      const commission = calculateEmployeeCommission(attributed, Number(comp?.commission_rate ?? 0), {
+                        commissionBasis: comp?.commission_basis,
+                        eligibleCollectedCompanyRevenue: eligibleCollected,
+                      });
                       const locked = ["verified", "approved", "reversed", "void"].includes(a.status);
                       return (
                         <Row key={a.id}>
@@ -713,7 +716,10 @@ export function RevenueAttributionWorkspace({ mode = "attribution" }: { mode?: "
                           <Cell className="tabular-nums">{formatPct(Number(a.share))}</Cell>
                           <Cell className="tabular-nums">{formatKsh(eligibleCollected)}</Cell>
                           <Cell className="tabular-nums">{formatKsh(Number(a.attributed_revenue ?? attributed))}</Cell>
-                          <Cell muted>{comp ? `${formatPct(Number(comp.commission_rate))} · ${comp.agreement_version}` : "No agreement"}</Cell>
+                          <Cell muted>
+                            <p>{comp ? `${formatPct(Number(comp.commission_rate))} · ${comp.agreement_version}` : "No agreement"}</p>
+                            {comp ? <p className="text-xs">{labelize(comp.commission_basis)}</p> : null}
+                          </Cell>
                           <Cell className="tabular-nums">{formatKsh(commission)}</Cell>
                           <Cell><StatusBadge tone={statusTone(a.status)}>{labelize(a.status)}</StatusBadge>{a.amendment_reason ? <p className="mt-1 text-[11px] text-muted-foreground">Amended: {a.amendment_reason}</p> : null}</Cell>
                           <Cell>
@@ -802,14 +808,16 @@ export function RevenueAttributionWorkspace({ mode = "attribution" }: { mode?: "
               {detailTab === "commission" ? (
                 <div className="space-y-3">
                   <p className="text-sm text-muted-foreground">
-                    Commission ledger entries are generated per verified collection and approved attribution, using the agreement rate applicable at collection. Review approvals and payments in <Link to="/app/admin/commission" className="text-primary underline" onClick={() => setOpenDealId(null)}>Commission Management</Link>.
+                    Commission ledger entries are generated per verified collection and approved attribution, using the basis and agreement rate applicable at collection. Associate Capital Analyst commission is calculated on the collected Murivest fee; attributed revenue is tracked for revenue targets only. Review approvals and payments in <Link to="/app/admin/commission" className="text-primary underline" onClick={() => setOpenDealId(null)}>Commission Management</Link>.
                   </p>
                   {openLedger.length === 0 ? <EmptyState message="No commission entries for this deal yet." hint="Approve the attribution schedule and verify an eligible collection." /> : (
-                    <DataTable columns={["Employee", "Attributed revenue", "Rate", "Commission", "Agreement", "Status"]}>
+                    <DataTable columns={["Employee", "Attributed revenue (targets)", "Commission base", "Basis", "Rate", "Commission", "Agreement", "Status"]}>
                       {openLedger.map((l) => (
                         <Row key={l.id}>
                           <Cell>{staffLabel(ws.profiles, l.user_id)}</Cell>
                           <Cell className="tabular-nums">{formatKsh(Number(l.reporting_attributed_revenue_kes))}</Cell>
+                          <Cell className="tabular-nums">{formatKsh(Number(l.commission_base_kes ?? l.reporting_attributed_revenue_kes))}</Cell>
+                          <Cell muted>{labelize(l.commission_basis ?? "attributed_collected_revenue")}</Cell>
                           <Cell>{formatPct(Number(l.commission_rate))}</Cell>
                           <Cell className="tabular-nums">{formatKsh(Number(l.reporting_commission_amount_kes))}</Cell>
                           <Cell muted>{l.agreement_version}</Cell>

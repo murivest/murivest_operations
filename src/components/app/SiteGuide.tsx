@@ -191,7 +191,7 @@ function buildSteps(can: (permission: string) => boolean, role: string | null): 
     },
     {
       title: "Commission management",
-      body: "Review every immutable commission ledger snapshot with employee, deal, contribution role, attribution share, attributed revenue, applicable career rate, agreement version and collection reference. Approve or reject commission, record partial or full payments with references, reverse payments with an audit trail, and export CSV or PDF statements. Approval and payment are separate permissions.",
+      body: "Review every immutable commission ledger snapshot with employee, deal, contribution role, attribution share, attributed revenue, commission basis/base, applicable career rate, agreement version and collection reference. Associate Capital Analyst commission is calculated on the collected Murivest fee, while attributed revenue is tracked for revenue targets only; other grades follow their approved agreement basis. Approve or reject commission, record partial or full payments with references, reverse payments with an audit trail, and export CSV or PDF statements. Approval and payment are separate permissions.",
       route: "/app/admin/commission",
       selector: PAGE_HEADER,
       permission: "commission.view_all",

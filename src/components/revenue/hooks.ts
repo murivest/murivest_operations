@@ -181,6 +181,8 @@ export type LedgerRow = {
   attributed_revenue: number;
   commission_rate: number;
   commission_amount: number;
+  commission_basis: string | null;
+  commission_base_kes: number | null;
   currency: string;
   exchange_rate: number;
   reporting_attributed_revenue_kes: number;

@@ -7,7 +7,7 @@
 //   • Search across terms, definitions and examples
 //   • Module quizzes (5 questions each) and a 20-question full exam,
 //     with per-question explanations and best scores in localStorage
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import {
@@ -404,6 +404,16 @@ function CommercialRealEstateTermsPage() {
   const { profile, session } = useAuth();
   const queryClient = useQueryClient();
   const userId = session?.user.id ?? profile?.id ?? null;
+
+  // Remove the legacy unscoped quiz-results key so older shared-browser data
+  // cannot linger; per-user records live under keyed storage.
+  useEffect(() => {
+    try {
+      window.localStorage.removeItem("mv-cre-terms-quiz-results-v1");
+    } catch {
+      // storage unavailable
+    }
+  }, []);
 
   const progressQ = useQuery({
     queryKey: ["course-lesson-progress", "commercial-real-estate-terms", userId],

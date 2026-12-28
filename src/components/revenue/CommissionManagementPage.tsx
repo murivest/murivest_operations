@@ -172,6 +172,8 @@ export function CommissionManagementPage() {
         contribution_role: attribution ? dealRoleLabel(attribution.role) : "",
         attribution_percentage: attribution?.share ?? "",
         attributed_revenue_kes: l.reporting_attributed_revenue_kes,
+        commission_basis: l.commission_basis ?? "",
+        commission_base_kes: l.commission_base_kes ?? l.reporting_attributed_revenue_kes,
         career_level: ws.compensation.find((c) => c.id === l.compensation_id)?.career_levels?.name ?? "",
         commission_rate: l.commission_rate,
         calculated_commission_kes: l.reporting_commission_amount_kes,
@@ -202,7 +204,7 @@ export function CommissionManagementPage() {
     <div className="space-y-5">
       <PageHeader
         title="Commission Management"
-        description="Review immutable commission snapshots, approve or reject, record partial or full payments with references, reverse payments with audit, and export statements."
+        description="Review immutable commission snapshots, approve or reject, record partial or full payments with references, reverse payments with audit, and export statements. Associate Capital Analyst commission is calculated on the collected Murivest fee; other grades follow their approved agreement basis."
         actions={
           <>
             <Button size="sm" variant="outline" onClick={() => downloadCsv("murivest-commissions.csv", exportRows())}>
@@ -245,7 +247,7 @@ export function CommissionManagementPage() {
 
       <Panel title="Commission register" description="Approval and payment are separate permissions. An employee cannot approve their own commission.">
         {rows.length === 0 ? <EmptyState message="No commission ledger entries match." hint="Entries are generated when a verified collection is matched to an approved attribution schedule." /> : (
-          <DataTable columns={["Employee", "Deal / role", "Attributed revenue", "Rate / agreement", "Commission", "Paid", "Outstanding", "Collection ref", "Status", "Actions"]}>
+          <DataTable columns={["Employee", "Deal / role", "Attributed revenue (targets)", "Commission base", "Rate / agreement", "Commission", "Paid", "Outstanding", "Collection ref", "Status", "Actions"]}>
             {rows.map((l) => {
               const deal = ws.deals.find((d) => d.id === l.deal_id);
               const attribution = ws.attributions.find((a) => a.id === l.attribution_id);
@@ -265,6 +267,10 @@ export function CommissionManagementPage() {
                     <p className="text-xs">{attribution ? dealRoleLabel(attribution.role) : l.entry_type} · {attribution ? formatPct(Number(attribution.share)) : ""}</p>
                   </Cell>
                   <Cell className="tabular-nums">{formatKsh(Number(l.reporting_attributed_revenue_kes))}</Cell>
+                  <Cell>
+                    <p className="tabular-nums">{formatKsh(Number(l.commission_base_kes ?? l.reporting_attributed_revenue_kes))}</p>
+                    <p className="text-xs text-muted-foreground">{labelize(l.commission_basis ?? "attributed_collected_revenue")}</p>
+                  </Cell>
                   <Cell muted>
                     <p>{formatPct(Number(l.commission_rate))} · {l.agreement_version}</p>
                     <p className="text-xs">{collection?.payment_reference ? `Collection ${collection.payment_reference}` : `Collection ${l.revenue_collection_id.slice(0, 8)}`}</p>
