@@ -14,7 +14,7 @@ export type PropertiesSearch = {
   internalType: string;
 };
 
-export function propertySearch(view: PropertyView = "internal"): PropertiesSearch {
+export function propertySearch(view: PropertyView = "portfolio"): PropertiesSearch {
   return {
     view,
     market: "all",

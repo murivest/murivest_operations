@@ -13,6 +13,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as InterviewAcceleratorRouteImport } from './routes/interview-accelerator'
 import { Route as AuthenticatedAppRouteImport } from './routes/_authenticated/app'
+import { Route as AuthenticatedStudioRouteImport } from './routes/_authenticated/studio'
 import { Route as AuthCallbackRouteImport } from './routes/auth.callback'
 import { Route as AuthLoginRouteImport } from './routes/auth.login'
 import { Route as AuthResetPasswordRouteImport } from './routes/auth.reset-password'
@@ -124,6 +125,11 @@ const InterviewAcceleratorRoute = InterviewAcceleratorRouteImport.update({
 const AuthenticatedAppRoute = AuthenticatedAppRouteImport.update({
   id: '/app',
   path: '/app',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedStudioRoute = AuthenticatedStudioRouteImport.update({
+  id: '/studio',
+  path: '/studio',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
 const AuthCallbackRoute = AuthCallbackRouteImport.update({
@@ -666,6 +672,7 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/interview-accelerator': typeof InterviewAcceleratorRoute
   '/app': typeof AuthenticatedAppRouteWithChildren
+  '/studio': typeof AuthenticatedStudioRoute
   '/auth/callback': typeof AuthCallbackRoute
   '/auth/login': typeof AuthLoginRoute
   '/auth/reset-password': typeof AuthResetPasswordRoute
@@ -763,6 +770,7 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/interview-accelerator': typeof InterviewAcceleratorRoute
+  '/studio': typeof AuthenticatedStudioRoute
   '/auth/callback': typeof AuthCallbackRoute
   '/auth/login': typeof AuthLoginRoute
   '/auth/reset-password': typeof AuthResetPasswordRoute
@@ -863,6 +871,7 @@ export interface FileRoutesById {
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
   '/interview-accelerator': typeof InterviewAcceleratorRoute
   '/_authenticated/app': typeof AuthenticatedAppRouteWithChildren
+  '/_authenticated/studio': typeof AuthenticatedStudioRoute
   '/auth/callback': typeof AuthCallbackRoute
   '/auth/login': typeof AuthLoginRoute
   '/auth/reset-password': typeof AuthResetPasswordRoute
@@ -963,6 +972,7 @@ export interface FileRouteTypes {
     | '/'
     | '/interview-accelerator'
     | '/app'
+    | '/studio'
     | '/auth/callback'
     | '/auth/login'
     | '/auth/reset-password'
@@ -1060,6 +1070,7 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/interview-accelerator'
+    | '/studio'
     | '/auth/callback'
     | '/auth/login'
     | '/auth/reset-password'
@@ -1159,6 +1170,7 @@ export interface FileRouteTypes {
     | '/_authenticated'
     | '/interview-accelerator'
     | '/_authenticated/app'
+    | '/_authenticated/studio'
     | '/auth/callback'
     | '/auth/login'
     | '/auth/reset-password'
@@ -1303,6 +1315,13 @@ declare module '@tanstack/react-router' {
       path: '/app'
       fullPath: '/app'
       preLoaderRoute: typeof AuthenticatedAppRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/studio': {
+      id: '/_authenticated/studio'
+      path: '/studio'
+      fullPath: '/studio'
+      preLoaderRoute: typeof AuthenticatedStudioRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/auth/callback': {
@@ -2209,10 +2228,12 @@ const AuthenticatedAppRouteWithChildren =
 
 interface AuthenticatedRouteRouteChildren {
   AuthenticatedAppRoute: typeof AuthenticatedAppRouteWithChildren
+  AuthenticatedStudioRoute: typeof AuthenticatedStudioRoute
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedAppRoute: AuthenticatedAppRouteWithChildren,
+  AuthenticatedStudioRoute: AuthenticatedStudioRoute,
 }
 
 const AuthenticatedRouteRouteWithChildren =

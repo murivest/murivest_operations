@@ -122,7 +122,7 @@ function buildSteps(can: (permission: string) => boolean, role: string | null): 
     },
     {
       title: "Property portfolio",
-      body: "Switch to the Property portfolio tab on the Properties page to explore read-only listings imported from Murivest's configured Sanity content projects. Filter by country, market, asset class, status, price range and currency, then open a listing for its descriptions, photos, metrics, documents and source provenance. Administrators with import permission can refresh the listings with Import latest listings; imports never change the internal property register.",
+      body: "The Properties page opens on the read-only Property portfolio imported from Murivest's configured Sanity content projects. Filter by country, market, asset class, status, price range and currency, then open a listing for its descriptions, photos, metrics, attached property documents and source provenance. Document-library files from Sanity also appear at the top of the portfolio. Open Sanity Studio from the sidebar or /studio to manage source properties and documents; administrators with import permission refresh everything with Import latest listings. Imports never change the internal asset register, which remains available on the Internal asset register tab.",
       route: "/app/properties",
       selector: PAGE_HEADER,
       permission: "properties.view",

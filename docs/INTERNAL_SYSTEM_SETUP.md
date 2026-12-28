@@ -17,6 +17,7 @@ Apply the repository migrations in timestamp order, including:
 9. `supabase/migrations/20261222000007_seed_revenue_training_module.sql` (seeds training module M13)
 10. `supabase/migrations/20261223000001_notifications_everywhere.sql` (universal email/app/device notifications; payment, claim, account and revenue workflow alerts)
 11. `supabase/migrations/20261223000002_recurring_reminders_and_calendar.sql` (task recurrence, automatic next cycles, recurring outcome/task/target reminders, reminder dedupe log)
+12. `supabase/migrations/20261227000001_property_portfolio_documents.sql` (per-property documents and synced document-library assets for the Properties tab)
 
 Deploy `supabase/functions/send-email/index.ts` after the migrations. Run the usual SQL lint/type checks in CI where available.
 
@@ -25,7 +26,7 @@ The retained/new tables include:
 - `staff_login_aliases`, plus dual-recipient `email_queue` recipient metadata.
 - `staff_targets` / `staff_target_progress` (existing role targets) and `employee_targets` (group, department and individual targets).
 - `storage_connections`, service-only `storage_connection_credentials`, `storage_files`, `storage_permissions`, `storage_audit_logs` and `storage_sync_jobs`.
-- `sanity_property_sources`, `imported_properties` and `property_import_runs`.
+- `sanity_property_sources`, `imported_properties`, `imported_property_documents` and `property_import_runs`.
 - `career_levels`, versioned `employee_compensation`, `revenue_sources`, `revenue_invoices`, `revenue_collections`, `deal_revenue`, `commission_ledger`, `commission_payments`, `performance_scorecards`, `performance_reviews`, `career_progressions`, `compensation_records`, `revenue_audit_logs` and `approval_requests`.
 - Retired: `email_requests` and all `email_requests.*` permissions (removed from routes, navigation and database).
 
@@ -96,20 +97,23 @@ The app itself implements the corresponding live operations:
 
 The text attachment is not an inventory and is not imported. Only live OneDrive responses populate the explorer. Staff with contribution rights can create real folders on demand.
 
-## 4. Sanity property import
+## 4. Sanity property import and Studio
 
 Keep project IDs/tokens in server-only variables shown in `.env.example`. Three configured groups are supported directly: central portfolio, country listings and auction listings. Add more projects through the optional JSON setting without placing tokens in frontend variables.
 
+**Properties** in the sidebar, and `/app/properties`, now open on the read-only **Property portfolio** first; the internal asset register remains available on its tab. Signed-in staff can access Sanity Studio through `/studio` (also linked as **Sanity Studio** under Properties & Deals). `/studio` redirects to the hosted Studio at `https://murivest.com/studio`; set `VITE_SANITY_STUDIO_URL` if that address changes. The Studio is served with `X-Frame-Options: DENY`, so it opens as a direct navigation rather than an iframe.
+
 An administrator with `properties.import` opens **Properties -> Property portfolio -> Import latest listings**. The importer:
 
-- Queries all seven supplied schemas in the defined order: `opportunity`, `property`, `ukProperty`, `uaeProperty`, `sgProperty`, `usProperty`, `auctionProperty`.
-- Imports only relevant property fields, Portable Text, finance/lease/fact metrics, media metadata and source-declared attribution; it excludes KYC/buyer payloads.
+- Queries all seven supplied schemas in the defined order: `opportunity`, `property`, `ukProperty`, `uaeProperty`, `sgProperty`, `usProperty`, `auctionProperty`, plus the standalone document types `documentAsset`/`document`.
+- Imports property fields, Portable Text or plain-text descriptions, prices and currencies, finance/lease/fact metrics, media metadata and source-declared broker/agent attribution; it excludes KYC/buyer payloads.
+- Syncs attached property documents (brochures, business cases, floor plans, linked document assets) into `imported_properties.documents`, and standalone document-library files into `imported_property_documents`.
 - Uses the actual project, dataset, type and document ID as the unique provenance key.
-- Upserts current records and deactivates records no longer returned by that source.
+- Upserts current records and deactivates records and documents no longer returned by that source.
 - Never edits `public.properties` or source Sanity documents.
-- Records source errors and import-run counts for diagnosis.
+- Records source errors and import-run counts for diagnosis. Server-side permission checks read the staff role and `role_permissions` directly rather than calling the authenticated-only `has_permission()` RPC.
 
-Staff can filter by country, off-market/auction, asset class, status, text and price range. Price ranges require one selected currency, preventing meaningless comparisons across different currencies. Details show all supplied descriptions, metrics, images, lease/fact/auction sections and provenance. Auction attribution uses `sellingParty`/`auctionHouse`; the supplied schemas do not contain a general listing-agent field, so the UI says when attribution was not supplied rather than inventing it.
+Staff can filter by country, off-market/auction, asset class, status, text and price range. Price ranges require one selected currency, preventing meaningless comparisons across different currencies. Price bases such as "Price on Application" are preserved when no amount is published. The Properties tab shows document-library files and per-listing document links; detail pages show all supplied descriptions, metrics, images, property documents, lease/fact/auction sections and provenance. Auction attribution uses `sellingParty`/`auctionHouse`; broker/agent details are shown only when supplied by the source.
 
 ## 5. Revenue attribution, commission, compensation, performance & career system
 

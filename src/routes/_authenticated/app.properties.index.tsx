@@ -14,6 +14,7 @@ import {
   EmptyState,
   LoadingState,
   PageHeader,
+  Panel,
   Row,
   SearchInput,
   StatusBadge,
@@ -29,14 +30,14 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { DISCOVER_SOURCE_OPTIONS, type DiscoverSource } from "@/sanity/schemaTypes/portfolio";
-import type { ImportedProperty } from "@/sanity/schemaTypes/portfolio-types";
+import type { ImportedPortfolioDocument, ImportedProperty } from "@/sanity/schemaTypes/portfolio-types";
 import type { PropertiesSearch, PropertyView } from "@/lib/property-search";
 
 const ALL = "all";
 
 export const Route = createFileRoute("/_authenticated/app/properties/")({
   validateSearch: (search: Record<string, unknown>): PropertiesSearch => ({
-    view: search["view"] === "portfolio" ? "portfolio" : "internal",
+    view: search["view"] === "internal" ? "internal" : "portfolio",
     market: DISCOVER_SOURCE_OPTIONS.some((option) => option.key === search["market"])
       ? (search["market"] as DiscoverSource)
       : "all",
@@ -64,7 +65,7 @@ function PropertiesPage() {
     <div className="space-y-5">
       <PageHeader
         title="Properties"
-        description="Review the internal asset register or explore read-only property listings imported from the configured content projects."
+        description="Explore the read-only Sanity property portfolio and its synced documents, or switch to the internal asset register."
         actions={<RegisterActions view={search.view} />}
       />
 
@@ -72,18 +73,18 @@ function PropertiesPage() {
         <Button
           type="button"
           size="sm"
-          variant={search.view === "internal" ? "default" : "ghost"}
-          onClick={() => updateSearch({ view: "internal" })}
-        >
-          Internal asset register
-        </Button>
-        <Button
-          type="button"
-          size="sm"
           variant={search.view === "portfolio" ? "default" : "ghost"}
           onClick={() => updateSearch({ view: "portfolio" })}
         >
           Property portfolio
+        </Button>
+        <Button
+          type="button"
+          size="sm"
+          variant={search.view === "internal" ? "default" : "ghost"}
+          onClick={() => updateSearch({ view: "internal" })}
+        >
+          Internal asset register
         </Button>
       </div>
 
@@ -98,7 +99,13 @@ function PropertiesPage() {
 
 function RegisterActions({ view }: { view: PropertyView }) {
   const { can } = useAuth();
-  if (view === "portfolio") return null;
+  if (view === "portfolio") {
+    return (
+      <Button asChild size="sm" variant="outline">
+        <Link to="/studio">Open Sanity Studio</Link>
+      </Button>
+    );
+  }
   return can("worklog.create") ? (
     <Button asChild size="sm">
       <Link to="/app/work-log">+ Log Work Done</Link>
@@ -207,12 +214,15 @@ function InternalProperties({
 
 type PortfolioResponse = {
   properties: ImportedProperty[];
+  documents?: ImportedPortfolioDocument[];
   sources: { source_key: string; display_name: string; last_sync_completed_at: string | null; last_error: string | null }[];
 };
 type SyncResponse = {
   status: string;
   upserted: number;
   deactivated: number;
+  documentsUpserted?: number;
+  documentsDeactivated?: number;
   sources: { displayName: string; fetched: number; error?: string }[];
 };
 
@@ -233,16 +243,19 @@ function ImportedProperties({
     onSuccess: async (summary) => {
       await portfolio.refetch();
       const failures = summary.sources.filter((source) => source.error);
+      const documentCount = summary.documentsUpserted ?? 0;
+      const importedLabel = `${summary.upserted} propert${summary.upserted === 1 ? "y" : "ies"} and ${documentCount} document${documentCount === 1 ? "" : "s"} imported`;
       if (failures.length) {
-        toast.warning(`${summary.upserted} properties imported; ${failures.length} source${failures.length === 1 ? "" : "s"} need attention.`);
+        toast.warning(`${importedLabel}; ${failures.length} source${failures.length === 1 ? "" : "s"} need attention.`);
       } else {
-        toast.success(`${summary.upserted} properties imported from ${summary.sources.length} configured sources.`);
+        toast.success(`${importedLabel} from ${summary.sources.length} configured source${summary.sources.length === 1 ? "" : "s"}.`);
       }
     },
     onError: (error) => toast.error(error instanceof Error ? error.message : "The property import failed."),
   });
 
   const properties = useMemo(() => portfolio.data?.properties ?? [], [portfolio.data?.properties]);
+  const portfolioDocuments = useMemo(() => portfolio.data?.documents ?? [], [portfolio.data?.documents]);
   const assetClasses = useMemo(() => uniqueValues(properties.map((property) => property.asset_class)), [properties]);
   const statuses = useMemo(() => uniqueValues(properties.map((property) => property.status)), [properties]);
   const currencies = useMemo(() => uniqueValues(properties.filter((property) => property.price_amount !== null).map((property) => property.price_currency)), [properties]);
@@ -303,10 +316,41 @@ function ImportedProperties({
       </p>
       <PropertyFilterCount rows={rows.length} total={properties.length} noun="listing" />
 
+      {portfolioDocuments.length > 0 ? (
+        <Panel
+          title="Property documents from Sanity"
+          description="Document-library files synced from the configured Sanity projects. Open a document directly or manage the source in Sanity Studio."
+          actions={
+            <Button asChild size="sm" variant="outline">
+              <Link to="/studio">Sanity Studio</Link>
+            </Button>
+          }
+        >
+          <div className="grid gap-3 md:grid-cols-2">
+            {portfolioDocuments.map((document) => (
+              <div key={document.id} className="flex items-start justify-between gap-3 rounded-sm border border-border/70 p-3">
+                <div className="min-w-0">
+                  <p className="truncate text-sm font-medium text-foreground">{document.title}</p>
+                  <p className="mt-0.5 text-xs text-muted-foreground">
+                    {[label(document.doc_type || document.document_type), document.file_extension?.toUpperCase(), document.publish_date ? new Date(document.publish_date).getFullYear() : null].filter(Boolean).join(" · ")}
+                  </p>
+                  {document.description ? <p className="mt-1 line-clamp-2 text-xs text-muted-foreground">{document.description}</p> : null}
+                </div>
+                {document.file_url ? (
+                  <a href={document.file_url} target="_blank" rel="noopener noreferrer" className="shrink-0 text-xs font-medium text-primary hover:underline">Open</a>
+                ) : (
+                  <span className="shrink-0 text-xs text-muted-foreground">No file</span>
+                )}
+              </div>
+            ))}
+          </div>
+        </Panel>
+      ) : null}
+
       {portfolio.isLoading ? <LoadingState label="Loading property portfolio…" /> : portfolio.isError ? (
         <EmptyState message="Could not load the property portfolio." hint={portfolio.error instanceof Error ? portfolio.error.message : "An administrator may need to run the first import."} />
       ) : (
-        <DataTable columns={["Property", "Market", "Asset class", "Price guidance", "Status", "Source", ""]} empty={rows.length === 0}>
+        <DataTable columns={["Property", "Market", "Asset class", "Price guidance", "Status", "Documents", "Source", ""]} empty={rows.length === 0}>
           {rows.map((property) => (
             <Row key={property.id}>
               <Cell><p className="font-medium">{property.title}</p><p className="text-xs text-muted-foreground">{text(property.reference_code || property.document_type)}</p><p className="mt-1 line-clamp-2 max-w-md text-xs text-muted-foreground">{text(property.summary)}</p></Cell>
@@ -314,6 +358,20 @@ function ImportedProperties({
               <Cell muted>{text(property.asset_class ? label(property.asset_class) : null)}</Cell>
               <Cell muted>{importedPrice(property)}</Cell>
               <Cell><StatusBadge tone={statusTone(property.status ?? "")}>{label(property.status || "unlisted")}</StatusBadge></Cell>
+              <Cell muted>
+                {property.documents?.length ? (
+                  <div className="space-y-1">
+                    {property.documents.slice(0, 3).map((document) => (
+                      <a key={document.url} href={document.url} target="_blank" rel="noopener noreferrer" className="block whitespace-nowrap text-xs font-medium text-primary hover:underline">
+                        {document.label}
+                      </a>
+                    ))}
+                    {property.documents.length > 3 ? <span className="text-xs text-muted-foreground">+{property.documents.length - 3} more</span> : null}
+                  </div>
+                ) : (
+                  "None"
+                )}
+              </Cell>
               <Cell muted><p>{sourceNames.get(property.source?.source_key ?? "") || property.source?.display_name || "Configured portfolio"}</p><p className="mt-1 text-xs">{property.document_type}</p></Cell>
               <Cell><Link to="/app/properties/imported/$importId" params={{ importId: property.id }} className="text-xs font-medium text-primary hover:underline">View listing</Link></Cell>
             </Row>
@@ -348,6 +406,7 @@ function matchesMarket(property: ImportedProperty, market: DiscoverSource): bool
 
 function importedPrice(property: ImportedProperty): string {
   if (property.price_amount !== null) return `${formatMoney(property.price_amount, property.price_currency || "KES")}${property.price_basis ? ` · ${property.price_basis}` : ""}`;
+  if (property.price_basis) return property.price_basis;
   if (property.guide_price) return `Guide: ${property.guide_price}`;
   if (property.reserve_price) return `Reserve: ${property.reserve_price}`;
   return "Not disclosed";

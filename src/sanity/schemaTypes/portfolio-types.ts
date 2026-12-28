@@ -9,6 +9,41 @@ export type PortableTextBlock = {
   [key: string]: unknown;
 };
 
+export type ImportedPropertyDocument = {
+  label: string;
+  url: string;
+  file_name?: string | null;
+  extension?: string | null;
+  mime_type?: string | null;
+  size?: number | null;
+  source_field?: string;
+  document_id?: string | null;
+};
+
+export type ImportedPortfolioDocument = {
+  id: string;
+  source_id: string;
+  project_id: string;
+  dataset: string;
+  document_id: string;
+  document_type: string;
+  title: string;
+  doc_type: string | null;
+  description: string | null;
+  access_tier: string | null;
+  file_url: string | null;
+  file_name: string | null;
+  file_extension: string | null;
+  file_size: number | null;
+  mime_type: string | null;
+  downloadable: boolean | null;
+  published: boolean | null;
+  publish_date: string | null;
+  linked_property_document_id: string | null;
+  synced_at: string;
+  source?: { source_key: string; display_name: string } | null;
+};
+
 export type ImportedProperty = {
   id: string;
   project_id: string;
@@ -45,6 +80,7 @@ export type ImportedProperty = {
   conditions_of_sale: Record<string, unknown>;
   coordinates: { lat?: number; lng?: number; zoom?: number } | null;
   images: { url: string; alt?: string | null; key?: string }[];
+  documents: ImportedPropertyDocument[];
   attribution: Record<string, unknown>;
   public_detail_url: string | null;
   auction_url: string | null;

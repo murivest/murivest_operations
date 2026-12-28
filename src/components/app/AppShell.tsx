@@ -114,6 +114,7 @@ const NAV: NavGroup[] = [
     icon: Building2,
     items: [
       { to: "/app/properties", label: "Properties", icon: Building2, permission: "properties.view" },
+      { to: "/studio", label: "Sanity Studio", icon: FileCheck, permission: "properties.view" },
       { to: "/app/lettings", label: "Lettings", icon: Building2, permission: "lettings.view" },
       { to: "/app/auctions", label: "Auctions", icon: ClipboardList, permission: "auctions.view" },
       { to: "/app/auctions/properties", label: "Auction properties", icon: Building2, permission: "auctions.view" },

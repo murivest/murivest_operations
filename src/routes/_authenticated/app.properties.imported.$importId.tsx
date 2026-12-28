@@ -31,6 +31,13 @@ function ImportedPropertyPage() {
   const sellingParty = stringValue(attribution.selling_party);
   const auctionHouse = stringValue(attribution.auction_house);
   const viewingDetails = stringValue(attribution.viewing_details);
+  const broker = recordValue(attribution.broker);
+  const brokerName = stringValue(broker["name"]);
+  const brokerTitle = stringValue(broker["title"]);
+  const brokerEmail = stringValue(broker["email"]);
+  const brokerPhone = stringValue(broker["phone"]);
+  const developer = stringValue(attribution.developer);
+  const documents = property.documents ?? [];
   const publicUrl = property.public_detail_url || property.auction_url;
 
   return (
@@ -70,7 +77,7 @@ function ImportedPropertyPage() {
 
           <Panel title="Financial & investment metrics" description="Undisclosed values remain blank rather than being estimated.">
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              <DetailItem label={property.price_basis ? `Price · ${property.price_basis}` : "Price"} value={priceValue(property)} />
+              <DetailItem label={property.price_basis && property.price_amount !== null ? `Price · ${property.price_basis}` : "Price"} value={priceValue(property)} />
               <DetailItem label="Guide price" value={text(property.guide_price)} />
               <DetailItem label="Reserve price" value={text(property.reserve_price)} />
               <DetailItem label="Minimum ticket" value={moneyOrBlank(property.investment_size_min, property.price_currency)} />
@@ -111,11 +118,38 @@ function ImportedPropertyPage() {
           <Panel title="Listing attribution" description="Only source-declared parties are shown.">
             <div className="space-y-4">
               {sellingParty ? <DetailItem label="Selling party" value={sellingParty} /> : null}
-              {auctionHouse ? <DetailItem label="Auction house / listing contact" value={auctionHouse} /> : null}
+              {auctionHouse ? <DetailItem label="Auction house" value={auctionHouse} /> : null}
               {viewingDetails ? <DetailItem label="Viewing details" value={viewingDetails} /> : null}
               {linkedOpportunity ? <DetailItem label="Linked opportunity" value={linkedOpportunity} /> : null}
-              {!sellingParty && !auctionHouse && !linkedOpportunity ? <p className="text-sm text-muted-foreground">No listing-agent attribution is stored in this source record.</p> : null}
+              {brokerName || brokerTitle ? <DetailItem label="Listing contact" value={[brokerName, brokerTitle].filter(Boolean).join(" · ")} /> : null}
+              {brokerEmail ? <DetailItem label="Contact email" value={brokerEmail} /> : null}
+              {brokerPhone ? <DetailItem label="Contact phone" value={brokerPhone} /> : null}
+              {developer ? <DetailItem label="Developer" value={developer} /> : null}
+              {!sellingParty && !auctionHouse && !linkedOpportunity && !brokerName && !brokerTitle && !brokerEmail && !developer ? <p className="text-sm text-muted-foreground">No listing-agent attribution is stored in this source record.</p> : null}
             </div>
+          </Panel>
+
+          <Panel title="Property documents" description="Source documents attached to this property in Sanity.">
+            {documents.length ? (
+              <div className="space-y-3">
+                {documents.map((document, index) => (
+                  <div key={`${document.url}-${index}`} className="rounded-sm border border-border/70 p-3">
+                    <p className="text-sm font-medium text-foreground">{document.label}</p>
+                    <p className="mt-0.5 break-all text-xs text-muted-foreground">
+                      {[document.file_name, document.extension?.toUpperCase(), document.size ? formatFileSize(document.size) : null].filter(Boolean).join(" · ")}
+                    </p>
+                    <a href={document.url} target="_blank" rel="noopener noreferrer" className="mt-1.5 inline-block text-xs font-medium text-primary hover:underline">
+                      Open document
+                    </a>
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <p className="text-sm text-muted-foreground">No documents are attached to this source record.</p>
+            )}
+            <Button asChild variant="outline" className="mt-4 w-full">
+              <Link to="/studio">Open Sanity Studio</Link>
+            </Button>
           </Panel>
 
           <Panel title="Property details">
@@ -149,7 +183,9 @@ function ImportedPropertyPage() {
 }
 
 function priceValue(property: ImportedProperty): string {
-  return property.price_amount !== null ? formatMoney(property.price_amount, property.price_currency || "KES") : "Not disclosed";
+  if (property.price_amount !== null) return formatMoney(property.price_amount, property.price_currency || "KES");
+  if (property.price_basis) return property.price_basis;
+  return "Not disclosed";
 }
 
 function moneyOrBlank(value: number | null | undefined, currency: string | null): string {
@@ -167,7 +203,7 @@ function moneyFields(property: ImportedProperty): { label: string; value: string
     { key: "occupancyPct", label: "Occupancy", kind: "percent" },
     { key: "waultYears", label: "WAULT", kind: "years" },
   ];
-  return definitions.map((definition) => {
+  const base = definitions.map((definition) => {
     const value = property.financials[definition.key];
     const numeric = typeof value === "number" && Number.isFinite(value) ? value : null;
     return {
@@ -175,17 +211,123 @@ function moneyFields(property: ImportedProperty): { label: string; value: string
       value: numeric === null ? "Not disclosed" : definition.kind === "money" ? moneyOrBlank(numeric, currency) : formatNumber(numeric, definition.kind === "percent" ? "%" : " years"),
     };
   });
+  const extras: { key: string; label: string; kind: "money" | "number" | "text" }[] = [
+    { key: "monthlyIncome", label: "Monthly income", kind: "money" },
+    { key: "yieldText", label: "Yield / ROI", kind: "text" },
+    { key: "totalROI", label: "Total ROI", kind: "text" },
+    { key: "appreciationRate", label: "Appreciation", kind: "text" },
+    { key: "paybackPeriod", label: "Payback period", kind: "text" },
+  ];
+  const extraRows = extras.flatMap((definition) => {
+    const value = property.financials[definition.key];
+    if (value === null || value === undefined || value === "") return [];
+    if (definition.kind === "money") {
+      const numeric = typeof value === "number" ? value : parseNumeric(value);
+      if (numeric === null) return [];
+      return [{ label: definition.label, value: moneyOrBlank(numeric, currency) }];
+    }
+    if (definition.kind === "number") {
+      const numeric = typeof value === "number" ? value : parseNumeric(value);
+      return numeric === null ? [] : [{ label: definition.label, value: formatNumber(numeric) }];
+    }
+    return [{ label: definition.label, value: String(value) }];
+  });
+  return [...base, ...extraRows];
 }
 
 function factMetrics(property: ImportedProperty): { label: string; value: string }[] {
   const names: Record<string, string> = {
-    saleType: "Sale type", tenure: "Tenure", subtype: "Subtype", buildingClass: "Building class", yearBuilt: "Year built", pricePerSf: "Price per sq ft", grossAnnualRent: "Gross annual rent", tenancy: "Tenancy", buildingHeight: "Stories", far: "Floor area ratio", lotSizeAc: "Lot size (acres)", buildingSf: "Building area (sq ft)", occupancy: "Occupancy (%)", noi: "NOI",
+    saleType: "Sale type",
+    tenure: "Tenure",
+    subtype: "Subtype",
+    buildingClass: "Building class",
+    yearBuilt: "Year built",
+    pricePerSf: "Price per sq ft",
+    grossAnnualRent: "Gross annual rent",
+    tenancy: "Tenancy",
+    buildingHeight: "Stories",
+    far: "Floor area ratio",
+    lotSizeAc: "Lot size (acres)",
+    buildingSf: "Building area (sq ft)",
+    occupancy: "Occupancy (%)",
+    noi: "NOI",
+    propertyType: "Property type",
+    bedrooms: "Bedrooms",
+    bathrooms: "Bathrooms",
+    parkingSpaces: "Parking spaces",
+    floor: "Floor",
+    developer: "Developer",
+    developmentName: "Development",
+    buildingName: "Building",
+    industrialType: "Industrial type",
+    landTenure: "Land tenure",
+    paymentPlan: "Payment plan",
+    completionDate: "Completion date",
+    serviceCharge: "Service charge",
+    referenceCode: "Reference code",
+    zipCode: "Postcode",
+    address: "Address",
+    emirate: "Emirate",
+    community: "Community",
+    squareFootage: "Square footage",
+    sizeSqft: "Size (sq ft)",
+    grossFloorArea: "Gross floor area (sq ft)",
+    siteArea: "Site area",
+    annualYield: "Annual yield",
+    yield: "Yield",
+    occupancyRate: "Occupancy rate",
   };
-  return Object.entries(names).map(([key, labelText]) => {
-    const value = property.facts[key];
-    const rendered = typeof value === "number" ? String(value) : typeof value === "string" ? value : "Not disclosed";
-    return { label: labelText, value: rendered };
-  });
+  const rows: { label: string; value: string }[] = [];
+  const seen = new Set<string>();
+  const addRow = (key: string, labelText: string, value: unknown) => {
+    const rendered = renderFactValue(value);
+    if (!rendered) return;
+    rows.push({ label: labelText, value: rendered });
+    seen.add(key);
+  };
+  for (const [key, labelText] of Object.entries(names)) {
+    if (key in property.facts) addRow(key, labelText, property.facts[key]);
+  }
+  for (const [key, value] of Object.entries(property.facts)) {
+    if (seen.has(key)) continue;
+    addRow(key, factLabel(key), value);
+  }
+  return rows;
+}
+
+function factLabel(key: string): string {
+  return key
+    .replace(/[_-]+/g, " ")
+    .replace(/([a-z0-9])([A-Z])/g, "$1 $2")
+    .replace(/\b\w/g, (letter) => letter.toUpperCase());
+}
+
+function renderFactValue(value: unknown): string | null {
+  if (value === null || value === undefined) return null;
+  if (typeof value === "boolean") return value ? "Yes" : "No";
+  if (typeof value === "number") return Number.isFinite(value) ? value.toLocaleString("en-US", { maximumFractionDigits: 2 }) : null;
+  if (typeof value === "string") return value.trim() || null;
+  if (Array.isArray(value)) {
+    const parts = value.map((item) => (typeof item === "string" || typeof item === "number" ? String(item) : null)).filter(Boolean);
+    return parts.length ? parts.join(", ") : null;
+  }
+  return null;
+}
+
+function parseNumeric(value: unknown): number | null {
+  if (typeof value === "number" && Number.isFinite(value)) return value;
+  if (typeof value !== "string") return null;
+  const match = value.replace(/,/g, "").match(/-?\d+(?:\.\d+)?/);
+  if (!match) return null;
+  const parsed = Number(match[0]);
+  return Number.isFinite(parsed) ? parsed : null;
+}
+
+function formatFileSize(bytes: number): string {
+  if (!Number.isFinite(bytes) || bytes <= 0) return "";
+  if (bytes < 1024) return `${bytes} B`;
+  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(bytes < 10240 ? 1 : 0)} KB`;
+  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
 }
 
 function conditionMetrics(property: ImportedProperty): { label: string; value: string }[] {
@@ -196,6 +338,11 @@ function conditionMetrics(property: ImportedProperty): { label: string; value: s
 }
 
 function PortableTextContent({ value, empty }: { value: unknown; empty: string }) {
+  if (typeof value === "string") {
+    const paragraphs = value.split(/\r?\n/).map((line) => line.trim()).filter(Boolean);
+    if (!paragraphs.length) return <p className="text-sm text-muted-foreground">{empty}</p>;
+    return <div className="space-y-3 text-sm leading-6 text-foreground">{paragraphs.map((paragraph, index) => <p key={index}>{paragraph}</p>)}</div>;
+  }
   if (!Array.isArray(value) || value.length === 0) return <p className="text-sm text-muted-foreground">{empty}</p>;
   const blocks = value.filter((block): block is PortableTextBlock => !!block && typeof block === "object");
   if (!blocks.length) return <p className="text-sm text-muted-foreground">{empty}</p>;
@@ -228,6 +375,9 @@ function stringArray(value: unknown): string[] {
 }
 function stringValue(value: unknown): string | null {
   return typeof value === "string" && value.trim() ? value : null;
+}
+function recordValue(value: unknown): Record<string, unknown> {
+  return value !== null && typeof value === "object" && !Array.isArray(value) ? (value as Record<string, unknown>) : {};
 }
 function label(value: string): string {
   return value.replace(/_/g, " ").replace(/\b\w/g, (letter) => letter.toUpperCase());
