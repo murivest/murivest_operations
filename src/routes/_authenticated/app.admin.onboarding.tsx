@@ -122,8 +122,8 @@ type AttentionItem = {
  const CAREER_LADDER = [
    {
      role: "Associate Capital Analyst",
-     salary: "None — commission-only (1%)",
-     commission: "1%",
+     salary: "None — commission-only (3%)",
+     commission: "3%",
      focus: "Generate quality leads and close deals — KES 2.5M annual revenue target",
    },
    {
@@ -824,7 +824,7 @@ function AdminOnboardingPage() {
           : ""),
       commission:
         v.commission ||
-        (value === "independent_referral" ? "1% of eligible Murivest fee revenue" : ""),
+        (value === "independent_referral" ? "3% of eligible Murivest fee revenue" : ""),
     }));
   }
 

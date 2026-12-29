@@ -809,7 +809,7 @@ function OnboardingPage() {
               <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-muted-foreground">
                 <li>Commission-only engagement: no retainer or salary is payable.</li>
                 <li>
-                  Success commission: 1% of eligible Murivest fee revenue, subject to the
+                  Success commission: 3% of eligible Murivest fee revenue, subject to the
                   successful-sale conditions in Part E.
                 </li>
               </ul>
@@ -938,7 +938,7 @@ function OnboardingPage() {
             <p className="text-sm font-semibold text-foreground">E2. Success Commission</p>
             <p className={`${BODY_CLS} mt-2`}>The Associate is entitled to:</p>
             <p className="mt-1 text-sm font-semibold text-foreground">
-              1% of eligible Murivest fee revenue
+              3% of eligible Murivest fee revenue
             </p>
             <p className={`${BODY_CLS} mt-1`}>
               attributable to the associate's qualifying introduction.
