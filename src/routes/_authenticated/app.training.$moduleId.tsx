@@ -45,6 +45,7 @@ import {
 import { useAuth } from "@/lib/auth";
 import { listTrainingModules, listTrainingProgress, newTables } from "@/lib/queries";
 import { friendlyError } from "@/lib/format";
+import { youtubeEmbedUrl } from "@/lib/video";
 import {
   DOCS,
   LEADERBOARD_CONFIG,
@@ -177,14 +178,14 @@ function ResourceRow({ resource }: { resource: AcademyResource }) {
 // Local placeholder files that have not been produced yet fail to load and the
 // step silently falls down the chain, so no broken image or video ever renders.
 
-/** Returns an embed URL for YouTube/Vimeo links, or null for plain video files. */
+/** Returns a privacy-enhanced embed URL for YouTube/Vimeo links, or null for plain video files. */
 const embedSrc = (url: string | undefined): string | null => {
   if (!url) return null;
-  if (/youtube(?:-nocookie)?\.com\/embed\//i.test(url) || /player\.vimeo\.com\/video\//i.test(url)) {
-    return url;
-  }
-  const yt = url.match(/(?:youtube\.com\/(?:watch\?v=|shorts\/)|youtu\.be\/)([\w-]{6,})/i);
-  return yt ? `https://www.youtube.com/embed/${yt[1]}` : null;
+  const youtube = youtubeEmbedUrl(url);
+  if (youtube) return youtube;
+  if (/player\.vimeo\.com\/video\//i.test(url)) return url;
+  const vimeo = url.match(/vimeo\.com\/(\d+)/i);
+  return vimeo ? `https://player.vimeo.com/video/${vimeo[1]}` : null;
 };
 
 function StepMedia({ step }: { step: ProcessStep }) {

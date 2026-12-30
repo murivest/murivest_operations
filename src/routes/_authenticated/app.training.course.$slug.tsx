@@ -12,6 +12,7 @@ import { useAuth } from "@/lib/auth";
 import { newTables } from "@/lib/queries";
 import { friendlyError } from "@/lib/format";
 import { CourseThumbnail } from "@/components/app/CourseThumbnail";
+import { VideoEmbed } from "@/components/training/VideoEmbed";
 import { EmptyState, Field, PageHeader, Panel, StatusBadge } from "@/components/app/ui-kit";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -21,7 +22,14 @@ export const Route = createFileRoute("/_authenticated/app/training/course/$slug"
   component: GenericCoursePage,
 });
 
-type CourseModule = { id: string; course_id: string; title: string; description: string | null };
+type CourseModule = {
+  id: string;
+  course_id: string;
+  title: string;
+  description: string | null;
+  video_url?: string | null;
+  video_caption?: string | null;
+};
 type CourseLesson = { id: string; module_id: string; title: string; body: string | null };
 type QuizQuestion = {
   id: string;
@@ -169,6 +177,7 @@ function GenericCoursePage() {
 
   const [moduleTitle, setModuleTitle] = useState("");
   const [moduleDescription, setModuleDescription] = useState("");
+  const [videoDrafts, setVideoDrafts] = useState<Record<string, string>>({});
   const [lessonDrafts, setLessonDrafts] = useState<Record<string, { title: string; body: string }>>({});
   const [pointsDraft, setPointsDraft] = useState("");
   const [imageDraft, setImageDraft] = useState("");
@@ -415,6 +424,22 @@ function GenericCoursePage() {
     queryClient.invalidateQueries({ queryKey: ["course-quiz-results"] });
   }
 
+  const saveModuleVideo = useMutation({
+    mutationFn: async ({ moduleId, videoUrl }: { moduleId: string; videoUrl: string }) => {
+      const { error } = await newTables
+        .from("training_course_modules")
+        .update({ video_url: videoUrl.trim() || null, updated_at: new Date().toISOString() })
+        .eq("id", moduleId);
+      if (error) throw error;
+    },
+    onSuccess: (_d, vars) => {
+      toast.success("Module video link saved.");
+      setVideoDrafts((prev) => ({ ...prev, [vars.moduleId]: vars.videoUrl.trim() }));
+      invalidate();
+    },
+    onError: (e) => toast.error(friendlyError(e, "Unable to save the module video link.")),
+  });
+
   const addModule = useMutation({
     mutationFn: async () => {
       if (!courseId) throw new Error("Course not loaded.");
@@ -633,6 +658,42 @@ function GenericCoursePage() {
                 ) : undefined
               }
             >
+              <VideoEmbed
+                url={mod.video_url}
+                title={`${mod.title} - video illustration`}
+                description={mod.video_caption}
+                className="mb-4"
+              />
+
+              {isAdmin ? (
+                <div className="mb-4 flex flex-wrap items-end gap-2 rounded-lg border border-border bg-muted/30 p-3">
+                  <Field
+                    label="YouTube unlisted video link"
+                    hint="Paste the unlisted YouTube link for this module. The player uses rel=0 and privacy-enhanced youtube-nocookie embedding to reduce suggested-video distractions."
+                    className="min-w-[260px] flex-1"
+                  >
+                    <Input
+                      value={videoDrafts[mod.id] ?? mod.video_url ?? ""}
+                      onChange={(e) => setVideoDrafts((prev) => ({ ...prev, [mod.id]: e.target.value }))}
+                      placeholder="https://youtu.be/xxxxxxxxxxx"
+                    />
+                  </Field>
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    disabled={saveModuleVideo.isPending}
+                    onClick={() =>
+                      saveModuleVideo.mutate({
+                        moduleId: mod.id,
+                        videoUrl: videoDrafts[mod.id] ?? mod.video_url ?? "",
+                      })
+                    }
+                  >
+                    {saveModuleVideo.isPending ? "Saving…" : "Save video link"}
+                  </Button>
+                </div>
+              ) : null}
+
               {modLessons.length === 0 ? (
                 <p className="text-sm text-muted-foreground">No lessons in this module yet.</p>
               ) : (

@@ -65,6 +65,7 @@ import {
 import { LeaderboardPanel, type LeaderboardRow } from "../../components/training/LeaderBoard";
 import { MODULES } from "@/lib/trainingAcademy";
 import { CRE_POINTS_PER_LESSON, CRE_TERMS } from "@/lib/creTerms";
+import { youtubeEmbedUrl } from "@/lib/video";
 import { CourseThumbnail } from "@/components/app/CourseThumbnail";
 
 export const Route = createFileRoute("/_authenticated/app/training")({
@@ -213,6 +214,7 @@ function WelcomeVideoDialog() {
   };
 
   if (!WELCOME_VIDEO.url) return null;
+  const welcomeEmbed = youtubeEmbedUrl(WELCOME_VIDEO.url) ?? (isEmbedUrl(WELCOME_VIDEO.url) ? WELCOME_VIDEO.url : null);
 
   return (
     <Dialog open={open} onOpenChange={(next) => (next ? setOpen(true) : close())}>
@@ -222,9 +224,9 @@ function WelcomeVideoDialog() {
           <DialogDescription>{WELCOME_VIDEO.description}</DialogDescription>
         </DialogHeader>
         <div className="overflow-hidden rounded-lg border border-border bg-black">
-          {isEmbedUrl(WELCOME_VIDEO.url) ? (
+          {welcomeEmbed ? (
             <iframe
-              src={WELCOME_VIDEO.url}
+              src={welcomeEmbed}
               title={WELCOME_VIDEO.title}
               allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
               allowFullScreen
