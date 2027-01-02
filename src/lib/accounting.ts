@@ -26,6 +26,7 @@ export const ACCOUNTING_REPORT_OPTIONS = [
   { key: "budget_vs_actual", label: "Budget vs Actual", folder: ACCOUNTING_REPORT_FOLDERS.budgets },
   { key: "cost_breakdown", label: "Cost Breakdown", folder: ACCOUNTING_REPORT_FOLDERS.costs },
   { key: "commission_statement", label: "Commission Statement", folder: ACCOUNTING_REPORT_FOLDERS.commissions },
+  { key: "invoice_ar_aging", label: "AR / Invoice Aging", folder: ACCOUNTING_REPORT_FOLDERS.invoices },
   { key: "ar_ap_aging", label: "AR / AP Aging", folder: ACCOUNTING_REPORT_FOLDERS.invoices },
   { key: "payroll_summary", label: "Payroll Summary", folder: ACCOUNTING_REPORT_FOLDERS.payroll },
   { key: "tax_report", label: "Tax Report (VAT, PAYE, NSSF, SHIF, Levy, WHT)", folder: ACCOUNTING_REPORT_FOLDERS.tax },

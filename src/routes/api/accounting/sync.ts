@@ -140,6 +140,27 @@ export const Route = createFileRoute("/api/accounting/sync")({
 
           if (action === "run_automation") {
             const created: string[] = [];
+            const round2 = (value: number) => Math.round(value * 100) / 100;
+            const bankFor = (method: unknown) =>
+              method === "mpesa" ? "MV-1005" : method === "cash" ? "MV-1010" : "MV-1001";
+            const { data: settingsRow } = await admin
+              .from("accounting_settings")
+              .select("vat_rate")
+              .eq("id", 1)
+              .maybeSingle();
+            const vatRate = Number(settingsRow?.vat_rate ?? 0.16);
+            const { data: deals } = await admin.from("deals").select("id, revenue_source, deal_ref, title").limit(500);
+            const dealMap = new Map((deals ?? []).map((d: any) => [d.id, d]));
+            const revenueAccount: Record<string, string> = {
+              property_sale: "MV-4002",
+              lease: "MV-4003",
+              tenant_viewing: "MV-4006",
+              buyer_viewing: "MV-4006",
+              auction_buyer_representation: "MV-4005",
+              other_buyer_service: "MV-4090",
+            };
+            const revenueCode = (deal: any) => revenueAccount[deal?.revenue_source] ?? "MV-4090";
+
             // 1. Approved/paid commissions -> accrual journal
             const { data: commissions } = await admin
               .from("commission_ledger")
@@ -164,10 +185,51 @@ export const Route = createFileRoute("/api/accounting/sync")({
               });
               if (made) created.push(`commission:${c.id}`);
             }
-            // 2. Approved/paid payroll/compensation records -> salary accrual journal
+            // 1b. Recorded/reversed commission payments -> settle accrued commission
+            const { data: payments } = await admin
+              .from("commission_payments")
+              .select("id, user_id, amount, payment_method, payment_reference, paid_at, status, updated_at")
+              .gt("amount", 0)
+              .limit(500);
+            for (const p of payments ?? []) {
+              const amount = Number(p.amount ?? 0);
+              if (!(amount > 0)) continue;
+              if (p.status === "recorded") {
+                const date = String(p.paid_at ?? new Date().toISOString()).slice(0, 10);
+                const made = await insertSystemJournal(admin, auth.userId, {
+                  date,
+                  description: `Commission payment - ${p.payment_reference || String(p.id).slice(0, 8)}`,
+                  reference: p.payment_reference || `Commission payment ${p.id}`,
+                  source_type: "commission_payment",
+                  source_id: p.id,
+                  idempotency_key: `auto:commission_payment:${p.id}`,
+                  lines: [
+                    { account_code: "MV-2003", description: "Accrued employee commissions settled", debit: amount, credit: 0, employee_id: p.user_id },
+                    { account_code: bankFor(p.payment_method), description: "Commission payment", debit: 0, credit: amount, employee_id: p.user_id },
+                  ],
+                });
+                if (made) created.push(`commission_payment:${p.id}`);
+              } else if (p.status === "reversed") {
+                const date = String(p.updated_at ?? new Date().toISOString()).slice(0, 10);
+                const made = await insertSystemJournal(admin, auth.userId, {
+                  date,
+                  description: `Commission payment reversal - ${p.payment_reference || String(p.id).slice(0, 8)}`,
+                  reference: p.payment_reference || `Commission payment reversal ${p.id}`,
+                  source_type: "commission_payment_reversal",
+                  source_id: p.id,
+                  idempotency_key: `auto:commission_payment_reversal:${p.id}`,
+                  lines: [
+                    { account_code: bankFor(p.payment_method), description: "Reversal of commission payment", debit: amount, credit: 0, employee_id: p.user_id },
+                    { account_code: "MV-2003", description: "Accrued employee commissions reinstated", debit: 0, credit: amount, employee_id: p.user_id },
+                  ],
+                });
+                if (made) created.push(`commission_payment_reversal:${p.id}`);
+              }
+            }
+            // 2. Approved/paid payroll/compensation records -> salary accrual & payment journals
             const { data: comps } = await admin
               .from("compensation_records")
-              .select("id, user_id, category, title, amount, currency, status, approved_at, created_at")
+              .select("id, user_id, category, title, amount, currency, status, approved_at, paid_at, payment_reference, created_at")
               .in("status", ["approved", "paid"])
               .gt("amount", 0)
               .limit(500);
@@ -190,30 +252,83 @@ export const Route = createFileRoute("/api/accounting/sync")({
                 ],
               });
               if (made) created.push(`payroll:${r.id}`);
+              if (r.status === "paid") {
+                const payDate = String(r.paid_at ?? r.approved_at ?? r.created_at ?? new Date().toISOString()).slice(0, 10);
+                const paid = await insertSystemJournal(admin, auth.userId, {
+                  date: payDate,
+                  description: `Payroll payment - ${r.title}`,
+                  reference: r.payment_reference || `Compensation payment ${r.id}`,
+                  source_type: "compensation_payment",
+                  source_id: r.id,
+                  idempotency_key: `auto:payroll_payment:${r.id}`,
+                  lines: [
+                    { account_code: "MV-2002", description: "Accrued salaries & wages settled", debit: amount, credit: 0, employee_id: r.user_id },
+                    { account_code: "MV-1001", description: "Payroll payment", debit: 0, credit: amount, employee_id: r.user_id },
+                  ],
+                });
+                if (paid) created.push(`payroll_payment:${r.id}`);
+              }
             }
-            // 3. Verified revenue collections -> cash receipt / revenue journal
+            // 3. Issued revenue invoices -> receivables/revenue/VAT accrual
+            const { data: invoices } = await admin
+              .from("revenue_invoices")
+              .select("id, deal_id, invoice_number, reporting_amount_kes, issued_date, tax_treatment, status")
+              .in("status", ["issued", "partially_collected", "paid"])
+              .gt("reporting_amount_kes", 0)
+              .limit(500);
+            for (const inv of invoices ?? []) {
+              const total = Number(inv.reporting_amount_kes ?? 0);
+              if (!(total > 0)) continue;
+              const deal = dealMap.get(inv.deal_id) as any;
+              const date = String(inv.issued_date ?? new Date().toISOString()).slice(0, 10);
+              const treatment = String(inv.tax_treatment ?? "").toLowerCase();
+              const vatApplies = treatment.includes("vat") && !treatment.includes("exempt") && !treatment.includes("zero");
+              let net = round2(total);
+              let vat = 0;
+              let gross = round2(total);
+              if (vatApplies) {
+                if (treatment.includes("inclusive")) {
+                  net = round2(total / (1 + vatRate));
+                  vat = round2(total - net);
+                  gross = round2(total);
+                } else {
+                  vat = round2(total * vatRate);
+                  net = round2(total);
+                  gross = round2(total + vat);
+                }
+              }
+              const invoiceLines = [
+                { account_code: "MV-1020", description: `Invoice ${inv.invoice_number} receivable`, debit: gross, credit: 0 },
+                { account_code: revenueCode(deal), description: deal?.title ?? `Invoice ${inv.invoice_number}`, debit: 0, credit: net },
+                ...(vat > 0
+                  ? [{ account_code: "MV-2011", description: `Output VAT on invoice ${inv.invoice_number}`, debit: 0, credit: vat }]
+                  : []),
+              ];
+              const made = await insertSystemJournal(admin, auth.userId, {
+                date,
+                description: `Invoice ${inv.invoice_number} - ${deal?.deal_ref ?? ""} ${deal?.title ?? ""}`.trim(),
+                reference: `Invoice ${inv.invoice_number}`,
+                source_type: "revenue_invoice",
+                source_id: inv.id,
+                idempotency_key: `auto:invoice:${inv.id}`,
+                lines: invoiceLines,
+              });
+              if (made) created.push(`invoice:${inv.id}`);
+            }
+            // 4. Verified revenue collections -> cash receipt (settles AR when linked to an invoice)
             const { data: collections } = await admin
               .from("revenue_collections")
-              .select("id, deal_id, reporting_amount_kes, entry_type, payment_method, received_date, created_at")
+              .select("id, deal_id, invoice_id, reporting_amount_kes, entry_type, payment_method, received_date, created_at")
               .eq("status", "verified")
               .eq("entry_type", "collection")
               .gt("reporting_amount_kes", 0)
               .limit(500);
-            const { data: deals } = await admin.from("deals").select("id, revenue_source, deal_ref, title").limit(500);
-            const dealMap = new Map((deals ?? []).map((d: any) => [d.id, d]));
-            const revenueAccount: Record<string, string> = {
-              property_sale: "MV-4002",
-              lease: "MV-4003",
-              tenant_viewing: "MV-4006",
-              buyer_viewing: "MV-4006",
-              auction_buyer_representation: "MV-4005",
-              other_buyer_service: "MV-4090",
-            };
             for (const c of collections ?? []) {
               const amount = Number(c.reporting_amount_kes ?? 0);
               const deal = dealMap.get(c.deal_id) as any;
               const date = String(c.received_date ?? c.created_at ?? new Date().toISOString()).slice(0, 10);
-              const bank = c.payment_method === "mpesa" ? "MV-1005" : c.payment_method === "cash" ? "MV-1010" : "MV-1001";
+              const bank = bankFor(c.payment_method);
+              const creditAccount = c.invoice_id ? "MV-1020" : revenueCode(deal);
               const made = await insertSystemJournal(admin, auth.userId, {
                 date,
                 description: `Verified collection ${c.id.slice(0, 8)} - ${deal?.deal_ref ?? ""} ${deal?.title ?? ""}`.trim(),
@@ -223,10 +338,46 @@ export const Route = createFileRoute("/api/accounting/sync")({
                 idempotency_key: `auto:collection:${c.id}`,
                 lines: [
                   { account_code: bank, description: "Bank/M-Pesa receipt", debit: amount, credit: 0 },
-                  { account_code: revenueAccount[deal?.revenue_source] ?? "MV-4090", description: deal?.title ?? "Professional fees", debit: 0, credit: amount },
+                  {
+                    account_code: creditAccount,
+                    description: c.invoice_id ? "Receivable settled" : deal?.title ?? "Professional fees",
+                    debit: 0,
+                    credit: amount,
+                  },
                 ],
               });
               if (made) created.push(`collection:${c.id}`);
+            }
+            // 5. Operational registers carrying structured double-entry instructions
+            //    (expenses, lettings, rent collection, auctions, tax, distributions, other).
+            const { data: accountRows } = await admin.from("accounting_accounts").select("code");
+            const validAccounts = new Set((accountRows ?? []).map((a: any) => a.code));
+            const { data: registerRows } = await admin
+              .from("accounting_registers")
+              .select("id, register_type, entry_date, reference, description, amount_kes, payload, status")
+              .eq("status", "active")
+              .limit(1000);
+            for (const r of registerRows ?? []) {
+              if (r.register_type === "properties") continue;
+              const payload = (r.payload ?? {}) as any;
+              const debit = String(payload.debit_account_code ?? payload.debit_account ?? "").trim();
+              const credit = String(payload.credit_account_code ?? payload.credit_account ?? "").trim();
+              const amount = Number(payload.amount_kes ?? r.amount_kes ?? 0);
+              if (!debit || !credit || !(amount > 0)) continue;
+              if (!validAccounts.has(debit) || !validAccounts.has(credit)) continue;
+              const made = await insertSystemJournal(admin, auth.userId, {
+                date: String(r.entry_date ?? new Date().toISOString()).slice(0, 10),
+                description: `${String(r.register_type).replace(/_/g, " ")} - ${r.description || r.reference || "register entry"}`,
+                reference: r.reference ?? `Register ${r.id}`,
+                source_type: "accounting_register",
+                source_id: r.id,
+                idempotency_key: `auto:register:${r.id}`,
+                lines: [
+                  { account_code: debit, description: r.description || r.register_type, debit: amount, credit: 0 },
+                  { account_code: credit, description: r.description || r.register_type, debit: 0, credit: amount },
+                ],
+              });
+              if (made) created.push(`register:${r.id}`);
             }
             await admin.from("accounting_sync_logs").insert({
               source_system: "operations",

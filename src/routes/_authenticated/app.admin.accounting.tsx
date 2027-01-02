@@ -387,17 +387,22 @@ function RegistersTab() {
   const q = useAccountingQueries();
   const qc = useQueryClient();
   const [type, setType] = useState<string>("all");
-  const [form, setForm] = useState({ register_type: "properties", entry_date: new Date().toISOString().slice(0, 10), reference: "", description: "", amount_kes: "", status: "active" });
+  const [form, setForm] = useState({ register_type: "properties", entry_date: new Date().toISOString().slice(0, 10), reference: "", description: "", amount_kes: "", debit_account: "", credit_account: "", status: "active" });
   const [assetForm, setAssetForm] = useState({ asset_code: "", description: "", category: "Office equipment", acquisition_date: new Date().toISOString().slice(0, 10), cost_kes: "", useful_life_years: "5", residual_value_kes: "0" });
   const addEntry = useMutation({
     mutationFn: async () => {
+      const payload: { debit_account_code?: string; credit_account_code?: string } = {};
+      if (form.debit_account.trim() && form.credit_account.trim()) {
+        payload.debit_account_code = form.debit_account.trim();
+        payload.credit_account_code = form.credit_account.trim();
+      }
       const { error } = await newTables.from("accounting_registers").insert({
         register_type: form.register_type, entry_date: form.entry_date, reference: form.reference || null,
-        description: form.description || form.register_type, amount_kes: Number(form.amount_kes) || 0, status: form.status, currency: "KES",
+        description: form.description || form.register_type, amount_kes: Number(form.amount_kes) || 0, status: form.status, currency: "KES", payload,
       });
       if (error) throw error;
     },
-    onSuccess: () => { toast.success("Register entry saved."); setForm({ ...form, reference: "", description: "", amount_kes: "" }); qc.invalidateQueries({ queryKey: ["accounting-registers"] }); },
+    onSuccess: () => { toast.success("Register entry saved."); setForm({ ...form, reference: "", description: "", amount_kes: "", debit_account: "", credit_account: "" }); qc.invalidateQueries({ queryKey: ["accounting-registers"] }); },
     onError: (e: any) => toast.error(e?.message ?? "Unable to save register entry."),
   });
   const addAsset = useMutation({
@@ -436,6 +441,8 @@ function RegistersTab() {
               <Input className="w-44" value={form.reference} onChange={(e) => setForm({ ...form, reference: e.target.value })} placeholder="Reference / property ID" />
               <Input className="w-64" value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} placeholder="Description" />
               <Input className="w-32" type="number" value={form.amount_kes} onChange={(e) => setForm({ ...form, amount_kes: e.target.value })} placeholder="Amount KES" />
+              <Input className="w-32" value={form.debit_account} onChange={(e) => setForm({ ...form, debit_account: e.target.value })} placeholder="Debit a/c (optional)" />
+              <Input className="w-32" value={form.credit_account} onChange={(e) => setForm({ ...form, credit_account: e.target.value })} placeholder="Credit a/c (optional)" />
               <Button size="sm" onClick={() => addEntry.mutate()} disabled={addEntry.isPending}><Plus className="mr-1 size-3.5" />Add register entry</Button>
             </>
           ) : null}
