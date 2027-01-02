@@ -135,6 +135,7 @@ const NAV: NavGroup[] = [
       { to: "/app/admin/career-progression", label: "Career Progression", icon: GraduationCap, permission: "career.manage" },
       { to: "/app/admin/department-performance", label: "Department Performance", icon: ChartNoAxesCombined, permission: "performance.view_all" },
       { to: "/app/admin/revenue-reports", label: "Financial Reports", icon: ScrollText, permission: "revenue.view_all" },
+      { to: "/app/admin/accounting", label: "Accounting & Reports", icon: ScrollText, permission: "accounting.view" },
       { to: "/app/admin/revenue-audit", label: "Audit & Approvals", icon: ShieldCheck, permission: "revenue.audit" },
       { to: "/app/admin/revenue-settings", label: "Commission Policies & Settings", icon: Settings, permission: "revenue.manage" },
     ],

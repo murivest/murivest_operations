@@ -47,6 +47,7 @@ import { Route as AuthenticatedAppUsersRouteImport } from './routes/_authenticat
 import { Route as AuthenticatedAppWalletRouteImport } from './routes/_authenticated/app.wallet'
 import { Route as AuthenticatedAppWebsiteInquiriesRouteImport } from './routes/_authenticated/app.website-inquiries'
 import { Route as AuthenticatedAppWorkLogRouteImport } from './routes/_authenticated/app.work-log'
+import { Route as ApiAccountingSyncRouteImport } from './routes/api/accounting/sync'
 import { Route as ApiAuthAliasLoginRouteImport } from './routes/api/auth/alias-login'
 import { Route as ApiAuthAliasResetRouteImport } from './routes/api/auth/alias-reset'
 import { Route as ApiAuthPasswordResetRouteImport } from './routes/api/auth/password-reset'
@@ -56,6 +57,7 @@ import { Route as ApiMicrosoftConnectRouteImport } from './routes/api/microsoft/
 import { Route as ApiMicrosoftPermissionsRouteImport } from './routes/api/microsoft/permissions'
 import { Route as ApiMicrosoftStatusRouteImport } from './routes/api/microsoft/status'
 import { Route as ApiPropertiesSyncRouteImport } from './routes/api/properties/sync'
+import { Route as AuthenticatedAppAdminAccountingRouteImport } from './routes/_authenticated/app.admin.accounting'
 import { Route as AuthenticatedAppAdminCareerProgressionRouteImport } from './routes/_authenticated/app.admin.career-progression'
 import { Route as AuthenticatedAppAdminCommissionRouteImport } from './routes/_authenticated/app.admin.commission'
 import { Route as AuthenticatedAppAdminCompensationRouteImport } from './routes/_authenticated/app.admin.compensation'
@@ -96,6 +98,8 @@ import { Route as AuthenticatedAppWebsiteInquiriesDetailIndexRouteImport } from 
 import { Route as AuthenticatedAppWebsiteAnalyticsRouteImport } from './routes/_authenticated/app.website.analytics'
 import { Route as AuthenticatedAppWebsiteInvestorsRouteImport } from './routes/_authenticated/app.website.investors'
 import { Route as AuthenticatedAppWebsiteSubscriptionsRouteImport } from './routes/_authenticated/app.website.subscriptions'
+import { Route as ApiAccountingJournalsActionsRouteImport } from './routes/api/accounting/journals/actions'
+import { Route as ApiAccountingReportsExportRouteImport } from './routes/api/accounting/reports/export'
 import { Route as ApiMicrosoftFilesIndexRouteImport } from './routes/api/microsoft/files/index'
 import { Route as ApiMicrosoftFilesItemIdRouteImport } from './routes/api/microsoft/files/$itemId'
 import { Route as ApiPropertiesImportedIndexRouteImport } from './routes/api/properties/imported/index'
@@ -318,6 +322,11 @@ const AuthenticatedAppWorkLogRoute = AuthenticatedAppWorkLogRouteImport.update({
   path: '/work-log',
   getParentRoute: () => AuthenticatedAppRoute,
 } as any)
+const ApiAccountingSyncRoute = ApiAccountingSyncRouteImport.update({
+  id: '/api/accounting/sync',
+  path: '/api/accounting/sync',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiAuthAliasLoginRoute = ApiAuthAliasLoginRouteImport.update({
   id: '/api/auth/alias-login',
   path: '/api/auth/alias-login',
@@ -363,6 +372,12 @@ const ApiPropertiesSyncRoute = ApiPropertiesSyncRouteImport.update({
   path: '/api/properties/sync',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AuthenticatedAppAdminAccountingRoute =
+  AuthenticatedAppAdminAccountingRouteImport.update({
+    id: '/admin/accounting',
+    path: '/admin/accounting',
+    getParentRoute: () => AuthenticatedAppRoute,
+  } as any)
 const AuthenticatedAppAdminCareerProgressionRoute =
   AuthenticatedAppAdminCareerProgressionRouteImport.update({
     id: '/admin/career-progression',
@@ -603,6 +618,18 @@ const AuthenticatedAppWebsiteSubscriptionsRoute =
     path: '/website/subscriptions',
     getParentRoute: () => AuthenticatedAppRoute,
   } as any)
+const ApiAccountingJournalsActionsRoute =
+  ApiAccountingJournalsActionsRouteImport.update({
+    id: '/api/accounting/journals/actions',
+    path: '/api/accounting/journals/actions',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiAccountingReportsExportRoute =
+  ApiAccountingReportsExportRouteImport.update({
+    id: '/api/accounting/reports/export',
+    path: '/api/accounting/reports/export',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ApiMicrosoftFilesIndexRoute = ApiMicrosoftFilesIndexRouteImport.update({
   id: '/api/microsoft/files/',
   path: '/api/microsoft/files/',
@@ -705,6 +732,7 @@ export interface FileRoutesByFullPath {
   '/app/wallet': typeof AuthenticatedAppWalletRoute
   '/app/website-inquiries': typeof AuthenticatedAppWebsiteInquiriesRoute
   '/app/work-log': typeof AuthenticatedAppWorkLogRoute
+  '/api/accounting/sync': typeof ApiAccountingSyncRoute
   '/api/auth/alias-login': typeof ApiAuthAliasLoginRoute
   '/api/auth/alias-reset': typeof ApiAuthAliasResetRoute
   '/api/auth/password-reset': typeof ApiAuthPasswordResetRoute
@@ -715,6 +743,7 @@ export interface FileRoutesByFullPath {
   '/api/microsoft/status': typeof ApiMicrosoftStatusRoute
   '/api/properties/sync': typeof ApiPropertiesSyncRoute
   '/app/': typeof AuthenticatedAppIndexRoute
+  '/app/admin/accounting': typeof AuthenticatedAppAdminAccountingRoute
   '/app/admin/career-progression': typeof AuthenticatedAppAdminCareerProgressionRoute
   '/app/admin/commission': typeof AuthenticatedAppAdminCommissionRoute
   '/app/admin/compensation': typeof AuthenticatedAppAdminCompensationRoute
@@ -751,6 +780,8 @@ export interface FileRoutesByFullPath {
   '/app/website/analytics': typeof AuthenticatedAppWebsiteAnalyticsRoute
   '/app/website/investors': typeof AuthenticatedAppWebsiteInvestorsRoute
   '/app/website/subscriptions': typeof AuthenticatedAppWebsiteSubscriptionsRoute
+  '/api/accounting/journals/actions': typeof ApiAccountingJournalsActionsRoute
+  '/api/accounting/reports/export': typeof ApiAccountingReportsExportRoute
   '/api/microsoft/files/$itemId': typeof ApiMicrosoftFilesItemIdRoute
   '/app/inquiries/': typeof AuthenticatedAppInquiriesIndexRoute
   '/app/my-performance/': typeof AuthenticatedAppMyPerformanceIndexRoute
@@ -803,6 +834,7 @@ export interface FileRoutesByTo {
   '/app/wallet': typeof AuthenticatedAppWalletRoute
   '/app/website-inquiries': typeof AuthenticatedAppWebsiteInquiriesRoute
   '/app/work-log': typeof AuthenticatedAppWorkLogRoute
+  '/api/accounting/sync': typeof ApiAccountingSyncRoute
   '/api/auth/alias-login': typeof ApiAuthAliasLoginRoute
   '/api/auth/alias-reset': typeof ApiAuthAliasResetRoute
   '/api/auth/password-reset': typeof ApiAuthPasswordResetRoute
@@ -813,6 +845,7 @@ export interface FileRoutesByTo {
   '/api/microsoft/status': typeof ApiMicrosoftStatusRoute
   '/api/properties/sync': typeof ApiPropertiesSyncRoute
   '/app': typeof AuthenticatedAppIndexRoute
+  '/app/admin/accounting': typeof AuthenticatedAppAdminAccountingRoute
   '/app/admin/career-progression': typeof AuthenticatedAppAdminCareerProgressionRoute
   '/app/admin/commission': typeof AuthenticatedAppAdminCommissionRoute
   '/app/admin/compensation': typeof AuthenticatedAppAdminCompensationRoute
@@ -849,6 +882,8 @@ export interface FileRoutesByTo {
   '/app/website/analytics': typeof AuthenticatedAppWebsiteAnalyticsRoute
   '/app/website/investors': typeof AuthenticatedAppWebsiteInvestorsRoute
   '/app/website/subscriptions': typeof AuthenticatedAppWebsiteSubscriptionsRoute
+  '/api/accounting/journals/actions': typeof ApiAccountingJournalsActionsRoute
+  '/api/accounting/reports/export': typeof ApiAccountingReportsExportRoute
   '/api/microsoft/files/$itemId': typeof ApiMicrosoftFilesItemIdRoute
   '/app/inquiries': typeof AuthenticatedAppInquiriesIndexRoute
   '/app/my-performance': typeof AuthenticatedAppMyPerformanceIndexRoute
@@ -904,6 +939,7 @@ export interface FileRoutesById {
   '/_authenticated/app/wallet': typeof AuthenticatedAppWalletRoute
   '/_authenticated/app/website-inquiries': typeof AuthenticatedAppWebsiteInquiriesRoute
   '/_authenticated/app/work-log': typeof AuthenticatedAppWorkLogRoute
+  '/api/accounting/sync': typeof ApiAccountingSyncRoute
   '/api/auth/alias-login': typeof ApiAuthAliasLoginRoute
   '/api/auth/alias-reset': typeof ApiAuthAliasResetRoute
   '/api/auth/password-reset': typeof ApiAuthPasswordResetRoute
@@ -914,6 +950,7 @@ export interface FileRoutesById {
   '/api/microsoft/status': typeof ApiMicrosoftStatusRoute
   '/api/properties/sync': typeof ApiPropertiesSyncRoute
   '/_authenticated/app/': typeof AuthenticatedAppIndexRoute
+  '/_authenticated/app/admin/accounting': typeof AuthenticatedAppAdminAccountingRoute
   '/_authenticated/app/admin/career-progression': typeof AuthenticatedAppAdminCareerProgressionRoute
   '/_authenticated/app/admin/commission': typeof AuthenticatedAppAdminCommissionRoute
   '/_authenticated/app/admin/compensation': typeof AuthenticatedAppAdminCompensationRoute
@@ -950,6 +987,8 @@ export interface FileRoutesById {
   '/_authenticated/app/website/analytics': typeof AuthenticatedAppWebsiteAnalyticsRoute
   '/_authenticated/app/website/investors': typeof AuthenticatedAppWebsiteInvestorsRoute
   '/_authenticated/app/website/subscriptions': typeof AuthenticatedAppWebsiteSubscriptionsRoute
+  '/api/accounting/journals/actions': typeof ApiAccountingJournalsActionsRoute
+  '/api/accounting/reports/export': typeof ApiAccountingReportsExportRoute
   '/api/microsoft/files/$itemId': typeof ApiMicrosoftFilesItemIdRoute
   '/_authenticated/app/inquiries/': typeof AuthenticatedAppInquiriesIndexRoute
   '/_authenticated/app/my-performance/': typeof AuthenticatedAppMyPerformanceIndexRoute
@@ -1005,6 +1044,7 @@ export interface FileRouteTypes {
     | '/app/wallet'
     | '/app/website-inquiries'
     | '/app/work-log'
+    | '/api/accounting/sync'
     | '/api/auth/alias-login'
     | '/api/auth/alias-reset'
     | '/api/auth/password-reset'
@@ -1015,6 +1055,7 @@ export interface FileRouteTypes {
     | '/api/microsoft/status'
     | '/api/properties/sync'
     | '/app/'
+    | '/app/admin/accounting'
     | '/app/admin/career-progression'
     | '/app/admin/commission'
     | '/app/admin/compensation'
@@ -1051,6 +1092,8 @@ export interface FileRouteTypes {
     | '/app/website/analytics'
     | '/app/website/investors'
     | '/app/website/subscriptions'
+    | '/api/accounting/journals/actions'
+    | '/api/accounting/reports/export'
     | '/api/microsoft/files/$itemId'
     | '/app/inquiries/'
     | '/app/my-performance/'
@@ -1103,6 +1146,7 @@ export interface FileRouteTypes {
     | '/app/wallet'
     | '/app/website-inquiries'
     | '/app/work-log'
+    | '/api/accounting/sync'
     | '/api/auth/alias-login'
     | '/api/auth/alias-reset'
     | '/api/auth/password-reset'
@@ -1113,6 +1157,7 @@ export interface FileRouteTypes {
     | '/api/microsoft/status'
     | '/api/properties/sync'
     | '/app'
+    | '/app/admin/accounting'
     | '/app/admin/career-progression'
     | '/app/admin/commission'
     | '/app/admin/compensation'
@@ -1149,6 +1194,8 @@ export interface FileRouteTypes {
     | '/app/website/analytics'
     | '/app/website/investors'
     | '/app/website/subscriptions'
+    | '/api/accounting/journals/actions'
+    | '/api/accounting/reports/export'
     | '/api/microsoft/files/$itemId'
     | '/app/inquiries'
     | '/app/my-performance'
@@ -1203,6 +1250,7 @@ export interface FileRouteTypes {
     | '/_authenticated/app/wallet'
     | '/_authenticated/app/website-inquiries'
     | '/_authenticated/app/work-log'
+    | '/api/accounting/sync'
     | '/api/auth/alias-login'
     | '/api/auth/alias-reset'
     | '/api/auth/password-reset'
@@ -1213,6 +1261,7 @@ export interface FileRouteTypes {
     | '/api/microsoft/status'
     | '/api/properties/sync'
     | '/_authenticated/app/'
+    | '/_authenticated/app/admin/accounting'
     | '/_authenticated/app/admin/career-progression'
     | '/_authenticated/app/admin/commission'
     | '/_authenticated/app/admin/compensation'
@@ -1249,6 +1298,8 @@ export interface FileRouteTypes {
     | '/_authenticated/app/website/analytics'
     | '/_authenticated/app/website/investors'
     | '/_authenticated/app/website/subscriptions'
+    | '/api/accounting/journals/actions'
+    | '/api/accounting/reports/export'
     | '/api/microsoft/files/$itemId'
     | '/_authenticated/app/inquiries/'
     | '/_authenticated/app/my-performance/'
@@ -1273,6 +1324,7 @@ export interface RootRouteChildren {
   AuthCallbackRoute: typeof AuthCallbackRoute
   AuthLoginRoute: typeof AuthLoginRoute
   AuthResetPasswordRoute: typeof AuthResetPasswordRoute
+  ApiAccountingSyncRoute: typeof ApiAccountingSyncRoute
   ApiAuthAliasLoginRoute: typeof ApiAuthAliasLoginRoute
   ApiAuthAliasResetRoute: typeof ApiAuthAliasResetRoute
   ApiAuthPasswordResetRoute: typeof ApiAuthPasswordResetRoute
@@ -1282,6 +1334,8 @@ export interface RootRouteChildren {
   ApiMicrosoftPermissionsRoute: typeof ApiMicrosoftPermissionsRoute
   ApiMicrosoftStatusRoute: typeof ApiMicrosoftStatusRoute
   ApiPropertiesSyncRoute: typeof ApiPropertiesSyncRoute
+  ApiAccountingJournalsActionsRoute: typeof ApiAccountingJournalsActionsRoute
+  ApiAccountingReportsExportRoute: typeof ApiAccountingReportsExportRoute
   ApiMicrosoftFilesItemIdRoute: typeof ApiMicrosoftFilesItemIdRoute
   ApiMicrosoftFilesIndexRoute: typeof ApiMicrosoftFilesIndexRoute
   ApiPropertiesImportedIndexRoute: typeof ApiPropertiesImportedIndexRoute
@@ -1555,6 +1609,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAppWorkLogRouteImport
       parentRoute: typeof AuthenticatedAppRoute
     }
+    '/api/accounting/sync': {
+      id: '/api/accounting/sync'
+      path: '/api/accounting/sync'
+      fullPath: '/api/accounting/sync'
+      preLoaderRoute: typeof ApiAccountingSyncRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/auth/alias-login': {
       id: '/api/auth/alias-login'
       path: '/api/auth/alias-login'
@@ -1617,6 +1678,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/api/properties/sync'
       preLoaderRoute: typeof ApiPropertiesSyncRouteImport
       parentRoute: typeof rootRouteImport
+    }
+    '/_authenticated/app/admin/accounting': {
+      id: '/_authenticated/app/admin/accounting'
+      path: '/admin/accounting'
+      fullPath: '/app/admin/accounting'
+      preLoaderRoute: typeof AuthenticatedAppAdminAccountingRouteImport
+      parentRoute: typeof AuthenticatedAppRoute
     }
     '/_authenticated/app/admin/career-progression': {
       id: '/_authenticated/app/admin/career-progression'
@@ -1898,6 +1966,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAppWebsiteSubscriptionsRouteImport
       parentRoute: typeof AuthenticatedAppRoute
     }
+    '/api/accounting/journals/actions': {
+      id: '/api/accounting/journals/actions'
+      path: '/api/accounting/journals/actions'
+      fullPath: '/api/accounting/journals/actions'
+      preLoaderRoute: typeof ApiAccountingJournalsActionsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/accounting/reports/export': {
+      id: '/api/accounting/reports/export'
+      path: '/api/accounting/reports/export'
+      fullPath: '/api/accounting/reports/export'
+      preLoaderRoute: typeof ApiAccountingReportsExportRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/microsoft/files/': {
       id: '/api/microsoft/files/'
       path: '/api/microsoft/files'
@@ -2075,6 +2157,7 @@ interface AuthenticatedAppRouteChildren {
   AuthenticatedAppWebsiteInquiriesRoute: typeof AuthenticatedAppWebsiteInquiriesRoute
   AuthenticatedAppWorkLogRoute: typeof AuthenticatedAppWorkLogRoute
   AuthenticatedAppIndexRoute: typeof AuthenticatedAppIndexRoute
+  AuthenticatedAppAdminAccountingRoute: typeof AuthenticatedAppAdminAccountingRoute
   AuthenticatedAppAdminCareerProgressionRoute: typeof AuthenticatedAppAdminCareerProgressionRoute
   AuthenticatedAppAdminCommissionRoute: typeof AuthenticatedAppAdminCommissionRoute
   AuthenticatedAppAdminCompensationRoute: typeof AuthenticatedAppAdminCompensationRoute
@@ -2151,6 +2234,7 @@ const AuthenticatedAppRouteChildren: AuthenticatedAppRouteChildren = {
   AuthenticatedAppWebsiteInquiriesRoute: AuthenticatedAppWebsiteInquiriesRoute,
   AuthenticatedAppWorkLogRoute: AuthenticatedAppWorkLogRoute,
   AuthenticatedAppIndexRoute: AuthenticatedAppIndexRoute,
+  AuthenticatedAppAdminAccountingRoute: AuthenticatedAppAdminAccountingRoute,
   AuthenticatedAppAdminCareerProgressionRoute:
     AuthenticatedAppAdminCareerProgressionRoute,
   AuthenticatedAppAdminCommissionRoute: AuthenticatedAppAdminCommissionRoute,
@@ -2246,6 +2330,7 @@ const rootRouteChildren: RootRouteChildren = {
   AuthCallbackRoute: AuthCallbackRoute,
   AuthLoginRoute: AuthLoginRoute,
   AuthResetPasswordRoute: AuthResetPasswordRoute,
+  ApiAccountingSyncRoute: ApiAccountingSyncRoute,
   ApiAuthAliasLoginRoute: ApiAuthAliasLoginRoute,
   ApiAuthAliasResetRoute: ApiAuthAliasResetRoute,
   ApiAuthPasswordResetRoute: ApiAuthPasswordResetRoute,
@@ -2255,6 +2340,8 @@ const rootRouteChildren: RootRouteChildren = {
   ApiMicrosoftPermissionsRoute: ApiMicrosoftPermissionsRoute,
   ApiMicrosoftStatusRoute: ApiMicrosoftStatusRoute,
   ApiPropertiesSyncRoute: ApiPropertiesSyncRoute,
+  ApiAccountingJournalsActionsRoute: ApiAccountingJournalsActionsRoute,
+  ApiAccountingReportsExportRoute: ApiAccountingReportsExportRoute,
   ApiMicrosoftFilesItemIdRoute: ApiMicrosoftFilesItemIdRoute,
   ApiMicrosoftFilesIndexRoute: ApiMicrosoftFilesIndexRoute,
   ApiPropertiesImportedIndexRoute: ApiPropertiesImportedIndexRoute,

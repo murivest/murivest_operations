@@ -24,6 +24,9 @@ Apply the repository migrations in timestamp order, including:
 16. `supabase/migrations/20261230000001_operations_training_course.sql` (module video fields and seeded **Murivest Operations Training** course)
 17. `supabase/migrations/20261230000002_training_leaderboard_grants.sql` (leaderboard view grants for authenticated and service_role)
 18. `supabase/migrations/20261230000003_fix_leaderboard_rank_partition.sql` (keeps Managing Director out of analyst row-number partition)
+19. `supabase/migrations/20270102000001_accounting_system.sql` (internal double-entry accounting system seeded from `Murivest_Group_Accounting.xlsx`: 188-account MV chart of accounts, 54 reporting classes, 19 analysis groups, FX register, workbook journals JV-001 to JV-005, journals/lines/approval/posting/reversal, validation checks, audit log, registers, fixed assets, budgets, period closes, RLS and `accounting.*` permissions)
+20. `supabase/migrations/20270102000002_accounting_security_hardening.sql` (blocks direct posting/approval tampering through the data API, preserves posted-line immutability, and makes register upserts work with PostgREST)
+21. `supabase/migrations/20270102000003_accounting_grants.sql` (authenticated table/sequence grants matching the RLS policies, service-role grants including `deals` for server reports, and TB snapshot write policy)
 
 Deploy `supabase/functions/send-email/index.ts` after the migrations. Run the usual SQL lint/type checks in CI where available.
 
@@ -200,3 +203,16 @@ npm run dev
 ```
 
 Use the URL printed by Vite. Run `npm run build` and `node ./node_modules/typescript/bin/tsc --noEmit` before deployment. Do not bypass Device Guard or run untrusted binary shims.
+
+## 9. Internal accounting system (`/app/admin/accounting`)
+
+The internal accounting module digitises `Murivest_Group_Accounting.xlsx` with double-entry journals, KES reporting and report exports delivered to the OneDrive accounting folders under `08_FINANCE_AND_ACCOUNTING`.
+
+- **Chart of accounts & classes:** seeded from the workbook `Key` sheet (`MV-xxxx` codes, reporting classes including sub-classes such as `I-0301G`, 19 analysis groups) and `Setup`/`FX` sheets. Trust bank accounts `MV-1002`/`MV-1003` and trust liabilities `MV-2006` to `MV-2010` are tagged so trust funds are never treated as revenue.
+- **Journals:** manual and automated journals are Draft -> Pending Approval -> Posted, must balance (E1) and must have an approver different from the preparer. Posted journals are immutable; corrections use reversal + repost (reversals are restricted to `accounting.reverse`, held by the Managing Director). All changes are recorded in the append-only `accounting_audit_logs` table.
+- **Validation checks:** `accounting_validation_checks()` returns E1 (unbalanced trial balance), E2 (missing reporting key/analysis group), E3 (account not in chart), E4 (blank reporting class), E5 (duplicate keys) plus warnings for unbalanced drafts, missing FX rates, unposted journals and negative trust balances.
+- **FX:** monthly FX rates (KES per unit) convert every foreign currency line to KES; foreign lines without a rate fail validation.
+- **Automation:** `/api/accounting/sync` can sync Sanity property records into `accounting_external_links` and the `properties` register without duplicates, and generate idempotent posted journals from approved commissions (`commission_ledger`), salary/bonus compensation records (`compensation_records`) and verified revenue collections (`revenue_collections`). Idempotency keys prevent duplicate journals on re-runs.
+- **Reports & OneDrive folders:** `/api/accounting/reports/export` builds PDF, Excel (`.xls`) or CSV files for the CFO dashboard, income statement, monthly income statement, balance sheet, cash flow, trial balances, general ledger, journal listing, budget vs actual, cost breakdown, commission statement, AR/AP aging, payroll, tax, bank/trust reconciliation, fixed assets, investor distributions, profitability, closing checklist and checks report. Downloads always work in the browser; when running on the local Windows/OneDrive host, files are written directly to `C:\Users\MARK\OneDrive\Desktop\MURIVEST_MASTER\08_FINANCE_AND_ACCOUNTING\<folder>` (override with `ACCOUNTING_REPORT_LOCAL_ROOT`); otherwise the server uploads to the connected Microsoft OneDrive account using `MICROSOFT_ROOT_PATH`. Folder mapping: `01_Company_Financials`, `02_PnL_Statements`, `03_Cashflow`, `04_Budgets`, `05_Cost_Breakdowns`, `06_Commissions`, `07_Invoices`, `08_Tax`, `09_Payroll`, `10_Investor_Distributions`, `11_Financial_Models`.
+- **Permissions:** `accounting.view`, `accounting.create`, `accounting.approve`, `accounting.post`, `accounting.reverse`, `accounting.manage`, `accounting.reports`, `accounting.payroll`, `accounting.commission`, `accounting.audit`, `accounting.import`, `accounting.export`. Managing Director has all; Operations Administrator has all except reversal; Secretariat, Country Office Manager and Senior Advisor have view/reports/export.
+- **Locks & close:** month lock (`accounting_settings.month_locked_through`) and year lock block posting into closed periods; the Month Close tab records readiness checks and locks a period when closed.
