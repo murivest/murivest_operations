@@ -108,7 +108,8 @@ function OverviewTab() {
   const posted = (q.lines.data ?? []).filter((l: any) => l.status === "posted");
   const to = String(settings.current_period_end ?? new Date().toISOString().slice(0, 10));
   const yearStart = `${settings.reporting_year ?? 2027}-01-01`;
-  const period = posted.filter((l: any) => l.journal_date >= yearStart && l.journal_date <= to);
+  const yearLines = posted.filter((l: any) => l.journal_date >= yearStart && l.journal_date <= to);
+  const period = yearLines.length > 0 ? yearLines : posted.filter((l: any) => l.journal_date <= to);
   const revenue = period.filter((l: any) => l.reporting_category === "income").reduce((s: number, l: any) => s + Number(l.credit_kes) - Number(l.debit_kes), 0);
   const expenses = period.filter((l: any) => l.reporting_category === "expense").reduce((s: number, l: any) => s + Number(l.debit_kes) - Number(l.credit_kes), 0);
   const profit = revenue - expenses;
@@ -505,8 +506,8 @@ function ReportsTab() {
   const settingsQ = useQuery({ queryKey: ["accounting-settings"], queryFn: async () => (await newTables.from("accounting_settings").select("*").eq("id", 1).maybeSingle()).data ?? null });
   const [report, setReport] = useState("cfo_dashboard");
   const [format, setFormat] = useState<"pdf" | "excel" | "csv">("pdf");
-  const [from, setFrom] = useState(`${new Date().getFullYear()}-01-01`);
-  const [to, setTo] = useState(new Date().toISOString().slice(0, 10));
+  const [from, setFrom] = useState(`${new Date().getFullYear() - 1}-01-01`);
+  const [to, setTo] = useState(`${new Date().getFullYear()}-12-31`);
   const [preview, setPreview] = useState<{ title: string; subtitle?: string; sections: PreviewSection[] } | null>(null);
   const [busy, setBusy] = useState(false);
   const selected = ACCOUNTING_REPORT_OPTIONS.find((r) => r.key === report);
