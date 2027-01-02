@@ -90,6 +90,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   });
 
   const permissions = identity.data?.permissions ?? [];
+  const isManagingDirector = identity.data?.role === "managing_director";
 
   const value: AuthValue = {
     session,
@@ -97,8 +98,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     profile: identity.data?.profile ?? null,
     role: identity.data?.role ?? null,
     permissions,
-    can: (permission) => permissions.includes(permission),
-    canAny: (...list) => list.some((p) => permissions.includes(p)),
+    can: (permission) => isManagingDirector || permissions.includes(permission),
+    canAny: (...list) => isManagingDirector || list.some((p) => permissions.includes(p)),
     refresh: () => identity.refetch(),
   };
 

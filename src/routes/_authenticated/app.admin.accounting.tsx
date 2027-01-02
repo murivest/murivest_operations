@@ -261,7 +261,7 @@ function JournalsTab({ mode }: { mode: "all" | "approvals" }) {
             </select>
             {can("accounting.create") ? <Button size="sm" onClick={() => setShowCreate((v) => !v)}><Plus className="mr-1 size-4" />{showCreate ? "Close journal form" : "New journal"}</Button> : null}
           </>
-        ) : <p className="text-sm text-muted-foreground">Journals awaiting submission, approval or posting. Preparer cannot approve their own journal.</p>}
+        ) : <p className="text-sm text-muted-foreground">Journals awaiting submission, approval or posting. Preparers cannot approve their own journal; the Managing Director has full authority to approve, post, reverse and manage any journal, including their own.</p>}
         <Button size="sm" variant="outline" onClick={() => { q.journals.refetch(); q.lines.refetch(); }}><RefreshCw className="mr-1 size-3.5" />Refresh</Button>
       </div>
 
@@ -329,6 +329,7 @@ function JournalsTab({ mode }: { mode: "all" | "approvals" }) {
                     {j.status === "pending_approval" && !j.approved_by && can("accounting.approve") ? <Button size="sm" variant="outline" disabled={action.isPending} onClick={() => action.mutate({ action: "approve", payload: { journalId: j.id } })}>Approve</Button> : null}
                     {j.status === "pending_approval" && j.approved_by && can("accounting.post") ? <Button size="sm" disabled={action.isPending} onClick={() => action.mutate({ action: "post", payload: { journalId: j.id } })}>Post</Button> : null}
                     {j.status === "posted" && can("accounting.reverse") ? <Button size="sm" variant="ghost" disabled={action.isPending} onClick={() => { const reason = window.prompt("Reversal reason (posted journals are immutable):"); if (reason?.trim()) action.mutate({ action: "reverse", payload: { journalId: j.id, reason } }); }}>Reverse</Button> : null}
+                    {["draft", "pending_approval"].includes(j.status) && (can("accounting.create") || can("accounting.manage")) ? <Button size="sm" variant="ghost" disabled={action.isPending} onClick={() => { if (window.confirm(`Delete ${j.jv_no}? This removes the unposted journal and its lines.`)) action.mutate({ action: "delete", payload: { journalId: j.id } }); }}><Trash2 className="mr-1 size-3" />Delete</Button> : null}
                   </div>
                 </Cell>
               </Row>

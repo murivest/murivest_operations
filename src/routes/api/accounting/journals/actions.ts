@@ -176,6 +176,26 @@ export const Route = createFileRoute("/api/accounting/journals/actions")({
             if (error) throw new ApiError(400, messageOf(error));
             return jsonResponse({ journalId: data, message: "Depreciation journal generated." });
           }
+          if (action === "delete") {
+            if (!payload.journalId) throw new ApiError(400, "Journal ID is required.");
+            if (
+              !auth.permissions.includes("accounting.create") &&
+              !auth.permissions.includes("accounting.manage") &&
+              auth.role !== "managing_director"
+            ) {
+              throw new ApiError(403, "Your role cannot delete accounting journals.");
+            }
+            const { data, error } = await client
+              .from("accounting_journals")
+              .delete()
+              .eq("id", payload.journalId)
+              .select("id");
+            if (error) throw new ApiError(400, messageOf(error));
+            if (!data || data.length === 0) {
+              throw new ApiError(400, "Only unposted journals that you are authorised to manage can be deleted.");
+            }
+            return jsonResponse({ message: "Journal deleted." });
+          }
           throw new ApiError(400, "Unknown accounting journal action.");
         } catch (error) {
           return apiErrorResponse(error);

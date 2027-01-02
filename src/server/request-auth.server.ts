@@ -75,8 +75,15 @@ export async function requireRequestAuth(
     .select("permission")
     .eq("role", role);
   if (permissionError) throw new ApiError(500, "Could not verify staff permissions.");
-  const permissions = (permissionRows ?? []).map((row) => row.permission);
-  if (permission && !permissions.includes(permission)) {
+  let permissions = (permissionRows ?? []).map((row) => row.permission);
+  if (role === "managing_director") {
+    // The Managing Director has full administrative and CRUD authority.
+    const { data: allPermissions } = await admin.from("role_permissions").select("permission");
+    permissions = Array.from(
+      new Set([...permissions, ...(allPermissions ?? []).map((row) => row.permission)]),
+    );
+  }
+  if (permission && role !== "managing_director" && !permissions.includes(permission)) {
     throw new ApiError(403, "Your role does not permit this action.");
   }
 
