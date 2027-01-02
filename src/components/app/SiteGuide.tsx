@@ -61,7 +61,7 @@ function buildSteps(can: (permission: string) => boolean, role: string | null): 
     },
     {
       title: "Everything lives in the sidebar",
-      body: "The left sidebar is your map, organised into sections: Clients & CRM, Properties & Deals, Revenue & Performance (management), My Performance (your private employee portal), Team & Work, Growth & Onboarding, People & Admin, Knowledge & Resources, and Account. Open as many as you like, use the search box to jump to a section by name, and click a group heading any time to fold it away. Only the sections your role allows are shown.",
+      body: "The left sidebar is your map, organised into sections: Clients & CRM, Properties & Deals, Accounts and Finance (accounting, reports, collections, commissions and payroll), Revenue & Performance (management), My Performance (your private employee portal), Team & Work, Growth & Onboarding, People & Admin, Knowledge & Resources, and Account. Open as many as you like, use the search box to jump to a section by name, and click a group heading any time to fold it away. Only the sections your role allows are shown.",
       route: "/app/dashboard",
       selector: "#app-navigation",
     },

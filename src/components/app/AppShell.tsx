@@ -25,6 +25,7 @@ import {
   PanelLeftOpen,
   Percent,
   Coins,
+  Landmark,
   ScrollText,
   Settings,
   ShieldCheck,
@@ -79,8 +80,9 @@ type NavGroup = { heading: string; icon: typeof Gauge; items: NavItem[]; direct?
 
 // Sidebar structure — every tab lives under the dropdown title it belongs to:
 //   Dashboard (pinned) · Clients & CRM · Properties & Deals ·
-//   Finance & Commissions · Team & Work · Growth & Onboarding ·
-//   People & Admin · Knowledge & Resources · Account
+//   Accounts and Finance · Revenue & Performance · My Performance ·
+//   Team & Work · Growth & Onboarding · People & Admin ·
+//   Knowledge & Resources · Account
 const NAV: NavGroup[] = [
   {
     heading: "Dashboard",
@@ -121,23 +123,29 @@ const NAV: NavGroup[] = [
     ],
   },
   {
+    heading: "Accounts and Finance",
+    icon: Landmark,
+    items: [
+      { to: "/app/admin/accounting", label: "Accounting & Reports", icon: ScrollText, permission: "accounting.view" },
+      { to: "/app/admin/revenue-reports", label: "Financial Reports", icon: ScrollText, permission: "revenue.view_all" },
+      { to: "/app/admin/revenue-collections", label: "Revenue Collection", icon: Wallet, permission: "revenue.verify" },
+      { to: "/app/admin/commission", label: "Commission Management", icon: Percent, permission: "commission.view_all" },
+      { to: "/app/admin/compensation", label: "Compensation & Payroll", icon: Coins, permission: "compensation.view_all" },
+      { to: "/app/admin/revenue-audit", label: "Audit & Approvals", icon: ShieldCheck, permission: "revenue.audit" },
+      { to: "/app/admin/revenue-settings", label: "Commission Policies & Settings", icon: Settings, permission: "revenue.manage" },
+    ],
+  },
+  {
     heading: "Revenue & Performance",
     icon: Coins,
     items: [
       { to: "/app/admin/performance", label: "Performance Overview", icon: Gauge, permission: "revenue.view_all" },
       { to: "/app/admin/revenue-attribution", label: "Revenue Attribution", icon: Coins, permission: "attribution.view_all" },
       { to: "/app/admin/deals", label: "Transactions & Deals", icon: Briefcase, permission: "revenue.view_all" },
-      { to: "/app/admin/revenue-collections", label: "Revenue Collection", icon: Wallet, permission: "revenue.verify" },
-      { to: "/app/admin/commission", label: "Commission Management", icon: Percent, permission: "commission.view_all" },
       { to: "/app/admin/employee-performance", label: "Employee Performance", icon: Users, permission: "performance.view_all" },
       { to: "/app/admin/targets", label: "Targets & KPIs", icon: Target, permission: "targets.manage" },
-      { to: "/app/admin/compensation", label: "Compensation & Payroll", icon: Coins, permission: "compensation.view_all" },
       { to: "/app/admin/career-progression", label: "Career Progression", icon: GraduationCap, permission: "career.manage" },
       { to: "/app/admin/department-performance", label: "Department Performance", icon: ChartNoAxesCombined, permission: "performance.view_all" },
-      { to: "/app/admin/revenue-reports", label: "Financial Reports", icon: ScrollText, permission: "revenue.view_all" },
-      { to: "/app/admin/accounting", label: "Accounting & Reports", icon: ScrollText, permission: "accounting.view" },
-      { to: "/app/admin/revenue-audit", label: "Audit & Approvals", icon: ShieldCheck, permission: "revenue.audit" },
-      { to: "/app/admin/revenue-settings", label: "Commission Policies & Settings", icon: Settings, permission: "revenue.manage" },
     ],
   },
   {
