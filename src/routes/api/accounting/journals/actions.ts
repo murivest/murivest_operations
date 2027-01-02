@@ -151,6 +151,16 @@ export const Route = createFileRoute("/api/accounting/journals/actions")({
             if (error) throw new ApiError(400, messageOf(error));
             return jsonResponse({ message: "Journal approved." });
           }
+          if (action === "reject") {
+            if (!payload.journalId) throw new ApiError(400, "Journal ID is required.");
+            if (!payload.reason?.trim()) throw new ApiError(400, "A rejection reason is required.");
+            const { error } = await client.rpc("accounting_reject_journal", {
+              _journal_id: payload.journalId,
+              _reason: payload.reason.trim(),
+            });
+            if (error) throw new ApiError(400, messageOf(error));
+            return jsonResponse({ message: "Journal returned to preparer with rejection reason." });
+          }
           if (action === "post") {
             if (!payload.journalId) throw new ApiError(400, "Journal ID is required.");
             const { error } = await client.rpc("accounting_post_journal", { _journal_id: payload.journalId });
@@ -175,6 +185,14 @@ export const Route = createFileRoute("/api/accounting/journals/actions")({
             });
             if (error) throw new ApiError(400, messageOf(error));
             return jsonResponse({ journalId: data, message: "Depreciation journal generated." });
+          }
+          if (action === "create_fx_revaluation") {
+            const periodMonth = payload.periodMonth || new Date().toISOString().slice(0, 10);
+            const { data, error } = await client.rpc("accounting_fx_revaluation_journal", {
+              _period_month: periodMonth,
+            });
+            if (error) throw new ApiError(400, messageOf(error));
+            return jsonResponse({ journalId: data, message: "FX revaluation journal generated as a draft." });
           }
           if (action === "delete") {
             if (!payload.journalId) throw new ApiError(400, "Journal ID is required.");

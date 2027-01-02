@@ -37,6 +37,12 @@ export const ACCOUNTING_REPORT_OPTIONS = [
   { key: "profitability", label: "Profitability by Division, Country & Service", folder: ACCOUNTING_REPORT_FOLDERS.costs },
   { key: "closing_checklist", label: "Monthly Closing Checklist", folder: ACCOUNTING_REPORT_FOLDERS.financial_statements },
   { key: "checks_report", label: "Validation Checks (E1-E5 & controls)", folder: ACCOUNTING_REPORT_FOLDERS.financial_statements },
+  { key: "revenue_analysis", label: "Revenue Analysis (division, country, service line)", folder: ACCOUNTING_REPORT_FOLDERS.pnl },
+  { key: "commission_analysis", label: "Commission Analysis (gross, deduction, net)", folder: ACCOUNTING_REPORT_FOLDERS.commissions },
+  { key: "expense_analysis", label: "Expense Analysis (composition & heatmap)", folder: ACCOUNTING_REPORT_FOLDERS.costs },
+  { key: "cash_trust_analysis", label: "Cash & Trust Ring Analysis", folder: ACCOUNTING_REPORT_FOLDERS.financial_statements },
+  { key: "aging_analysis", label: "Aging Analysis (AR, AP, rent, commission)", folder: ACCOUNTING_REPORT_FOLDERS.invoices },
+  { key: "reconciliation_health", label: "Reconciliation, Close & Control Health", folder: ACCOUNTING_REPORT_FOLDERS.financial_statements },
 ] as const;
 
 export const ACCOUNTING_REGISTER_TYPES = [
@@ -48,9 +54,19 @@ export const ACCOUNTING_REGISTER_TYPES = [
 export const ACCOUNTING_STATUS_LABEL: Record<string, string> = {
   draft: "Draft",
   pending_approval: "Pending Approval",
+  rejected: "Rejected",
   posted: "Posted",
   reversed: "Reversed",
 };
+
+export const BANK_ACCOUNT_OPTIONS = [
+  { code: "MV-1001", label: "MV-1001 Bank - own operations (KES)" },
+  { code: "MV-1002", label: "MV-1002 Bank - client funds account (trust)" },
+  { code: "MV-1003", label: "MV-1003 Bank - landlord funds account (trust)" },
+  { code: "MV-1004", label: "MV-1004 Bank - deposit / savings account" },
+  { code: "MV-1005", label: "MV-1005 Mobile money (M-Pesa) wallet" },
+  { code: "MV-1010", label: "MV-1010 Cash on hand" },
+] as const;
 
 export function formatAccountingMoney(value: unknown, currency = "KES"): string {
   const n = Number(value ?? 0);

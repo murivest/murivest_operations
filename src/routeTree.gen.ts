@@ -47,6 +47,7 @@ import { Route as AuthenticatedAppUsersRouteImport } from './routes/_authenticat
 import { Route as AuthenticatedAppWalletRouteImport } from './routes/_authenticated/app.wallet'
 import { Route as AuthenticatedAppWebsiteInquiriesRouteImport } from './routes/_authenticated/app.website-inquiries'
 import { Route as AuthenticatedAppWorkLogRouteImport } from './routes/_authenticated/app.work-log'
+import { Route as ApiAccountingReconciliationRouteImport } from './routes/api/accounting/reconciliation'
 import { Route as ApiAccountingSyncRouteImport } from './routes/api/accounting/sync'
 import { Route as ApiAuthAliasLoginRouteImport } from './routes/api/auth/alias-login'
 import { Route as ApiAuthAliasResetRouteImport } from './routes/api/auth/alias-reset'
@@ -322,6 +323,12 @@ const AuthenticatedAppWorkLogRoute = AuthenticatedAppWorkLogRouteImport.update({
   path: '/work-log',
   getParentRoute: () => AuthenticatedAppRoute,
 } as any)
+const ApiAccountingReconciliationRoute =
+  ApiAccountingReconciliationRouteImport.update({
+    id: '/api/accounting/reconciliation',
+    path: '/api/accounting/reconciliation',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ApiAccountingSyncRoute = ApiAccountingSyncRouteImport.update({
   id: '/api/accounting/sync',
   path: '/api/accounting/sync',
@@ -732,6 +739,7 @@ export interface FileRoutesByFullPath {
   '/app/wallet': typeof AuthenticatedAppWalletRoute
   '/app/website-inquiries': typeof AuthenticatedAppWebsiteInquiriesRoute
   '/app/work-log': typeof AuthenticatedAppWorkLogRoute
+  '/api/accounting/reconciliation': typeof ApiAccountingReconciliationRoute
   '/api/accounting/sync': typeof ApiAccountingSyncRoute
   '/api/auth/alias-login': typeof ApiAuthAliasLoginRoute
   '/api/auth/alias-reset': typeof ApiAuthAliasResetRoute
@@ -834,6 +842,7 @@ export interface FileRoutesByTo {
   '/app/wallet': typeof AuthenticatedAppWalletRoute
   '/app/website-inquiries': typeof AuthenticatedAppWebsiteInquiriesRoute
   '/app/work-log': typeof AuthenticatedAppWorkLogRoute
+  '/api/accounting/reconciliation': typeof ApiAccountingReconciliationRoute
   '/api/accounting/sync': typeof ApiAccountingSyncRoute
   '/api/auth/alias-login': typeof ApiAuthAliasLoginRoute
   '/api/auth/alias-reset': typeof ApiAuthAliasResetRoute
@@ -939,6 +948,7 @@ export interface FileRoutesById {
   '/_authenticated/app/wallet': typeof AuthenticatedAppWalletRoute
   '/_authenticated/app/website-inquiries': typeof AuthenticatedAppWebsiteInquiriesRoute
   '/_authenticated/app/work-log': typeof AuthenticatedAppWorkLogRoute
+  '/api/accounting/reconciliation': typeof ApiAccountingReconciliationRoute
   '/api/accounting/sync': typeof ApiAccountingSyncRoute
   '/api/auth/alias-login': typeof ApiAuthAliasLoginRoute
   '/api/auth/alias-reset': typeof ApiAuthAliasResetRoute
@@ -1044,6 +1054,7 @@ export interface FileRouteTypes {
     | '/app/wallet'
     | '/app/website-inquiries'
     | '/app/work-log'
+    | '/api/accounting/reconciliation'
     | '/api/accounting/sync'
     | '/api/auth/alias-login'
     | '/api/auth/alias-reset'
@@ -1146,6 +1157,7 @@ export interface FileRouteTypes {
     | '/app/wallet'
     | '/app/website-inquiries'
     | '/app/work-log'
+    | '/api/accounting/reconciliation'
     | '/api/accounting/sync'
     | '/api/auth/alias-login'
     | '/api/auth/alias-reset'
@@ -1250,6 +1262,7 @@ export interface FileRouteTypes {
     | '/_authenticated/app/wallet'
     | '/_authenticated/app/website-inquiries'
     | '/_authenticated/app/work-log'
+    | '/api/accounting/reconciliation'
     | '/api/accounting/sync'
     | '/api/auth/alias-login'
     | '/api/auth/alias-reset'
@@ -1324,6 +1337,7 @@ export interface RootRouteChildren {
   AuthCallbackRoute: typeof AuthCallbackRoute
   AuthLoginRoute: typeof AuthLoginRoute
   AuthResetPasswordRoute: typeof AuthResetPasswordRoute
+  ApiAccountingReconciliationRoute: typeof ApiAccountingReconciliationRoute
   ApiAccountingSyncRoute: typeof ApiAccountingSyncRoute
   ApiAuthAliasLoginRoute: typeof ApiAuthAliasLoginRoute
   ApiAuthAliasResetRoute: typeof ApiAuthAliasResetRoute
@@ -1608,6 +1622,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/app/work-log'
       preLoaderRoute: typeof AuthenticatedAppWorkLogRouteImport
       parentRoute: typeof AuthenticatedAppRoute
+    }
+    '/api/accounting/reconciliation': {
+      id: '/api/accounting/reconciliation'
+      path: '/api/accounting/reconciliation'
+      fullPath: '/api/accounting/reconciliation'
+      preLoaderRoute: typeof ApiAccountingReconciliationRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/api/accounting/sync': {
       id: '/api/accounting/sync'
@@ -2330,6 +2351,7 @@ const rootRouteChildren: RootRouteChildren = {
   AuthCallbackRoute: AuthCallbackRoute,
   AuthLoginRoute: AuthLoginRoute,
   AuthResetPasswordRoute: AuthResetPasswordRoute,
+  ApiAccountingReconciliationRoute: ApiAccountingReconciliationRoute,
   ApiAccountingSyncRoute: ApiAccountingSyncRoute,
   ApiAuthAliasLoginRoute: ApiAuthAliasLoginRoute,
   ApiAuthAliasResetRoute: ApiAuthAliasResetRoute,

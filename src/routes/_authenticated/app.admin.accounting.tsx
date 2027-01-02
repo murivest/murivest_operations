@@ -2,7 +2,7 @@ import { useMemo, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
 import { toast } from "sonner";
-import { Download, Plus, RefreshCw, Send, Trash2 } from "lucide-react";
+import { AlertTriangle, Bell, CheckCircle2, Download, FileText, Plus, RefreshCw, Send, Trash2, Upload, XCircle } from "lucide-react";
 
 import { useAuth } from "@/lib/auth";
 import { formatDateTime } from "@/lib/format";
@@ -20,15 +20,16 @@ import {
 } from "@/components/app/ui-kit";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { AnalyticsTab as AccountingAnalytics, DrillPanel, type AnalyticsContext, type DrillState } from "@/components/accounting/AccountingCharts";
 
 export const Route = createFileRoute("/_authenticated/app/admin/accounting")({
   component: AccountingPage,
 });
 
 const TABS = [
-  ["overview", "Dashboard"], ["journals", "Journals"], ["approvals", "Approvals"],
-  ["accounts", "Chart of Accounts"], ["registers", "Registers"], ["reports", "Reports"],
-  ["setup", "Setup & FX"], ["checks", "Checks"], ["close", "Month Close"],
+  ["overview", "Dashboard"], ["analytics", "Charts & Analytics"], ["journals", "Journals"], ["approvals", "Approvals"],
+  ["reconciliation", "Bank Reconciliation"], ["accounts", "Chart of Accounts"], ["registers", "Registers"], ["documents", "Document Vault"], ["reports", "Reports"],
+  ["setup", "Setup & FX"], ["checks", "Checks"], ["close", "Month Close"], ["alerts", "Alerts & Logs"],
 ] as const;
 type Tab = (typeof TABS)[number][0];
 
@@ -51,14 +52,18 @@ function AccountingPage() {
         ))}
       </div>
       {tab === "overview" ? <OverviewTab /> : null}
+      {tab === "analytics" ? <ChartsTab /> : null}
       {tab === "journals" ? <JournalsTab mode="all" /> : null}
       {tab === "approvals" ? <JournalsTab mode="approvals" /> : null}
+      {tab === "reconciliation" ? <ReconciliationTab /> : null}
       {tab === "accounts" ? <AccountsTab /> : null}
       {tab === "registers" ? <RegistersTab /> : null}
+      {tab === "documents" ? <DocumentsTab /> : null}
       {tab === "reports" ? <ReportsTab /> : null}
       {tab === "setup" ? <SetupTab /> : null}
       {tab === "checks" ? <ChecksTab /> : null}
       {tab === "close" ? <CloseTab /> : null}
+      {tab === "alerts" ? <AlertsTab /> : null}
     </div>
   );
 }
@@ -91,6 +96,12 @@ function useAccountingQueries() {
     budgets: useQuery({ queryKey: ["accounting-budgets"], queryFn: () => fetchAllRows("accounting_budgets", "*", { column: "period_month", ascending: false }) }),
     closes: useQuery({ queryKey: ["accounting-closes"], queryFn: () => fetchAllRows("accounting_period_closes", "*", { column: "period_month", ascending: false }) }),
     syncLogs: useQuery({ queryKey: ["accounting-sync-logs"], queryFn: () => fetchAllRows("accounting_sync_logs", "*", { column: "created_at", ascending: false }) }),
+    bankTxns: useQuery({ queryKey: ["accounting-bank-txns"], queryFn: () => fetchAllRows("accounting_bank_transactions", "*", { column: "transaction_date", ascending: false }) }),
+    notifications: useQuery({ queryKey: ["accounting-notifications"], queryFn: () => fetchAllRows("accounting_notification_logs", "*", { column: "created_at", ascending: false }) }),
+    reportLogs: useQuery({ queryKey: ["accounting-report-logs"], queryFn: () => fetchAllRows("accounting_report_access_logs", "*", { column: "created_at", ascending: false }) }),
+    auditLogs: useQuery({ queryKey: ["accounting-audit-logs"], queryFn: () => fetchAllRows("accounting_audit_logs", "*", { column: "created_at", ascending: false }) }),
+    documents: useQuery({ queryKey: ["accounting-documents"], queryFn: () => fetchAllRows("accounting_documents", "*", { column: "created_at", ascending: false }) }),
+    approvalRules: useQuery({ queryKey: ["accounting-approval-rules"], queryFn: () => fetchAllRows("accounting_approval_rules", "*", { column: "min_amount_kes", ascending: true }) }),
   };
 }
 
@@ -185,6 +196,343 @@ function SimpleBars({ data }: { data: [string, number][] }) {
           <div className="mt-1 h-2 rounded-full bg-muted"><div className="h-2 rounded-full bg-primary" style={{ width: `${Math.min(100, (Math.abs(value) / max) * 100)}%` }} /></div>
         </div>
       ))}
+    </div>
+  );
+}
+
+function ChartsTab() {
+  const q = useAccountingQueries();
+  const [drill, setDrill] = useState<DrillState | null>(null);
+  if (q.lines.isLoading || q.settings.isLoading || q.accounts.isLoading) {
+    return <LoadingState label="Loading accounting analytics…" />;
+  }
+  const latest = [
+    ...(q.journals.data ?? []).map((j: any) => j.posted_at || j.updated_at || j.created_at),
+    ...(q.syncLogs.data ?? []).map((l: any) => l.created_at),
+  ].filter(Boolean).sort().at(-1) ?? new Date().toISOString();
+  const ctx: AnalyticsContext = {
+    settings: q.settings.data ?? {},
+    lines: q.lines.data ?? [],
+    journals: q.journals.data ?? [],
+    registers: q.registers.data ?? [],
+    budgets: q.budgets.data ?? [],
+    closes: q.closes.data ?? [],
+    checks: q.checks.data ?? [],
+    fixedAssets: q.assets.data ?? [],
+    accounts: q.accounts.data ?? [],
+    syncLogs: q.syncLogs.data ?? [],
+    freshness: latest,
+  };
+  return (
+    <div className="space-y-4">
+      <AccountingAnalytics ctx={ctx} setDrill={setDrill} />
+      <DrillPanel drill={drill} onClose={() => setDrill(null)} />
+    </div>
+  );
+}
+
+function ReconciliationTab() {
+  const { can, profile } = useAuth();
+  const q = useAccountingQueries();
+  const qc = useQueryClient();
+  const [accountCode, setAccountCode] = useState("MV-1001");
+  const [source, setSource] = useState("bank_csv");
+  const [csv, setCsv] = useState("");
+  const [matchChoice, setMatchChoice] = useState<Record<string, string>>({});
+  const canWrite = can("accounting.create") || can("accounting.manage");
+  const action = useMutation({
+    mutationFn: (body: Record<string, unknown>) => apiRequest<{ message: string }>("/api/accounting/reconciliation", jsonRequest("POST", body)),
+    onSuccess: (res) => { toast.success(res.message); qc.invalidateQueries(); },
+    onError: (e) => toast.error(e instanceof Error ? e.message : "Reconciliation action failed."),
+  });
+  if (q.bankTxns.isLoading || q.lines.isLoading) return <LoadingState label="Loading reconciliation data…" />;
+  const txns = q.bankTxns.data ?? [];
+  const lines = (q.lines.data ?? []).filter((l: any) => l.status === "posted");
+  const unmatched = txns.filter((t: any) => t.match_status === "unmatched");
+  const matched = txns.filter((t: any) => t.match_status === "matched").slice(0, 100);
+  const candidatesFor = (txn: any) => lines.filter((l: any) => l.account_code === txn.account_code && Math.abs((Number(l.debit_kes) - Number(l.credit_kes)) - Number(txn.amount)) < 0.05 && Math.abs((new Date(l.journal_date).getTime() - new Date(txn.transaction_date).getTime()) / 86400000) <= 60).slice(0, 25);
+  const accountTotals = ["MV-1001", "MV-1002", "MV-1003", "MV-1004", "MV-1005", "MV-1010"].map((code) => ({
+    code,
+    book: lines.filter((l: any) => l.account_code === code).reduce((s: number, l: any) => s + Number(l.debit_kes) - Number(l.credit_kes), 0),
+    imported: txns.filter((t: any) => t.account_code === code).reduce((s: number, t: any) => s + Number(t.amount), 0),
+    unmatched: txns.filter((t: any) => t.account_code === code && t.match_status === "unmatched").length,
+  }));
+  return (
+    <div className="space-y-5">
+      <Panel title="Bank, M-Pesa & payment gateway reconciliation" description="Import CSV statements, auto-match by amount, account, date and reference, and manage the unmatched queue. Trust accounts MV-1002/MV-1003 are reconciled separately from own bank/M-Pesa accounts.">
+        {canWrite ? (
+          <div className="grid gap-3 lg:grid-cols-4">
+            <Field label="Account">
+              <select className="h-9 w-full rounded-md border border-input bg-background px-2 text-sm" value={accountCode} onChange={(e) => setAccountCode(e.target.value)}>
+                {[
+                  ["MV-1001", "MV-1001 Bank - own operations"], ["MV-1002", "MV-1002 Bank - client funds (trust)"],
+                  ["MV-1003", "MV-1003 Bank - landlord funds (trust)"], ["MV-1004", "MV-1004 Bank - deposit/savings"],
+                  ["MV-1005", "MV-1005 Mobile money (M-Pesa)"], ["MV-1010", "MV-1010 Cash on hand"],
+                ].map(([code, label]) => <option key={code} value={code}>{label}</option>)}
+              </select>
+            </Field>
+            <Field label="Source">
+              <select className="h-9 w-full rounded-md border border-input bg-background px-2 text-sm" value={source} onChange={(e) => setSource(e.target.value)}>
+                <option value="bank_csv">Bank statement CSV</option>
+                <option value="mpesa_csv">M-Pesa statement CSV</option>
+                <option value="gateway_csv">Payment gateway CSV</option>
+                <option value="manual">Manual import</option>
+              </select>
+            </Field>
+            <Field label="Upload CSV file" className="lg:col-span-2">
+              <Input type="file" accept=".csv,text/csv,text/plain" onChange={async (e) => { const file = e.target.files?.[0]; if (file) setCsv(await file.text()); }} />
+            </Field>
+            <Field label="Statement CSV (date, reference, description, amount, external_id)" className="lg:col-span-4">
+              <textarea className="min-h-28 w-full rounded-md border border-input bg-background p-2 font-mono text-xs" value={csv} onChange={(e) => setCsv(e.target.value)} placeholder="date,reference,description,amount,external_id&#10;2027-01-15,INV-001,Client fee received,125000,TXN001" />
+            </Field>
+            <div className="flex flex-wrap gap-2 lg:col-span-4">
+              <Button size="sm" disabled={action.isPending || !csv.trim()} onClick={() => action.mutate({ action: "import", account_code: accountCode, source, csv })}><Upload className="mr-1 size-3.5" />Import & auto-match</Button>
+              <Button size="sm" variant="outline" disabled={action.isPending} onClick={() => action.mutate({ action: "auto_match" })}><RefreshCw className="mr-1 size-3.5" />Run auto-match</Button>
+            </div>
+          </div>
+        ) : <p className="text-sm text-muted-foreground">Read-only: your role can view reconciliation status but cannot import or match transactions.</p>}
+      </Panel>
+      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        {accountTotals.map((a) => (
+          <div key={a.code} className="surface rounded-md p-3">
+            <p className="font-mono text-xs font-semibold">{a.code}</p>
+            <p className="mt-1 text-xs text-muted-foreground">Book balance (KES): <span className="font-semibold text-foreground tabular-nums">{formatAccountingMoney(a.book)}</span></p>
+            <p className="text-xs text-muted-foreground">Imported statement total: <span className="tabular-nums">{formatAccountingMoney(a.imported)}</span></p>
+            <p className="text-xs text-muted-foreground">Unmatched lines: <span className={a.unmatched ? "font-semibold text-destructive" : "font-semibold text-success"}>{a.unmatched}</span></p>
+          </div>
+        ))}
+      </div>
+      <Panel title={`Unmatched queue (${unmatched.length})`} description="Match each statement line to the corresponding posted ledger line; split transactions can be matched in parts across multiple ledger lines.">
+        <DataTable columns={["Date", "Account", "Reference", "Description", "Amount KES", "Source", "Suggested ledger match", "Actions"]} empty={unmatched.length === 0}>
+          {unmatched.map((t: any) => {
+            const candidates = candidatesFor(t);
+            const selected = matchChoice[t.id] ?? (candidates[0]?.line_id ?? "");
+            return (
+              <Row key={t.id}>
+                <Cell muted>{t.transaction_date}</Cell>
+                <Cell muted>{t.account_code}</Cell>
+                <Cell>{t.reference || "—"}</Cell>
+                <Cell muted>{t.description}</Cell>
+                <Cell className="tabular-nums">{formatAccountingMoney(t.amount)}</Cell>
+                <Cell muted>{String(t.source).replace(/_/g, " ")}</Cell>
+                <Cell>
+                  <select className="h-8 w-full min-w-[220px] rounded-md border border-input bg-background px-1 text-[11px]" value={selected} onChange={(e) => setMatchChoice({ ...matchChoice, [t.id]: e.target.value })}>
+                    <option value="">Select ledger line…</option>
+                    {candidates.map((l: any) => <option key={l.line_id} value={l.line_id}>{l.journal_date} {l.jv_no} · {l.line_description || l.journal_description} · {formatAccountingMoney(Number(l.debit_kes) - Number(l.credit_kes))}</option>)}
+                  </select>
+                </Cell>
+                <Cell>
+                  {canWrite ? (
+                    <div className="flex flex-wrap gap-1">
+                      <Button size="sm" variant="outline" disabled={!selected || action.isPending} onClick={() => action.mutate({ action: "match", txnId: t.id, lineId: selected })}>Match</Button>
+                      <Button size="sm" variant="ghost" disabled={action.isPending} onClick={() => action.mutate({ action: "ignore", txnId: t.id })}>Ignore</Button>
+                    </div>
+                  ) : null}
+                </Cell>
+              </Row>
+            );
+          })}
+        </DataTable>
+      </Panel>
+      <Panel title={`Matched transactions (${matched.length})`} description="Statement lines linked to general ledger journal lines.">
+        <DataTable columns={["Date", "Account", "Reference", "Description", "Amount KES", "Rule", "Actions"]} empty={matched.length === 0}>
+          {matched.map((t: any) => (
+            <Row key={t.id}>
+              <Cell muted>{t.transaction_date}</Cell>
+              <Cell muted>{t.account_code}</Cell>
+              <Cell>{t.reference || "—"}</Cell>
+              <Cell muted>{t.description}</Cell>
+              <Cell className="tabular-nums">{formatAccountingMoney(t.amount)}</Cell>
+              <Cell muted>{String(t.match_rule || "manual").replace(/_/g, " ")}</Cell>
+              <Cell>{canWrite ? <Button size="sm" variant="ghost" disabled={action.isPending} onClick={() => action.mutate({ action: "unmatch", txnId: t.id })}>Unmatch</Button> : null}</Cell>
+            </Row>
+          ))}
+        </DataTable>
+      </Panel>
+    </div>
+  );
+}
+
+function AlertsTab() {
+  const { profile, can } = useAuth();
+  const q = useAccountingQueries();
+  const qc = useQueryClient();
+  const [severity, setSeverity] = useState("all");
+  const [auditSearch, setAuditSearch] = useState("");
+  const scan = useMutation({
+    mutationFn: () => apiRequest<{ message: string }>("/api/accounting/reconciliation", jsonRequest("POST", { action: "run_alerts" })),
+    onSuccess: (res) => { toast.success(res.message); qc.invalidateQueries(); },
+    onError: (e) => toast.error(e instanceof Error ? e.message : "Alert scan failed."),
+  });
+  const ack = useMutation({
+    mutationFn: async (id: string) => {
+      const { error } = await newTables.from("accounting_notification_logs").update({ acknowledged_by: profile?.id ?? null, acknowledged_at: new Date().toISOString() }).eq("id", id);
+      if (error) throw error;
+    },
+    onSuccess: () => { toast.success("Alert acknowledged."); qc.invalidateQueries({ queryKey: ["accounting-notifications"] }); },
+  });
+  if (q.notifications.isLoading || q.auditLogs.isLoading) return <LoadingState label="Loading alerts & logs…" />;
+  const notifications = (q.notifications.data ?? []).filter((n: any) => severity === "all" || n.severity === severity);
+  const audit = (q.auditLogs.data ?? []).filter((a: any) => {
+    if (!auditSearch.trim()) return true;
+    const needle = auditSearch.trim().toLowerCase();
+    return `${a.entity_type} ${a.entity_id} ${a.action} ${a.actor_role || ""}`.toLowerCase().includes(needle);
+  }).slice(0, 300);
+  const reportLogs = q.reportLogs.data ?? [];
+  const syncLogs = q.syncLogs.data ?? [];
+  return (
+    <div className="space-y-5">
+      <div className="flex flex-wrap items-center gap-2">
+        <Button size="sm" variant="outline" onClick={() => scan.mutate()} disabled={scan.isPending}><RefreshCw className="mr-1 size-3.5" />Run accounting alert scan</Button>
+        <select className="h-9 rounded-md border border-input bg-background px-2 text-sm" value={severity} onChange={(e) => setSeverity(e.target.value)}>
+          <option value="all">All severities</option><option value="Info">Info</option><option value="Warning">Warning</option><option value="Critical">Critical</option>
+        </select>
+        <StatusBadge tone={notifications.some((n: any) => n.severity === "Critical") ? "danger" : notifications.length ? "warning" : "success"}>{notifications.length} alert(s)</StatusBadge>
+        <span className="text-xs text-muted-foreground">Critical alerts route to in-app, email and device push; external WhatsApp/SMS/Slack/Teams remains an on-call integration hook.</span>
+      </div>
+      <Panel title="Notification log" description="Journal lifecycle, integration failures, period close, validation, tax, invoice and payroll alerts. Alerts are deduplicated by event and entity within 24 hours.">
+        <DataTable columns={["When", "Severity", "Event", "Title", "Body", "Acknowledge"]} empty={notifications.length === 0}>
+          {notifications.slice(0, 200).map((n: any) => (
+            <Row key={n.id}>
+              <Cell muted className="whitespace-nowrap text-xs">{formatDateTime(n.created_at)}</Cell>
+              <Cell><StatusBadge tone={n.severity === "Critical" ? "danger" : n.severity === "Warning" ? "warning" : "info"}>{n.severity}</StatusBadge></Cell>
+              <Cell muted>{String(n.event_type).replace(/_/g, " ")}</Cell>
+              <Cell>{n.title}</Cell>
+              <Cell muted>{n.body || "—"}</Cell>
+              <Cell>{n.acknowledged_at ? <span className="text-xs text-success">Acknowledged</span> : can("accounting.view") ? <Button size="sm" variant="outline" onClick={() => ack.mutate(n.id)} disabled={ack.isPending}>Acknowledge</Button> : "—"}</Cell>
+            </Row>
+          ))}
+        </DataTable>
+      </Panel>
+      <Panel title="Approval matrix" description="Configurable approval rules by amount band, division and reporting class used by finance administrators to assign approval authority.">
+        <DataTable columns={["Rule", "Min KES", "Max KES", "Division", "Class", "Required role", "Stage"]} empty={(q.approvalRules.data ?? []).length === 0}>
+          {(q.approvalRules.data ?? []).map((r: any) => (
+            <Row key={r.id}>
+              <Cell>{r.name}</Cell><Cell className="tabular-nums">{formatAccountingMoney(r.min_amount_kes)}</Cell>
+              <Cell className="tabular-nums">{r.max_amount_kes != null ? formatAccountingMoney(r.max_amount_kes) : "No cap"}</Cell>
+              <Cell muted>{r.division || "All"}</Cell><Cell muted>{r.reporting_class || "All"}</Cell><Cell muted>{String(r.required_role).replace(/_/g, " ")}</Cell><Cell muted>{r.approval_stage}</Cell>
+            </Row>
+          ))}
+        </DataTable>
+      </Panel>
+      <Panel title="Report access log" description="Every report preview and PDF/Excel/CSV export is logged with user, period, format, filter and saved location.">
+        <DataTable columns={["When", "Report", "Format", "Period", "Exported", "Saved to"]} empty={reportLogs.length === 0}>
+          {reportLogs.slice(0, 200).map((l: any) => (
+            <Row key={l.id}>
+              <Cell muted className="whitespace-nowrap text-xs">{formatDateTime(l.created_at)}</Cell>
+              <Cell>{l.report_label || l.report_key}</Cell>
+              <Cell muted>{String(l.format).toUpperCase()}</Cell>
+              <Cell muted>{l.period_from || "—"} to {l.period_to || "—"}</Cell>
+              <Cell><StatusBadge tone={l.exported ? "info" : "neutral"}>{l.exported ? "Exported" : "Preview"}</StatusBadge></Cell>
+              <Cell muted className="text-xs">{l.saved_to || "—"}</Cell>
+            </Row>
+          ))}
+        </DataTable>
+      </Panel>
+      <Panel title="Append-only accounting audit trail" description="Immutable record of creates, edits, deletes, journal status changes, approvals and system keys with before/after values, actor role, source and correlation ID." actions={<Input className="h-8 w-44 text-xs" placeholder="Search entity/action/role" value={auditSearch} onChange={(e) => setAuditSearch(e.target.value)} />}>
+        <DataTable columns={["When", "Entity", "Action", "Actor role", "Source", "Correlation / key", "Before → After"]} empty={audit.length === 0}>
+          {audit.slice(0, 150).map((a: any) => (
+            <Row key={a.id}>
+              <Cell muted className="whitespace-nowrap text-xs">{formatDateTime(a.created_at)}</Cell>
+              <Cell muted className="text-xs">{a.entity_type} {a.entity_id ? `· ${String(a.entity_id).slice(0, 8)}` : ""}</Cell>
+              <Cell>{a.action}</Cell>
+              <Cell muted>{a.actor_role || "—"}</Cell>
+              <Cell muted>{a.source || "—"}</Cell>
+              <Cell muted className="font-mono text-[10px]">{a.correlation_id || "—"}</Cell>
+              <Cell muted className="max-w-[260px] truncate text-[10px]"><span title={JSON.stringify({ before: a.previous_values, after: a.new_values })}>{a.previous_values ? `${JSON.stringify(a.previous_values).slice(0, 60)} → ` : ""}{a.new_values ? JSON.stringify(a.new_values).slice(0, 90) : "—"}</span></Cell>
+            </Row>
+          ))}
+        </DataTable>
+      </Panel>
+      <Panel title="Integration log" description="Sanity sync, statement imports, automation runs and report exports.">
+        <DataTable columns={["When", "Source", "Action", "Status", "Message", "Payload"]} empty={syncLogs.length === 0}>
+          {syncLogs.slice(0, 150).map((l: any) => (
+            <Row key={l.id}>
+              <Cell muted className="whitespace-nowrap text-xs">{formatDateTime(l.created_at)}</Cell>
+              <Cell muted>{l.source_system}</Cell><Cell muted>{l.action}</Cell>
+              <Cell><StatusBadge tone={l.status === "success" ? "success" : l.status === "failed" ? "danger" : "warning"}>{l.status}</StatusBadge></Cell>
+              <Cell muted>{l.message || "—"}</Cell>
+              <Cell muted className="max-w-[220px] truncate text-[10px]">{JSON.stringify(l.payload ?? {})}</Cell>
+            </Row>
+          ))}
+        </DataTable>
+      </Panel>
+    </div>
+  );
+}
+
+function DocumentsTab() {
+  const { can } = useAuth();
+  const q = useAccountingQueries();
+  const qc = useQueryClient();
+  const canWrite = can("accounting.create") || can("accounting.manage");
+  const [form, setForm] = useState({ entity_type: "journal", entity_id: "", journal_id: "", sanity_id: "", document_type: "invoice", file_name: "", external_url: "", storage_path: "", retention_until: "", file_hash: "" });
+  const add = useMutation({
+    mutationFn: async () => {
+      if (!form.file_name.trim()) throw new Error("Enter a document file name.");
+      const { error } = await newTables.from("accounting_documents").insert({
+        entity_type: form.entity_type, entity_id: form.entity_id || null, journal_id: form.journal_id || null,
+        sanity_id: form.sanity_id || null, document_type: form.document_type, file_name: form.file_name.trim(),
+        external_url: form.external_url || null, storage_path: form.storage_path || null,
+        retention_until: form.retention_until || null, file_hash: form.file_hash || null,
+      });
+      if (error) throw error;
+    },
+    onSuccess: () => { toast.success("Document linked to vault."); setForm({ ...form, file_name: "", external_url: "", storage_path: "", file_hash: "", entity_id: "", sanity_id: "" }); qc.invalidateQueries({ queryKey: ["accounting-documents"] }); },
+    onError: (e: any) => toast.error(e?.message ?? "Unable to add document."),
+  });
+  const del = useMutation({
+    mutationFn: async (id: string) => { const { error } = await newTables.from("accounting_documents").delete().eq("id", id); if (error) throw error; },
+    onSuccess: () => { toast.success("Document record removed."); qc.invalidateQueries({ queryKey: ["accounting-documents"] }); },
+  });
+  return (
+    <div className="space-y-5">
+      <Panel title="Document vault" description="Attach invoices, contracts, bank statements, payroll files, tax filings and property documents to journals, journal lines, Sanity records and clients. Records store file hash, retention date and metadata for audit and KRA/BRS retention policy.">
+        {canWrite ? (
+          <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
+            <select className="h-9 rounded-md border border-input bg-background px-2 text-sm" value={form.entity_type} onChange={(e) => setForm({ ...form, entity_type: e.target.value })}>
+              {["journal", "journal_line", "invoice", "payroll", "commission", "property", "client", "supplier", "tax", "bank", "report", "other"].map((t) => <option key={t} value={t}>{t.replace(/_/g, " ")}</option>)}
+            </select>
+            <Input placeholder="Entity ID / reference" value={form.entity_id} onChange={(e) => setForm({ ...form, entity_id: e.target.value })} />
+            <Input placeholder="Journal UUID (optional)" value={form.journal_id} onChange={(e) => setForm({ ...form, journal_id: e.target.value })} />
+            <Input placeholder="Sanity ID (optional)" value={form.sanity_id} onChange={(e) => setForm({ ...form, sanity_id: e.target.value })} />
+            <Input placeholder="Document type e.g. invoice" value={form.document_type} onChange={(e) => setForm({ ...form, document_type: e.target.value })} />
+            <Input placeholder="File name *" value={form.file_name} onChange={(e) => setForm({ ...form, file_name: e.target.value })} />
+            <Input placeholder="External URL / OneDrive path" value={form.external_url} onChange={(e) => setForm({ ...form, external_url: e.target.value })} />
+            <Input type="date" title="Retention until" value={form.retention_until} onChange={(e) => setForm({ ...form, retention_until: e.target.value })} />
+            <Input placeholder="Storage path (optional)" value={form.storage_path} onChange={(e) => setForm({ ...form, storage_path: e.target.value })} />
+            <Input type="file" onChange={async (e) => {
+              const file = e.target.files?.[0];
+              if (!file) return;
+              setForm((prev) => ({ ...prev, file_name: prev.file_name || file.name, retention_until: prev.retention_until || `${new Date().getFullYear() + 7}-12-31` }));
+              try {
+                const digest = await crypto.subtle.digest("SHA-256", await file.arrayBuffer());
+                const hash = Array.from(new Uint8Array(digest), (b) => b.toString(16).padStart(2, "0")).join("");
+                setForm((prev) => ({ ...prev, file_name: prev.file_name || file.name, file_hash: hash }));
+              } catch { /* hash optional */ }
+            }} />
+            <Input placeholder="SHA-256 hash (auto from file)" value={form.file_hash} onChange={(e) => setForm({ ...form, file_hash: e.target.value })} className="lg:col-span-2" />
+            <div className="flex items-end"><Button size="sm" onClick={() => add.mutate()} disabled={add.isPending}><Plus className="mr-1 size-3.5" />Add vault record</Button></div>
+          </div>
+        ) : <p className="text-sm text-muted-foreground">Read-only document vault.</p>}
+      </Panel>
+      <Panel title="Vault documents" description="Document metadata linked to accounting and Sanity records.">
+        <DataTable columns={["Added", "Entity", "Type", "File", "Sanity / Journal", "URL / path", "Hash", "Retention", "Actions"]} empty={(q.documents.data ?? []).length === 0}>
+          {(q.documents.data ?? []).slice(0, 300).map((d: any) => (
+            <Row key={d.id}>
+              <Cell muted className="text-xs">{formatDateTime(d.created_at)}</Cell>
+              <Cell muted>{String(d.entity_type).replace(/_/g, " ")} {d.entity_id ? `· ${String(d.entity_id).slice(0, 8)}` : ""}</Cell>
+              <Cell muted>{d.document_type}</Cell>
+              <Cell>{d.file_name}</Cell>
+              <Cell muted className="font-mono text-[10px]">{d.sanity_id || (d.journal_id ? String(d.journal_id).slice(0, 8) : "—")}</Cell>
+              <Cell muted className="max-w-[220px] truncate text-[10px]">{d.external_url || d.storage_path || "—"}</Cell>
+              <Cell muted className="font-mono text-[9px]">{d.file_hash ? `${String(d.file_hash).slice(0, 12)}…` : "—"}</Cell>
+              <Cell muted className="text-xs">{d.retention_until || "—"}</Cell>
+              <Cell>{canWrite ? <Button size="sm" variant="ghost" onClick={() => del.mutate(d.id)} disabled={del.isPending}><Trash2 className="size-3.5" /></Button> : null}</Cell>
+            </Row>
+          ))}
+        </DataTable>
+      </Panel>
     </div>
   );
 }
@@ -318,18 +666,19 @@ function JournalsTab({ mode }: { mode: "all" | "approvals" }) {
                 <Cell><p className="font-mono text-xs font-medium">{j.jv_no}</p><p className="text-xs text-muted-foreground">{j.source_type || "manual"}</p></Cell>
                 <Cell muted>{j.journal_date}</Cell>
                 <Cell><p className="max-w-xs truncate">{j.description}</p><p className="text-xs text-muted-foreground">{j.division || "—"} {j.country ? `· ${j.country}` : ""}</p></Cell>
-                <Cell><StatusBadge tone={j.status === "posted" ? "success" : j.status === "reversed" ? "danger" : j.status === "pending_approval" ? "warning" : "neutral"}>{ACCOUNTING_STATUS_LABEL[j.status] ?? j.status}</StatusBadge>{j.approved_at ? <p className="mt-1 text-[10px] text-muted-foreground">Approved {formatDateTime(j.approved_at)}</p> : null}</Cell>
+                <Cell><StatusBadge tone={j.status === "posted" ? "success" : j.status === "reversed" || j.status === "rejected" ? "danger" : j.status === "pending_approval" ? "warning" : "neutral"}>{ACCOUNTING_STATUS_LABEL[j.status] ?? j.status}</StatusBadge>{j.approved_at ? <p className="mt-1 text-[10px] text-muted-foreground">Approved {formatDateTime(j.approved_at)}</p> : null}{j.rejected_at ? <p className="mt-1 max-w-[180px] text-[10px] text-destructive">Rejected: {j.rejection_reason}</p> : null}</Cell>
                 <Cell muted>{jl.length}</Cell>
                 <Cell className="tabular-nums">{formatAccountingMoney(debit)}</Cell>
                 <Cell className="tabular-nums">{formatAccountingMoney(credit)}</Cell>
                 <Cell><StatusBadge tone={balanced ? "success" : "danger"}>{balanced ? "OK" : "UNBALANCED"}</StatusBadge></Cell>
                 <Cell>
                   <div className="flex flex-wrap gap-1">
-                    {j.status === "draft" && (can("accounting.create") || can("accounting.post")) ? <Button size="sm" variant="outline" disabled={action.isPending} onClick={() => action.mutate({ action: "submit", payload: { journalId: j.id } })}><Send className="mr-1 size-3" />Submit</Button> : null}
+                    {["draft", "rejected"].includes(j.status) && (can("accounting.create") || can("accounting.post")) ? <Button size="sm" variant="outline" disabled={action.isPending} onClick={() => action.mutate({ action: "submit", payload: { journalId: j.id } })}><Send className="mr-1 size-3" />{j.status === "rejected" ? "Resubmit" : "Submit"}</Button> : null}
                     {j.status === "pending_approval" && !j.approved_by && can("accounting.approve") ? <Button size="sm" variant="outline" disabled={action.isPending} onClick={() => action.mutate({ action: "approve", payload: { journalId: j.id } })}>Approve</Button> : null}
+                    {j.status === "pending_approval" && can("accounting.approve") ? <Button size="sm" variant="ghost" disabled={action.isPending} onClick={() => { const reason = window.prompt("Rejection reason (returned to preparer for correction):"); if (reason?.trim()) action.mutate({ action: "reject", payload: { journalId: j.id, reason } }); }}><XCircle className="mr-1 size-3" />Reject</Button> : null}
                     {j.status === "pending_approval" && j.approved_by && can("accounting.post") ? <Button size="sm" disabled={action.isPending} onClick={() => action.mutate({ action: "post", payload: { journalId: j.id } })}>Post</Button> : null}
                     {j.status === "posted" && can("accounting.reverse") ? <Button size="sm" variant="ghost" disabled={action.isPending} onClick={() => { const reason = window.prompt("Reversal reason (posted journals are immutable):"); if (reason?.trim()) action.mutate({ action: "reverse", payload: { journalId: j.id, reason } }); }}>Reverse</Button> : null}
-                    {["draft", "pending_approval"].includes(j.status) && (can("accounting.create") || can("accounting.manage")) ? <Button size="sm" variant="ghost" disabled={action.isPending} onClick={() => { if (window.confirm(`Delete ${j.jv_no}? This removes the unposted journal and its lines.`)) action.mutate({ action: "delete", payload: { journalId: j.id } }); }}><Trash2 className="mr-1 size-3" />Delete</Button> : null}
+                    {["draft", "pending_approval", "rejected"].includes(j.status) && (can("accounting.create") || can("accounting.manage")) ? <Button size="sm" variant="ghost" disabled={action.isPending} onClick={() => { if (window.confirm(`Delete ${j.jv_no}? This removes the unposted journal and its lines.`)) action.mutate({ action: "delete", payload: { journalId: j.id } }); }}><Trash2 className="mr-1 size-3" />Delete</Button> : null}
                   </div>
                 </Cell>
               </Row>
@@ -604,6 +953,20 @@ function SetupTab() {
         auction_buyer_brokerage_rate: Number(current.auction_buyer_brokerage_rate),
         month_locked_through: current.month_locked_through || null,
         year_locked: current.year_locked === true,
+        legal_name: current.legal_name || "Murivest Group Ltd",
+        trading_name: current.trading_name || current.legal_name || "Murivest Group Ltd",
+        entity_type: current.entity_type || "real_estate_company",
+        kra_pin: current.kra_pin || "Registration pending",
+        brs_registration_number: current.brs_registration_number || "Registration pending",
+        vat_registration_number: current.vat_registration_number || "Registration pending",
+        registered_address: current.registered_address || "Nairobi, Kenya",
+        physical_address: current.physical_address || "",
+        phone: current.phone || "",
+        email: current.email || "",
+        website: current.website || "murivest.com",
+        logo_url: current.logo_url || "/logo.webp",
+        corporate_tax_rate: Number(current.corporate_tax_rate ?? 0.3),
+        compliance_notes: current.compliance_notes || "",
         updated_at: new Date().toISOString(),
       }).eq("id", 1);
       if (error) throw error;
@@ -624,9 +987,38 @@ function SetupTab() {
     onSuccess: () => { toast.success("FX rate saved."); setFxForm({ ...fxForm, rate_to_kes: "" }); qc.invalidateQueries({ queryKey: ["accounting-fx"] }); },
     onError: (e: any) => toast.error(e?.message ?? "Unable to save FX rate."),
   });
+  const [fxPeriod, setFxPeriod] = useState(String(settings?.current_period_end ?? new Date().toISOString().slice(0, 10)));
+  const fxReval = useMutation({
+    mutationFn: () => apiRequest<{ message: string }>("/api/accounting/journals/actions", jsonRequest("POST", { action: "create_fx_revaluation", payload: { periodMonth: fxPeriod } })),
+    onSuccess: (res) => { toast.success(res.message); qc.invalidateQueries(); },
+    onError: (e: any) => toast.error(e?.message ?? "Unable to run FX revaluation."),
+  });
   if (q.settings.isLoading) return <LoadingState label="Loading setup…" />;
   return (
     <div className="space-y-5">
+      <Panel title="Legal & statutory letterhead (KRA / BRS compliance)" description="These legal details are printed on every PDF report letterhead and included in Excel/CSV exports. Enter the actual KRA PIN, BRS registration number and VAT number once issued; 'Registration pending' is shown until updated.">
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          <Field label="Legal name"><Input value={current.legal_name ?? ""} onChange={(e) => update({ legal_name: e.target.value })} disabled={!can("accounting.manage")} /></Field>
+          <Field label="Trading name"><Input value={current.trading_name ?? ""} onChange={(e) => update({ trading_name: e.target.value })} disabled={!can("accounting.manage")} /></Field>
+          <Field label="Entity type">
+            <select className="h-9 w-full rounded-md border border-input bg-background px-2 text-sm" value={current.entity_type ?? "real_estate_company"} onChange={(e) => update({ entity_type: e.target.value })} disabled={!can("accounting.manage")}>
+              <option value="real_estate_company">Real estate & property services company</option>
+              <option value="company">Limited liability company</option>
+            </select>
+          </Field>
+          <Field label="KRA PIN"><Input value={current.kra_pin ?? ""} onChange={(e) => update({ kra_pin: e.target.value })} disabled={!can("accounting.manage")} /></Field>
+          <Field label="BRS registration number"><Input value={current.brs_registration_number ?? ""} onChange={(e) => update({ brs_registration_number: e.target.value })} disabled={!can("accounting.manage")} /></Field>
+          <Field label="VAT registration number"><Input value={current.vat_registration_number ?? ""} onChange={(e) => update({ vat_registration_number: e.target.value })} disabled={!can("accounting.manage")} /></Field>
+          <Field label="Registered office address"><Input value={current.registered_address ?? ""} onChange={(e) => update({ registered_address: e.target.value })} disabled={!can("accounting.manage")} /></Field>
+          <Field label="Physical address"><Input value={current.physical_address ?? ""} onChange={(e) => update({ physical_address: e.target.value })} disabled={!can("accounting.manage")} /></Field>
+          <Field label="Phone"><Input value={current.phone ?? ""} onChange={(e) => update({ phone: e.target.value })} disabled={!can("accounting.manage")} /></Field>
+          <Field label="Email"><Input value={current.email ?? ""} onChange={(e) => update({ email: e.target.value })} disabled={!can("accounting.manage")} /></Field>
+          <Field label="Website"><Input value={current.website ?? ""} onChange={(e) => update({ website: e.target.value })} disabled={!can("accounting.manage")} /></Field>
+          <Field label="Corporate income tax rate (%)"><Input type="number" step="0.01" value={Number(current.corporate_tax_rate ?? 0.3) * 100} onChange={(e) => update({ corporate_tax_rate: Number(e.target.value) / 100 })} disabled={!can("accounting.manage")} /></Field>
+          <Field label="Compliance notes (optional override)" className="sm:col-span-2 lg:col-span-4"><textarea className="min-h-20 w-full rounded-md border border-input bg-background p-2 text-xs" value={current.compliance_notes ?? ""} onChange={(e) => update({ compliance_notes: e.target.value })} disabled={!can("accounting.manage")} placeholder="Leave blank to use the standard KRA / BRS / Companies Act / IFRS for SMEs and real estate trust compliance statement." /></Field>
+        </div>
+        {can("accounting.manage") ? <div className="mt-4"><Button size="sm" onClick={() => save.mutate()} disabled={save.isPending}>{save.isPending ? "Saving legal details…" : "Save legal & statutory details"}</Button></div> : null}
+      </Panel>
       <Panel title="Accounting setup" description="Company, reporting year, current and prior periods, VAT and default commission policies from the workbook Setup sheet.">
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           <Field label="Business name"><Input value={current.business_name ?? ""} onChange={(e) => update({ business_name: e.target.value })} disabled={!can("accounting.manage")} /></Field>
@@ -649,6 +1041,13 @@ function SetupTab() {
             <Input type="number" step="0.000001" value={fxForm.rate_to_kes} onChange={(e) => setFxForm({ ...fxForm, rate_to_kes: e.target.value })} placeholder="Rate to KES" />
             <Input value={fxForm.source} onChange={(e) => setFxForm({ ...fxForm, source: e.target.value })} placeholder="Source" />
             <Button size="sm" onClick={() => addFx.mutate()} disabled={addFx.isPending}>Save FX rate</Button>
+          </div>
+        ) : null}
+        {can("accounting.create") ? (
+          <div className="mb-3 flex flex-wrap items-end gap-2 rounded border border-border p-2">
+            <Field label="FX revaluation month-end"><Input type="date" value={fxPeriod} onChange={(e) => setFxPeriod(e.target.value)} /></Field>
+            <Button size="sm" variant="outline" onClick={() => fxReval.mutate()} disabled={fxReval.isPending}>Generate FX revaluation draft journal</Button>
+            <span className="text-[11px] text-muted-foreground">Creates a draft unrealised FX gain/loss journal (MV-4091 / MV-6706) using month-end closing rates. Idempotent per month.</span>
           </div>
         ) : null}
         <DataTable columns={["Currency", "Month", "KES per unit", "Source"]} empty={(q.fx.data ?? []).length === 0}>
